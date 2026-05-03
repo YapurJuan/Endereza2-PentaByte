@@ -1,0 +1,26 @@
+package pentabyte.endereza2.entity;
+
+import jakarta.persistence.*;
+import lombok.Data;
+
+@Data
+@Entity
+public class Reseña {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String descripcion;
+
+    @Enumerated(EnumType.ORDINAL)
+    private Integer puntaje;
+
+    @ManyToOne
+    @JoinColumn(name = "cliente_id")
+    private Cliente cliente;
+
+    @ManyToOne
+    @JoinColumn(name = "turno_id")
+    private Turno turno;
+}
