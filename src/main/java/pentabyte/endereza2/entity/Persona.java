@@ -19,4 +19,5 @@ public class Persona {
     private String apellido;
     private String email;
     private String password;
+    private String telefono;
 }
