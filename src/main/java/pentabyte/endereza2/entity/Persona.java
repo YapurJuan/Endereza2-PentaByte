@@ -3,7 +3,8 @@ package pentabyte.endereza2.entity;
 import jakarta.persistence.*;
 import lombok.Data;
 
-import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
 @Data
 @Entity // indica a SpringBoot que debe crear una tabla en la BDD
@@ -26,5 +27,5 @@ public class Persona {
             joinColumns = @JoinColumn(name = "persona_id"),
             inverseJoinColumns = @JoinColumn(name = "rol_id")
     )
-    private List<Rol> roles;
+    private Set<Rol> roles = new HashSet<>();
 }
