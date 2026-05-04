@@ -2,6 +2,7 @@ package pentabyte.endereza2.entity;
 
 import jakarta.persistence.*;
 import lombok.Data;
+import pentabyte.endereza2.enums.Valoracion;
 
 @Data
 @Entity
@@ -14,7 +15,7 @@ public class Reseña {
     private String descripcion;
 
     @Enumerated(EnumType.ORDINAL)
-    private Integer puntaje;
+    private Valoracion valoracion;
 
     @ManyToOne
     @JoinColumn(name = "cliente_id")
