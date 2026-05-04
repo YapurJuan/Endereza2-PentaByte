@@ -4,6 +4,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import lombok.Data;
 
 @Data
@@ -20,4 +22,10 @@ public class Persona {
     private String email;
     private String password;
     private String telefono;
-}
+    @ManyToMany
+    @JoinTable(
+        name = "persona_roles", // Nombre de la tabla intermedia
+        joinColumns = @JoinColumn(name = "persona_id"),
+        inverseJoinColumns = @JoinColumn(name = "rol_id")
+    )
+    private List<Rol> roles; // Ahora es una lista, no un objeto único
