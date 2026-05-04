@@ -1,0 +1,79 @@
+import java.util.Optional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.mindrot.jbcrypt.BCrypt;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import pentabyte.endereza2.entity.Cliente;
+import pentabyte.endereza2.entity.Persona;
+import pentabyte.endereza2.repository.ClienteRepository;
+import pentabyte.endereza2.repository.PersonaRepository;
+@Service
+public class ClienteService {
+
+    @Autowired
+    private ClienteRepository clienteRepository;
+
+    @Autowired
+    private PersonaRepository personaRepository;
+    
+    @Transactional
+    public void registrarCliente(Cliente cliente) throws Exception {
+        Persona personaRecibida = cliente.getPersona();
+        Persona personaAGuardar;
+
+        // 1. Buscamos si la persona ya existe en la BD por su DNI
+        Optional<Persona> existenteOpt = personaRepository.findByDni(personaRecibida.getDni());
+
+        if (existenteOpt.isPresent()) {
+            personaAGuardar = existenteOpt.get(); // Reutilizamos la que ya está en MariaDB
+            
+            // Si ya existe y ya tiene contraseña, significa que ya es un usuario activo
+            if (personaAGuardar.getPassword() != null && !personaAGuardar.getPassword().trim().isEmpty()) {
+                throw new Exception("Ya existe un usuario activo con este DNI.");
+            }
+            
+            // Si existe pero NO tiene contraseña, la "ascendemos" a usuario
+            String nuevaPassword = personaRecibida.getPassword();
+            if (nuevaPassword != null && !nuevaPassword.trim().isEmpty()) {
+                validarPassword(nuevaPassword);
+                String passwordEncriptada = BCrypt.hashpw(nuevaPassword, BCrypt.gensalt());
+                personaAGuardar.setPassword(passwordEncriptada);                
+
+            }
+            
+        } else {
+            // 2. Si no existe, es una persona 100% nueva.
+            if (personaRepository.findByEmail(personaRecibida.getEmail()).isPresent()) {
+                throw new Exception("El correo electrónico ya está registrado por otra persona");
+            }
+            if (personaRecibida.getPassword() != null && !personaRecibida.getPassword().trim().isEmpty()) {
+                validarPassword(personaRecibida.getPassword());
+                
+                // También le asignamos el Rol acá
+                // personaRecibida.setRol(rolCliente);
+            }
+            personaAGuardar = personaRecibida;
+        }
+
+        // 3. Guardamos la persona. Hibernate es inteligente: 
+        // Si personaAGuardar ya tenía un ID, hace un UPDATE. Si es nueva, hace un INSERT.
+        personaRepository.save(personaAGuardar);
+        
+        // Finalmente vinculamos y guardamos el cliente
+        cliente.setPersona(personaAGuardar);
+        clienteRepository.save(cliente);
+    }
+    private void validarPassword(String password) throws Exception {
+        // Explicación del patrón:
+        // (?=.*[A-Z])        -> Al menos una letra mayúscula
+        // (?=.*[@#$%^&+=!*]) -> Al menos un carácter especial
+        // .{6,}              -> Longitud mínima de 6 caracteres
+        String pattern = "^(?=.*[A-Z])(?=.*[@#$%^&+=!*]).{6,}$";
+        
+        if (!password.matches(pattern)) {
+            throw new Exception("La contraseña debe tener al menos 6 caracteres, incluir una mayúscula y un carácter especial.");
+        }
+    }
+}
