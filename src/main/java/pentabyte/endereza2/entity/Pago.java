@@ -1,0 +1,27 @@
+package pentabyte.endereza2.entity;
+
+import jakarta.persistence.*;
+import lombok.Data;
+
+import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
+
+@Data
+@Entity
+public class Pago {
+
+    @Id
+    @GeneratedValue (strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private LocalDateTime fechaHora;
+    private Double monto;
+
+    @ManyToOne
+    @JoinColumn(name = "cliente_id")
+    private Cliente cliente;
+
+    @ManyToMany(mappedBy = "pagos")
+    private Set<Reserva> reservas = new HashSet<>();
+}
