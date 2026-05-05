@@ -27,4 +27,8 @@ public class Turno {
     @ManyToOne
     @JoinColumn(name = "sala_id")
     private Sala sala;
+
+    @ManyToOne
+    @JoinColumn(name = "persona_id")
+    private Persona encargado;
 }
