@@ -1,12 +1,10 @@
 package pentabyte.endereza2.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
+import jakarta.persistence.*;
 import lombok.Data;
+
+import java.util.HashSet;
+import java.util.Set;
 
 @Data
 @Entity // indica a SpringBoot que debe crear una tabla en la BDD
@@ -22,10 +20,12 @@ public class Persona {
     private String email;
     private String password;
     private String telefono;
+
     @ManyToMany
     @JoinTable(
-        name = "persona_roles", // Nombre de la tabla intermedia
-        joinColumns = @JoinColumn(name = "persona_id"),
-        inverseJoinColumns = @JoinColumn(name = "rol_id")
+            name = "persona_roles", // Nombre de la tabla intermedia
+            joinColumns = @JoinColumn(name = "persona_id"),
+            inverseJoinColumns = @JoinColumn(name = "rol_id")
     )
-    private List<Rol> roles; // Ahora es una lista, no un objeto único
+    private Set<Rol> roles = new HashSet<>();
+}

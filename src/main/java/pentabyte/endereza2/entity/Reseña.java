@@ -15,7 +15,7 @@ public class Reseña {
     private String descripcion;
 
     @Enumerated(EnumType.ORDINAL)
-    private Valoracion puntaje;
+    private Valoracion valoracion;
 
     @ManyToOne
     @JoinColumn(name = "cliente_id")
