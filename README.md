@@ -14,7 +14,8 @@ Se agrega la anotación @Data arriba del nombre de la clase para Lombok lo detec
 ### Spring Boot DevTools
 Herramienta para que el servidor se reinicie automáticamente cada vez que
 se guarda un cambio en el código
-
+### Jakarta Bean Validation
+Esta capa de validación actúa como una primera barrera de seguridad, garantizando que el Service y el Repository solo reciban datos válidos. (spring-boot-starter-validation)
 ## Repositorios (carpeta repository)
 Los repository sirven como "puente" entre la app y la bdd.
 Maneja el CRUD sin necesidad de escribir las consultas a mano
