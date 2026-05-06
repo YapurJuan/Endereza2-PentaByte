@@ -1,14 +1,15 @@
+package pentabyte.endereza2.Services;
 import java.util.Optional;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.mindrot.jbcrypt.BCrypt;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import pentabyte.endereza2.entity.Cliente;
 import pentabyte.endereza2.entity.Persona;
+import pentabyte.endereza2.entity.Rol;
 import pentabyte.endereza2.repository.ClienteRepository;
 import pentabyte.endereza2.repository.PersonaRepository;
+import pentabyte.endereza2.repository.RolRepository;
 @Service
 public class ClienteService {
 
@@ -18,6 +19,9 @@ public class ClienteService {
     @Autowired
     private PersonaRepository personaRepository;
     
+    @Autowired
+    private RolRepository rolRepository;
+
     @Transactional
     public void registrarCliente(Cliente cliente) throws Exception {
         Persona personaRecibida = cliente.getPersona();
@@ -40,7 +44,7 @@ public class ClienteService {
                 validarPassword(nuevaPassword);
                 String passwordEncriptada = BCrypt.hashpw(nuevaPassword, BCrypt.gensalt());
                 personaAGuardar.setPassword(passwordEncriptada);                
-
+                this.asignarRolCliente(personaAGuardar);
             }
             
         } else {
@@ -50,7 +54,10 @@ public class ClienteService {
             }
             if (personaRecibida.getPassword() != null && !personaRecibida.getPassword().trim().isEmpty()) {
                 validarPassword(personaRecibida.getPassword());
-                
+                String passwordEncriptada = BCrypt.hashpw(personaRecibida.getPassword(), BCrypt.gensalt());
+                personaRecibida.setPassword(passwordEncriptada);
+                this.asignarRolCliente(personaRecibida);
+
                 // También le asignamos el Rol acá
                 // personaRecibida.setRol(rolCliente);
             }
@@ -75,5 +82,12 @@ public class ClienteService {
         if (!password.matches(pattern)) {
             throw new Exception("La contraseña debe tener al menos 6 caracteres, incluir una mayúscula y un carácter especial.");
         }
+    }
+
+    private void asignarRolCliente(Persona p) throws Exception{
+        Rol rolCliente = rolRepository.findByNombre("ROL_CLIENTE")
+                .orElseThrow(() -> new Exception("Error del sistema: El rol ROLE_CLIENTE no existe en la base de datos."));
+        // Como es una relación @ManyToMany, usamos getRoles().add()
+        p.getRoles().add(rolCliente);
     }
 }
