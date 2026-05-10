@@ -41,10 +41,13 @@ public ResponseEntity<Map<String, String>> registrarCliente(@RequestBody Cliente
             return ResponseEntity.status(HttpStatus.CREATED).body(respuesta);
             
         } catch (Exception e) {
-            // Si hay un error, armamos el JSON con el detalle
-            respuesta.put("error", e.getMessage());
+// Esto imprime la cascada de errores (Stacktrace) en la consola de tu Dell
+            e.printStackTrace(); 
+    
+    // Al usar e.toString(), si es un objeto nulo nos dirá "java.lang.NullPointerException" en vez de null
+            respuesta.put("error", e.toString()); 
             respuesta.put("estado", "FALLO");
-            
+    
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(respuesta);
         }
     }    

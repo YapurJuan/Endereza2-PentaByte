@@ -86,7 +86,7 @@ public class ClienteService {
 
     private void asignarRolCliente(Persona p) throws Exception{
         Rol rolCliente = rolRepository.findByNombre("ROL_CLIENTE")
-                .orElseThrow(() -> new Exception("Error del sistema: El rol ROLE_CLIENTE no existe en la base de datos."));
+                .orElseThrow(() -> new Exception("Error del sistema: El rol ROL_CLIENTE no existe en la base de datos."));
         // Como es una relación @ManyToMany, usamos getRoles().add()
         p.getRoles().add(rolCliente);
     }
