@@ -23,9 +23,9 @@ public class GlobalExceptionHandler {
     
     // Si lanzas 'CostoSuscripcionInvalidoException', este método la captura
     @ExceptionHandler(CostoSuscripcionInvalidoException.class)
-    public ResponseEntity<String> handleCostoSuscripcionInvalido(ActividadExistenteException ex) {
+    public ResponseEntity<String> handleCostoSuscripcionInvalido(CostoSuscripcionInvalidoException ex) {
         // Devuelves el mensaje de tu excepción y un código 409 (Conflict)
-        return new ResponseEntity<>(ex.getMessage(), HttpStatus.CONFLICT);
+        return new ResponseEntity<>(ex.getMessage(), HttpStatus.BAD_REQUEST);
     }
     
     //maneja errores de validation
