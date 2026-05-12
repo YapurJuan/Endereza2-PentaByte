@@ -18,7 +18,7 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable()) // Desactivamos CSRF porque usamos JWT
             .authorizeHttpRequests(auth -> auth
                 // Acá le decimos qué rutas NO piden token:
-                .requestMatchers("/api/clientes/registrar").permitAll() // ¡Para que siga funcionando tu código de hoy!
+                .requestMatchers("/api/clientes/registrarse").permitAll() // ¡Para que siga funcionando tu código de hoy!
                 .requestMatchers("/api/dev/mock-login").permitAll() // La ruta temporal para el front
                 // El resto del sistema SÍ pide token:
                 .anyRequest().authenticated() 

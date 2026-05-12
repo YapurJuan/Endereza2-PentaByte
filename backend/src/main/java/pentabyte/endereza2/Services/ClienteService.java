@@ -1,4 +1,4 @@
-package pentabyte.endereza2.Service;
+package pentabyte.endereza2.Services;
 
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
