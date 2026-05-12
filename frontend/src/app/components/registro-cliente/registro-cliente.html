@@ -1,0 +1,26 @@
+<div class="registro-container">
+  <h2> Registro</h2>
+  
+  <form (ngSubmit)="onSubmit()">
+    <!-- Bloque de Datos Personales -->
+    <fieldset>
+      <legend>Información Personal</legend>
+      <input [(ngModel)]="nuevoCliente.persona.nombre" name="nombre" placeholder="Nombre" required>
+      <input [(ngModel)]="nuevoCliente.persona.apellido" name="apellido" placeholder="Apellido" required>
+      <input [(ngModel)]="nuevoCliente.persona.dni" name="dni" placeholder="DNI" required>
+      <input [(ngModel)]="nuevoCliente.persona.telefono" name="telefono" placeholder="Teléfono" required>
+      <input [(ngModel)]="nuevoCliente.persona.email" name="email" type="email" placeholder="Correo Electrónico">
+      <input [(ngModel)]="nuevoCliente.persona.password" name="password" type="password" placeholder="Contraseña">
+    </fieldset>
+
+    <!-- Bloque de Datos de Cliente -->
+    <fieldset>
+      <legend>Información Médica</legend>
+      <input [(ngModel)]="nuevoCliente.edad" name="edad" type="number" placeholder="Edad">
+      <input [(ngModel)]="nuevoCliente.obraSocial" name="obraSocial" placeholder="Obra Social">
+      <textarea [(ngModel)]="nuevoCliente.breveHistorialClinico" name="historia" placeholder="Breve historial clínico"></textarea>
+    </fieldset>
+
+    <button type="submit">Registrarse</button>
+  </form>
+</div>
