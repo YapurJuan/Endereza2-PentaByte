@@ -1,7 +1,8 @@
-package pentabyte.endereza2.Services;
+package pentabyte.endereza2.Service;
+
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.mindrot.jbcrypt.BCrypt;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pentabyte.endereza2.entity.Cliente;
@@ -10,6 +11,7 @@ import pentabyte.endereza2.entity.Rol;
 import pentabyte.endereza2.repository.ClienteRepository;
 import pentabyte.endereza2.repository.PersonaRepository;
 import pentabyte.endereza2.repository.RolRepository;
+
 @Service
 public class ClienteService {
 
@@ -21,6 +23,10 @@ public class ClienteService {
     
     @Autowired
     private RolRepository rolRepository;
+
+    // 1. Inyectamos la herramienta de encriptación de Spring Security
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     @Transactional
     public void registrarCliente(Cliente cliente) throws Exception {
@@ -42,7 +48,9 @@ public class ClienteService {
             String nuevaPassword = personaRecibida.getPassword();
             if (nuevaPassword != null && !nuevaPassword.trim().isEmpty()) {
                 validarPassword(nuevaPassword);
-                String passwordEncriptada = BCrypt.hashpw(nuevaPassword, BCrypt.gensalt());
+                
+                // 2. Usamos Spring Security para encriptar
+                String passwordEncriptada = passwordEncoder.encode(nuevaPassword);
                 personaAGuardar.setPassword(passwordEncriptada);                
                 this.asignarRolCliente(personaAGuardar);
             }
@@ -54,12 +62,11 @@ public class ClienteService {
             }
             if (personaRecibida.getPassword() != null && !personaRecibida.getPassword().trim().isEmpty()) {
                 validarPassword(personaRecibida.getPassword());
-                String passwordEncriptada = BCrypt.hashpw(personaRecibida.getPassword(), BCrypt.gensalt());
+                
+                // 3. Usamos Spring Security para encriptar
+                String passwordEncriptada = passwordEncoder.encode(personaRecibida.getPassword());
                 personaRecibida.setPassword(passwordEncriptada);
                 this.asignarRolCliente(personaRecibida);
-
-                // También le asignamos el Rol acá
-                // personaRecibida.setRol(rolCliente);
             }
             personaAGuardar = personaRecibida;
         }
@@ -72,6 +79,7 @@ public class ClienteService {
         cliente.setPersona(personaAGuardar);
         clienteRepository.save(cliente);
     }
+
     private void validarPassword(String password) throws Exception {
         // Explicación del patrón:
         // (?=.*[A-Z])        -> Al menos una letra mayúscula
