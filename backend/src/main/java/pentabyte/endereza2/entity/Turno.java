@@ -17,10 +17,6 @@ public class Turno {
     private LocalDateTime fechaHora;
 
     @ManyToOne
-    @JoinColumn(name = "cliente_id")
-    private Cliente cliente;
-
-    @ManyToOne
     @JoinColumn(name = "actividad_id")
     private Actividad actividad;
 
