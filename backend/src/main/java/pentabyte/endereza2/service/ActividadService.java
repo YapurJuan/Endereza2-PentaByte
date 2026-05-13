@@ -1,4 +1,4 @@
-package pentabyte.endereza2.services;
+package pentabyte.endereza2.service;
 
 import java.util.Optional;
 

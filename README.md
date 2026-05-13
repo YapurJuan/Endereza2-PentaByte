@@ -20,3 +20,4 @@ Esta capa de validación actúa como una primera barrera de seguridad, garantiza
 Los repository sirven como "puente" entre la app y la bdd.
 Maneja el CRUD sin necesidad de escribir las consultas a mano
 
+

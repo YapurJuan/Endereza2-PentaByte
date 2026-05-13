@@ -6,7 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import pentabyte.endereza2.entity.Actividad;
-import pentabyte.endereza2.services.ActividadService;
+import pentabyte.endereza2.service.ActividadService;
 
 @RestController
 @RequestMapping("/api/actividades") // La ruta base para tus endpoints

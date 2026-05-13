@@ -15,6 +15,9 @@ public class Cancelacion {
 
     private LocalDateTime fecha;
     private boolean utilizada;
+    private boolean credito;
+
+    @Enumerated(EnumType.STRING)
 
     @ManyToOne
     @JoinColumn(name = "cliente_id")

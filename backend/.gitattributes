@@ -1,0 +1,13 @@
+/mvnw text eol=lf
+*.cmd text eol=crlf
+# Forzar que Git maneje todo como texto y normalice a LF al subir al repo
+* text=auto
+
+# Asegurar que los scripts de ejecución siempre mantengan LF (para que funcionen en Linux)
+*.sh text eol=lf
+backend/mvnw text eol=lf
+
+# Evitar que archivos binarios (fotos, jars) se corrompan
+*.jpg binary
+*.png binary
+*.jar binary
