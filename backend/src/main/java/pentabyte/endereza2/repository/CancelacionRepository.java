@@ -4,6 +4,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 import pentabyte.endereza2.entity.Cancelacion;
 
+
+
+
 @Repository
-public interface CancelacionRepository extends JpaRepository<Cancelacion,Long> {
+public interface CancelacionRepository extends JpaRepository<Cancelacion, Long> {
 }
