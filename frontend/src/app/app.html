@@ -1,10 +1,12 @@
-<!-- src/app/app.html -->
-<nav>
-  <!-- Aquí podrías poner un menú con el logo de Endereza2 -->
-</nav>
+<!-- 1. El Navbar de tu compañero va arriba de todo -->
+<app-navbar></app-navbar>
 
-<router-outlet></router-outlet> <!-- Aquí Angular "inyecta" la página que corresponda -->
+<!-- 2. Contenedor principal donde Angular inyectará las páginas (Home, Registro, etc.) -->
+<main>
+  <router-outlet></router-outlet>
+</main>
 
+<!-- 3. El pie de página de Penta Byte queda abajo de todo -->
 <footer>
   <p>© 2026 Penta Byte - Gestión de Kinesiología</p>
 </footer>
