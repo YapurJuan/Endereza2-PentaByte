@@ -14,4 +14,6 @@ public interface PersonaRepository extends JpaRepository<Persona, Long> {
 
     // El método que usará Spring Security para buscar al usuario
     Optional<Persona> findByDni(String dni);
+
+    Optional<Persona> findByEmail(String email);
 }

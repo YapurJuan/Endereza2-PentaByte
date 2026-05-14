@@ -4,6 +4,7 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "outDir": "./out-tsc/spec",
+    "rootDir": "./src",  /* <--- AGREGA ESTA LÍNEA */
     "types": [
       "vitest/globals"
     ]
