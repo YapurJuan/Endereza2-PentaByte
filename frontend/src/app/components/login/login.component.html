@@ -1,0 +1,39 @@
+<div class="login-container" style="max-width: 400px; margin: 50px auto; text-align: center;">
+  <h2>Ingresar a Endereza2</h2>
+
+  <div *ngIf="mensajeError" style="color: white; background-color: red; padding: 10px; margin-bottom: 15px; border-radius: 5px;">
+    {{ mensajeError }}
+  </div>
+
+  <form (ngSubmit)="iniciarSesion()">
+    
+    <div style="margin-bottom: 15px; text-align: left;">
+      <label for="dni">DNI del Paciente:</label>
+      <input 
+        type="text" 
+        id="dni" 
+        name="dni" 
+        [(ngModel)]="credenciales.dni" 
+        required 
+        style="width: 100%; padding: 8px;"
+      >
+    </div>
+
+    <div style="margin-bottom: 15px; text-align: left;">
+      <label for="contrasenia">Contraseña:</label>
+      <input 
+        type="password" 
+        id="contrasenia" 
+        name="contrasenia" 
+        [(ngModel)]="credenciales.contrasenia" 
+        required 
+        style="width: 100%; padding: 8px;"
+      >
+    </div>
+
+    <button type="submit" style="padding: 10px 20px; background-color: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer;">
+      Iniciar Sesión
+    </button>
+    
+  </form>
+</div>
