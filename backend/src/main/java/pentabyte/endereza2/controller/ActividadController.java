@@ -10,6 +10,7 @@ import pentabyte.endereza2.service.ActividadService;
 
 @RestController
 @RequestMapping("/api/actividades") // La ruta base para tus endpoints
+@CrossOrigin(origins = "http://localhost:4200")
 public class ActividadController {
 
     private final ActividadService actividadService;

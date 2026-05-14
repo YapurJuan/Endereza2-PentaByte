@@ -1,0 +1,29 @@
+<div class="container">
+  <h2>Gestión de Actividad</h2>
+  
+  <form>
+    <div class="form-group">
+      <label for="nombre">Nombre de la Actividad</label>
+      <input type="text" id="nombre" placeholder="Ej: Rehabilitacion de Tren Inferior">
+    </div>
+
+    <div class="form-group">
+      <label for="descripcion">Descripción</label>
+      <textarea id="descripcion" placeholder="Contanos de qué trata..."></textarea>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="costo">Costo Normal</label>
+        <input type="number" id="costo" min="0">
+      </div>
+
+      <div class="form-group">
+        <label for="costoSuscripcion">Costo con Suscripción</label>
+        <input type="number" id="costoSuscripcion" min="0">
+      </div>
+    </div>
+
+    <button type="submit" class="btn-save">Guardar Actividad</button>
+  </form>
+</div>
