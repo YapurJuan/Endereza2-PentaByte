@@ -5,7 +5,7 @@ import { Observable, tap } from 'rxjs';
 // 1. Las Interfaces (Nuestros DTOs del lado de Angular)
 export interface LoginRequest {
   dni: string;
-  contrasenia: string;
+  password: string;
 }
 
 export interface AuthResponse {

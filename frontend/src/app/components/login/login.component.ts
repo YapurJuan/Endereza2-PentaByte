@@ -15,7 +15,7 @@ export class LoginComponent {
   // Esta "cajita" guardará lo que el usuario escriba en vivo
   credenciales = {
     dni: '',
-    contrasenia: ''
+    password: ''
   };
   
   // Para mostrar un cartel rojo si se equivocan
