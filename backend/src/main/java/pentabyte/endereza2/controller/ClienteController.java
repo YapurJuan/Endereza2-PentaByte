@@ -4,11 +4,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import pentabyte.endereza2.repository.ClienteRepository;
 import pentabyte.endereza2.entity.Cliente;
-
+import pentabyte.edereza2.entity.Suscripcion;
 @RestController
 @RequestMapping("/api/clientes")
 public class ClienteController {
 
     @Autowired
     private ClienteRepository clienteRepository;
+
 }
