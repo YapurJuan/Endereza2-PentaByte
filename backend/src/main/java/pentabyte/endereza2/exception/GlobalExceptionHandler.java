@@ -15,18 +15,20 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 public class GlobalExceptionHandler {
 
     // Si lanzas 'ActividadYaExisteException', este método la captura
-    @ExceptionHandler(ActividadExistenteException.class)
-    public ResponseEntity<String> handleActividadExistente(ActividadExistenteException ex) {
-        // Devuelves el mensaje de tu excepción y un código 409 (Conflict)
-        return new ResponseEntity<>(ex.getMessage(), HttpStatus.CONFLICT);
-    }
+	@ExceptionHandler(ActividadExistenteException.class)
+	public ResponseEntity<Map<String, String>> handleActividadExistente(ActividadExistenteException ex) {
+	    Map<String, String> error = new HashMap<>();
+	    error.put("message", ex.getMessage()); // Metemos el mensaje dentro de la clave "message"
+	    return new ResponseEntity<>(error, HttpStatus.CONFLICT);
+	}
     
     // Si lanzas 'CostoSuscripcionInvalidoException', este método la captura
-    @ExceptionHandler(CostoSuscripcionInvalidoException.class)
-    public ResponseEntity<String> handleCostoSuscripcionInvalido(CostoSuscripcionInvalidoException ex) {
-        // Devuelves el mensaje de tu excepción y un código 409 (Conflict)
-        return new ResponseEntity<>(ex.getMessage(), HttpStatus.BAD_REQUEST);
-    }
+	@ExceptionHandler(CostoSuscripcionInvalidoException.class)
+	public ResponseEntity<Map<String, String>> handleCostoSuscripcionInvalido(CostoSuscripcionInvalidoException ex) {
+	    Map<String, String> error = new HashMap<>();
+	    error.put("message", ex.getMessage());
+	    return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
+	}
     
     //maneja errores de validation
     @ExceptionHandler(MethodArgumentNotValidException.class)
