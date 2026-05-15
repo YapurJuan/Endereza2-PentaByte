@@ -8,7 +8,7 @@
   <form (ngSubmit)="iniciarSesion()">
     
     <div style="margin-bottom: 15px; text-align: left;">
-      <label for="dni">DNI del Paciente:</label>
+      <label for="dni">DNI:</label>
       <input 
         type="text" 
         id="dni" 
@@ -35,7 +35,7 @@
       <button type="submit" class="bg-red-800 hover:bg-red-900 text-white font-semibold px-6 py-2.5 rounded-full transition-all shadow-md active:scale-95">
         Iniciar Sesión
       </button>
-      <button class="bg-gray-600 hover:bg-red-900 text-white font-semibold px-6 py-2.5 rounded-full transition-all shadow-md active:scale-95">
+      <button routerLink="/registro" class="bg-gray-600 hover:bg-red-900 text-white font-semibold px-6 py-2.5 rounded-full transition-all shadow-md active:scale-95">
         Registrarse
       </button>
     </div>

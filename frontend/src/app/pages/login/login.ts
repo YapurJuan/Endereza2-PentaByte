@@ -8,8 +8,8 @@ import { CommonModule } from '@angular/common';
   selector: 'app-login',
   standalone: true,
   imports: [FormsModule, CommonModule], // Vital para leer los inputs del HTML
-  templateUrl: './login.component.html',
-  styleUrl: './login.component.css'
+  templateUrl: './login.html',
+  styleUrl: './login.css'
 })
 export class LoginComponent {
   // Esta "cajita" guardará lo que el usuario escriba en vivo
@@ -35,7 +35,7 @@ export class LoginComponent {
       next: (respuesta) => {
         console.log('¡Pasaporte recibido!', respuesta);
         // Lo mandamos a la página principal (o a la lista de turnos)
-        this.router.navigate(['/']); 
+        this.router.navigate(['/home'], { replaceUrl: true });
       },
       error: (err) => {
         console.error('El Guardia nos rebotó:', err);
