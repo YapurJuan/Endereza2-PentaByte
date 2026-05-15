@@ -2,7 +2,8 @@ import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { routes } from './app.routes';
 import { provideHttpClient } from '@angular/common/http';
-import { provideAnimations } from '@angular/platform-browser/animations'; // <-- Volvemos al clásico
+import { provideAnimations } from '@angular/platform-browser/animations';
+import { provideNativeDateAdapter } from '@angular/material/core';
 import { provideToastr } from 'ngx-toastr';
 
 export const appConfig: ApplicationConfig = {
@@ -12,6 +13,7 @@ export const appConfig: ApplicationConfig = {
     
     // 2. Cargamos las animaciones base del DOM antes que el Toast
     provideAnimations(), 
+    provideNativeDateAdapter(), // Esto permite que el calendario use fechas estándar de JS
     
     // 3. Tus rutas y peticiones HTTP
     provideRouter(routes),

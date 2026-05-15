@@ -1,0 +1,153 @@
+/* Contenedor principal para centrar la tarjeta */
+.reserva-container {
+  display: flex;
+  justify-content: center;
+  padding: 40px 20px;
+  background-color: #f3f4f6; /* Fondo gris claro */
+  min-height: 80vh;
+}
+
+/* La tarjeta blanca central */
+.reserva-card {
+  background: white;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  width: 100%;
+  max-width: 500px;
+}
+
+/* Encabezados */
+.reserva-header {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.reserva-header h2 {
+  margin: 0;
+  color: #111827;
+  font-size: 1.8rem;
+  font-weight: bold;
+}
+
+.reserva-header p {
+  color: #6b7280;
+  font-size: 0.95rem;
+  margin-top: 5px;
+}
+
+/* Grupos de formulario */
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 500;
+  color: #374151;
+  font-size: 0.9rem;
+}
+
+/* Estilos para el select nativo */
+select.form-control {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 1rem;
+  background-color: white;
+  box-sizing: border-box;
+}
+
+/* Ajuste específico para que Angular Material ocupe el 100% del ancho */
+mat-form-field {
+  width: 100%;
+}
+
+/* Grilla de horarios (3 columnas) */
+.horarios-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.btn-horario {
+  padding: 10px;
+  background-color: white;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  color: #374151;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-horario:hover {
+  background-color: #f9fafb;
+}
+
+/* Estado activo del botón de horario (Rojo) */
+.btn-horario.activo {
+  background-color: #dc2626; 
+  color: white;
+  border-color: #dc2626;
+}
+
+/* Botones de acción inferiores */
+.form-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-top: 30px;
+}
+
+.btn-principal, .btn-secundario {
+  width: 100%;
+  padding: 12px;
+  border-radius: 6px;
+  font-weight: bold;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+/* Botón principal */
+.btn-principal {
+  background-color: #dc2626;
+  color: white;
+  border: none;
+}
+
+.btn-principal:hover:not(:disabled) {
+  background-color: #b91c1c;
+}
+
+.btn-principal:disabled {
+  background-color: #9ca3af;
+  cursor: not-allowed;
+}
+
+/* Botón secundario */
+.btn-secundario {
+  background-color: white;
+  color: #374151;
+  border: 1px solid #d1d5db;
+}
+
+.btn-secundario:hover:not(:disabled) {
+  background-color: #f3f4f6;
+}
+
+.btn-secundario:disabled {
+  background-color: #e5e7eb;
+  color: #9ca3af;
+  cursor: not-allowed;
+}
+
+/* Mensaje vacío cuando no hay turnos */
+.mensaje-vacio p {
+  color: #6b7280;
+  font-style: italic;
+  font-size: 0.9rem;
+}

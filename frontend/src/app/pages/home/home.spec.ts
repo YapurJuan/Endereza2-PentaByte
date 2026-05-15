@@ -7,7 +7,7 @@ describe('HomeComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [HomeComponent] // Al ser standalone, se importa directamente acá
+      imports: [HomeComponent] // Al ser standalone, se importa directamente acá 
     })
     .compileComponents();
 
