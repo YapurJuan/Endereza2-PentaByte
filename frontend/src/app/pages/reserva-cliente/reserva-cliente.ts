@@ -1,5 +1,5 @@
 // --- IMPORTACIONES ---
-// Traemos las herramientas de Angular, el servicio para hablar con tu backend en Java,
+// Traigo las herramientas de Angular, el servicio para hablar con tu backend en Java,
 // las alertas visuales (Toastr) y los módulos del calendario de Material.
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -14,7 +14,7 @@ import { MatNativeDateModule } from '@angular/material/core';
 // --- CONFIGURACIÓN DEL COMPONENTE ---
 @Component({
   selector: 'app-reserva-cliente',
-  standalone: true, // Indica que no usamos app.module.ts
+  standalone: true, // Indica que no usa app.module.ts
   imports: [
     CommonModule, 
     FormsModule, 
@@ -23,14 +23,14 @@ import { MatNativeDateModule } from '@angular/material/core';
     MatDatepickerModule,
     MatNativeDateModule
   ],
-  templateUrl: './reserva-cliente.html', // El HTML que armamos
-  styleUrls: ['./reserva-cliente.css']   // El CSS para que se vea como tarjeta
+  templateUrl: './reserva-cliente.html', // El HTML 
+  styleUrls: ['./reserva-cliente.css']   // El CSS 
 })
 export class ReservaClienteComponent implements OnInit {
   
   // --- 1. VARIABLES DE ESTADO ---
   
-  // Este es el objeto final que le mandaremos a Java (Spring Boot) cuando el usuario le dé a "Confirmar"
+  // Este es el objeto final que se le envia a Java (Spring Boot) cuando el usuario le dé a "Confirmar"
   reserva = { turnoId: '' };
   
   // Variables para la Actividad (Paso 1)
@@ -71,7 +71,7 @@ export class ReservaClienteComponent implements OnInit {
     this.turnosDelDia = [];
     this.turnoSeleccionado = null;
 
-    // Si realmente eligió una actividad válida...
+    // Si realmente eligió una actividad válida
     if (this.actividadSeleccionadaId) {
       // Vamos a Java a buscar todos los turnos disponibles de esa actividad
       this.reservaService.obtenerTurnosPorActividad(this.actividadSeleccionadaId).subscribe({
@@ -87,7 +87,7 @@ export class ReservaClienteComponent implements OnInit {
   }
 
   // --- TRADUCTOR DE FECHAS DE JAVA A JAVASCRIPT ---
-  // Función "parche" para que Angular entienda la fecha sin importar cómo la mande Spring Boot/MySQL
+  // Función "parche" para que Angular entienda la fecha sin importar cómo se lo mande Spring Boot/MySQL
   private parsearFecha(fechaJava: any): Date {
     // Si Java la manda separada en números: [2026, 5, 24, 10, 0]
     if (Array.isArray(fechaJava)) {
