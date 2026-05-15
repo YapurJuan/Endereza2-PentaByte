@@ -6,6 +6,7 @@ import pentabyte.endereza2.repository.ClienteRepository;
 import pentabyte.endereza2.entity.Cliente;
 
 @RestController
+@CrossOrigin(origins = "http://localhost:4200")
 @RequestMapping("/api/clientes")
 public class ClienteController {
 

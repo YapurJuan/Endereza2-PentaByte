@@ -4,32 +4,40 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import pentabyte.endereza2.service.ReservaService;
+//import java.util.List;
 
 @RestController
 @RequestMapping("/api/reservas")
+@CrossOrigin(origins = "http://localhost:4200") //Conexcion con Angular
 public class ReservaController {
 
     @Autowired
     private ReservaService reservaService;
 
+
+
+    
     @PostMapping("/realizarReservaCliente")
-    public ResponseEntity<String> crearReserva(
-            @RequestParam Long turnoId, 
-            @RequestParam Long clienteId) {
-        
+    public ResponseEntity<?> crearReserva(@RequestBody ReservaRequest request) {
         try {
-            // Llamamos al servicio y capturamos el mensaje de éxito
-            String mensaje = reservaService.realizarReserva(turnoId, clienteId);
-            return ResponseEntity.ok(mensaje);
+            Long clienteIdLogueado = 1L; 
+
+            String resultado = reservaService.reservaCliente(request.getTurnoId(), clienteIdLogueado);
             
+            // Devolvemos el mensaje de éxito 
+            return ResponseEntity.ok("{\"mensaje\": \"" + resultado + "\"}");
+
         } catch (RuntimeException e) {
-            // Si el servicio lanza una excepción (ej: "No hay cupos"), 
-            // devolvemos un error 400 (Bad Request) con el motivo.
-            return ResponseEntity.badRequest().body(e.getMessage());
-            
-        } catch (Exception e) {
-            // Error genérico por si algo inesperado explota
-            return ResponseEntity.internalServerError().body("Error interno: " + e.getMessage());
+            // Devolvemos el mensaje de error si salta alguna de las validadciones
+            return ResponseEntity.badRequest().body("{\"error\": \"" + e.getMessage() + "\"}");
         }
     }
+}
+
+// Una pequeña clase DTO (Data Transfer Object) para mapear el JSON que envía Angular
+class ReservaRequest {
+    private Long turnoId;
+
+    public Long getTurnoId() { return turnoId; }
+    public void setTurnoId(Long turnoId) { this.turnoId = turnoId; }
 }

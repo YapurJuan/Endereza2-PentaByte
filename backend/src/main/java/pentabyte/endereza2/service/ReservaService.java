@@ -35,18 +35,18 @@ public class ReservaService {
     private ReembolsoRepository reembolsoRepository;
 
     @Transactional
-    public String realizarReserva(Long turnoid, Long clienteId) {
+    public String reservaCliente(Long turnoid, Long clienteId) {
         // 1. Buscar el turno y su actividad
         Turno turno = turnoRepository.findById(turnoid)
                 .orElseThrow(() -> new RuntimeException("Turno no encontrado"));
         
         Actividad actividadActual = turno.getActividad();
 
-        // 1.2 Validad si ya tengo una reserva para este turno
-        //boolean yaReservado = reservaRepository.existsByTurnoIdAndClienteId(turnoid, clienteId);
-        //if (yaReservado) {
-        //    throw new RuntimeException("Ya tienes una reserva para este turno");
-       //}
+         //1.2 Validad si ya tengo una reserva para este turno
+        boolean yaReservado = reservaRepository.existsByTurnoIdAndClienteId(turnoid, clienteId);
+        if (yaReservado) {
+            throw new RuntimeException("Ya tienes una reserva para este turno");
+       }
         // 2. Validar si hay cupos disponibles para este turn
         long cuposUsados = reservaRepository.countByTurnoId(turnoid);
         if (cuposUsados > turno.getCupo()) { 
@@ -86,4 +86,7 @@ public class ReservaService {
             return "Reserva registrada con éxito. Pendiente de pago.";
         }
     } 
+
+
+    
 }
