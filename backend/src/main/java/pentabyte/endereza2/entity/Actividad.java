@@ -4,6 +4,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.validation.constraints.*;
 import lombok.Data;
 
 @Data
@@ -14,8 +15,17 @@ public class Actividad {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotBlank(message = "El nombre no puede estar vacío")
     private String nombre;
+    
+    @NotBlank(message = "La descripción no puede estar vacía")
     private String descripcion;
+    
+    @NotNull(message = "El costo es obligatorio")
+    @Positive(message = "El costo debe ser un número positivo")
     private Double costo;
+    
+    @NotNull(message = "El costo de suscripción es obligatorio")
+    @PositiveOrZero(message = "El costo de suscripción no puede ser negativo")
     private Double costoSuscripcion;
 }

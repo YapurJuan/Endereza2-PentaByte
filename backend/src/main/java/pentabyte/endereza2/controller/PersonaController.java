@@ -7,8 +7,8 @@ import pentabyte.endereza2.entity.Persona;
 import pentabyte.endereza2.repository.PersonaRepository;
 
 import java.util.List;
-
-@RestController // Indica a Spring Boot que esta clase es un controlador
+@RestController
+@CrossOrigin(origins = "http://localhost:4200")
 @RequestMapping("/api/personas") // URL de la puerta de entrada
 public class PersonaController {
 

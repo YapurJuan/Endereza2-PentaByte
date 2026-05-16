@@ -67,3 +67,6 @@ out/
 
 # Maven
 target/
+target/
+**/target/
+*.class

@@ -1,3 +1,14 @@
-/* You can add global styles to this file, and also import other style files */
+/* Borrá o comentá esta línea para que no interfiera con Vite */
+@import '@angular/material/prebuilt-themes/indigo-pink.css';
 
+/* Opcional: Asegúrate de que el body no tenga márgenes molestos */
+html, body { 
+  margin: 0; 
+  font-family: Roboto, "Helvetica Neue", sans-serif; 
+}
+
+/* @import 'ngx-toastr/toastr'; */
 @import 'tailwindcss';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
