@@ -2,6 +2,7 @@ package pentabyte.endereza2.service;
 
 import java.util.List;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -84,11 +85,13 @@ public class TurnoService {
     	
     	if(!busqueda.isEmpty()) {
     		if(busqueda.stream().anyMatch(t -> t.getSala().getId().equals(turno.getSala().getId()))) {
-    			throw new SalaOcupadaException("No se puede crear el turno. La sala seleccionada para el turno se encuentra ocupada en esa fecha");
+    			throw new SalaOcupadaException("No se puede crear el turno. La sala seleccionada para el turno se encuentra ocupada en la fecha " 
+    					+ turno.getFechaHora().format(DateTimeFormatter.ofPattern("dd/MM/yyyy 'a las' HH:mm 'hs'")));
     		}
     		
     		if(busqueda.stream().anyMatch(t -> t.getEncargado().getId().equals(turno.getEncargado().getId()))) {
-    			throw new EncargadoOcupadoException("No puede crearse el turno. El encargado tiene otro turno registrado en esa fecha");
+    			throw new EncargadoOcupadoException("No puede crearse el turno. El encargado tiene otro turno registrado en la fecha " 
+    					+ turno.getFechaHora().format(DateTimeFormatter.ofPattern("dd/MM/yyyy 'a las' HH:mm 'hs'")));
     		}
     	}
 		
