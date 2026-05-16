@@ -7,6 +7,6 @@ import pentabyte.endereza2.entity.Persona;
 @Repository // indica a Spring Boot que esto es un repositorio
 public interface PersonaRepository extends JpaRepository<Persona, Long> {
     // JpaRepository<claseQueManeja, tipoDeDato>
-
+Optional<Persona> findByEmail(String email);
     // Spring Boot programa el CRUD por detras
 }
