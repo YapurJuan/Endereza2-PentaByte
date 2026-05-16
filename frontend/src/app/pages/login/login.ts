@@ -1,13 +1,14 @@
 import { Component } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterModule } from '@angular/router'; // <-- Bien importado acá
 import { AuthService } from '../../services/auth.service';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-
+import { jwtDecode } from 'jwt-decode';
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [FormsModule, CommonModule], // Vital para leer los inputs del HTML
+  // ¡Faltaba agregarlo en esta lista de acá abajo! 👇
+  imports: [FormsModule, CommonModule, RouterModule], 
   templateUrl: './login.html',
   styleUrl: './login.css'
 })
@@ -25,22 +26,41 @@ export class LoginComponent {
     private authService: AuthService,
     private router: Router
   ) {}
-
-  iniciarSesion() {
-    // Limpiamos el error previo si lo hubiera
+iniciarSesion() {
     this.mensajeError = '';
 
-    // Mandamos al cadete a hablar con Spring Boot
     this.authService.login(this.credenciales).subscribe({
       next: (respuesta) => {
-        console.log('¡Pasaporte recibido!', respuesta);
-        // Lo mandamos a la página principal (o a la lista de turnos)
-        this.router.navigate(['/home'], { replaceUrl: true });
+        console.log('1. Token bruto recibido:', respuesta.token);
+        
+        try {
+          // Decodificamos el token acá mismo en caliente
+          const tokenDecodificado: any = jwtDecode(respuesta.token);
+          console.log('2. Token decodificado en vivo:', tokenDecodificado);
+
+          // Sacamos la lista de roles del token recién llegado
+          const roles: string[] = tokenDecodificado.roles || [];
+          console.log('3. Lista de roles extraída:', roles);
+
+          // Hacemos el chequeo directo sobre la variable local
+          if (roles.includes('ROL_ADMINISTRADOR')) {
+            console.log('4. ¡COINCIDENCIA DETECTADA! Redirigiendo a /panel-admin');
+            this.router.navigate(['/panel-admin'], { replaceUrl: true });         
+          } else {
+            console.log('4. No se encontró ROL_ADMINISTRADOR en la lista. Redirigiendo a /home');
+            this.router.navigate(['/home'], { replaceUrl: true });
+          }
+
+        } catch (error) {
+          console.error('Error fatal al procesar el token en el login:', error);
+          this.router.navigate(['/home']);
+        }
       },
       error: (err) => {
-        console.error('El Guardia nos rebotó:', err);
-        this.mensajeError = 'DNI o contraseña incorrectos. Intentá de nuevo.';
+        console.error('El backend rebotó las credenciales:', err);
+        this.mensajeError = 'DNI o contraseña incorrectos.';
       }
     });
   }
+
 }

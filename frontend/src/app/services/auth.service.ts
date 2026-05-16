@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
+import { jwtDecode } from 'jwt-decode'; // <-- 1. Importamos el decodificador
 
 // 1. Las Interfaces (Nuestros DTOs del lado de Angular)
 export interface LoginRequest {
@@ -35,6 +36,28 @@ export class AuthService {
         localStorage.setItem('token_endereza2', respuesta.token);
       })
     );
+  }
+
+  /**
+   * MÉTODO NUEVO: Decodifica el token para saber qué rol tiene el usuario logueado
+   */
+  getRolesUsuario(): string[] {
+    const token = localStorage.getItem('token_endereza2'); 
+    if (token) {
+      try {
+        const decodedToken: any = jwtDecode(token);
+        return decodedToken.roles || []; // <-- Ojo que diga "roles" en plural
+      } catch (error) {
+        console.error('Error al decodificar', error);
+        return [];
+      }
+    }
+    return [];
+  }
+
+  tieneRol(rolBuscado: string): boolean {
+    const roles = this.getRolesUsuario();
+    return roles.includes(rolBuscado);
   }
 
   /**

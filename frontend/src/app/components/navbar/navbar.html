@@ -1,29 +1,37 @@
-<nav class="bg-white border-b border-gray-200 px-6 py-4 shadow-sm sticky top-0 z-50">
-  <div class="container mx-auto flex justify-between items-center">
+<nav class="bg-white border-b border-gray-200 px-4 md:px-6 py-3 md:py-4 shadow-sm sticky top-0 z-50 w-full">
+  <div class="w-full max-w-7xl mx-auto flex justify-between items-center">
     
     <div class="flex items-center cursor-pointer" routerLink="/">
-      <div class="flex items-center cursor-pointer">
-        <img src="/fulllogo-corte-removebg-preview.png" alt="Logo Endereza2" class="h-14 w-auto object-contain group-hover:opacity-90 transition-opacity"/>
-      </div>
+      <img src="/fulllogo-corte-removebg-preview.png" alt="Logo Endereza2" class="h-12 md:h-14 w-auto object-contain group-hover:opacity-90 transition-opacity"/>
     </div>
 
     <div class="flex items-center gap-4">
-      @if (!logged){
-        <a routerLink="/login" class="bg-gray-600 hover:bg-red-900 text-white font-semibold px-6 py-2.5 rounded-full transition-all shadow-md active:scale-95">
+      
+      @if (!logged) {
+        <a routerLink="/login" class="bg-gray-600 hover:bg-red-900 text-white font-semibold px-5 md:px-6 py-2 md:py-2.5 rounded-full transition-all shadow-md active:scale-95 text-sm md:text-base">
           Iniciar Sesión
         </a>
-        <button routerLink="/registro" class="bg-red-800 hover:bg-red-900 text-white font-semibold px-6 py-2.5 rounded-full transition-all shadow-md active:scale-95">
+        <button routerLink="/registro" class="bg-red-800 hover:bg-red-900 text-white font-semibold px-5 md:px-6 py-2 md:py-2.5 rounded-full transition-all shadow-md active:scale-95 text-sm md:text-base">
           Registrarse
         </button>
-      } @else {
-        <a href="#" class="text-gray-600 hover:text-red-800 font-medium transition-colors">
+      } 
+      
+      @else if (esAdministrador) {
+        <button (click)="cerrarSesion()" class="bg-red-800 hover:bg-red-900 text-white font-semibold px-6 py-2.5 rounded-full transition-all shadow-md active:scale-95 text-sm md:text-base">
+          Cerrar Sesión
+        </button>
+      }
+      
+      @else {
+        <a href="#" class="hidden md:block text-gray-600 hover:text-red-800 font-medium transition-colors">
           Actividades
         </a>
-        <a href="#" class="text-gray-600 hover:text-red-800 font-medium transition-colors">
+        <a href="#" class="hidden md:block text-gray-600 hover:text-red-800 font-medium transition-colors">
           Pack de Clases
         </a>
+        
         <div class="relative ml-2">
-          <button (click)="toggleDropdown()" class="flex items-center fap-2 focus:outline-none group">
+          <button (click)="toggleDropdown()" class="flex items-center gap-2 focus:outline-none group">
             <div class="h-10 w-10 bg-red-100 rounded-full flex items-center justify-center border-red-200 group-hover:border-red-800 transition-colors">
               <span class="text-red-800 font-bold">SP</span>
             </div>
@@ -31,9 +39,10 @@
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
             </svg>
           </button>
-          @if (isDropdownOpen){
+          
+          @if (isDropdownOpen) {
             <div class="absolute right-0 mt-3 w-48 bg-white rounded-xl shadow-xl border border-gray-100 py-2 z-50">
-              <a href="#" class="block px-4 px-4 py-2 text-sm text-gray-700 hover:text-red-800 transition-colors">
+              <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:text-red-800 transition-colors">
                 Ver Perfil
               </a>
               <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-red-800 transition-colors">
