@@ -4,10 +4,11 @@ import { ActividadService } from '../../services/actividad.service'; // Asegurat
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
+import { Router, RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-actividad-form', //usar este formulario en otra página, vas a escribir <app-actividad-form></app-actividad-form>
-  imports: [ReactiveFormsModule, CommonModule],
+  imports: [ReactiveFormsModule, CommonModule, RouterLink],
   templateUrl: './actividad-form.html',
   styleUrl: './actividad-form.css',
 })
@@ -20,16 +21,23 @@ export class ActividadForm {
   constructor(
     private fb: FormBuilder,
     private actividadService: ActividadService,
-    private toastr: ToastrService
+    private toastr: ToastrService,
+    private router: Router
   ) {
     // 3. Definimos los campos y sus validaciones (igual a las restricciones de tu Entity en Java)
     this.actividadForm = this.fb.group({
       nombre: ['', [Validators.required, Validators.minLength(3)]],
-      descripcion: [''],
+      descripcion: ['', [Validators.required, Validators.minLength(3)]],
       costo: [0, [Validators.required, Validators.min(0)]],
       costoSuscripcion: [0, [Validators.required, Validators.min(0)]]
     });
   }
+
+  // Getters para acceder fácilmente a los controles desde el HTML
+  get nombreCtrl() { return this.actividadForm.get('nombre'); }
+  get descripcionCtrl() { return this.actividadForm.get('descripcion'); }
+  get costoCtrl() { return this.actividadForm.get('costo'); }
+  get costoSuscripcionCtrl() { return this.actividadForm.get('costoSuscripcion'); }
 
   onSubmit() {
     if (this.actividadForm.valid) {
@@ -40,6 +48,11 @@ export class ActividadForm {
         next: (response) => {
           this.toastr.success('¡Actividad guardada con éxito!', 'Buenísimo');
           this.actividadForm.reset(); // Limpia el formulario
+          
+          // Esperamos 1.5 segundos para que el usuario vea el mensaje antes de redirigir
+          setTimeout(() => {
+            this.router.navigate(['/home']);
+          }, 1500);
         },
         error: (err) => {
           const msg = err.error?.message || 'Error al guardar';
@@ -47,7 +60,13 @@ export class ActividadForm {
         }
       });
     } else {
-      this.toastr.warning('Completá bien los campos', 'Atención');
+      this.toastr.warning('Revisá los campos marcados en rojo antes de continuar.', 'Formulario Incompleto');
+      
+      Object.values(this.actividadForm.controls).forEach(control => {
+        control.markAsTouched();
+      });
+      
+      return; 
     }
   }
 }

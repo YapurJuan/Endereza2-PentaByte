@@ -11,6 +11,10 @@
             formControlName="nombre"
             class="w-full p-3 border rounded-md bg-gray-50 text-gray-800 focus:outline-none focus:ring-2 
                           border-gray-400 focus:border-[#e30613] focus:ring-[#e30613]/70">
+        <div *ngIf="nombreCtrl?.invalid && (nombreCtrl?.dirty || nombreCtrl?.touched)" class="text-red-500 text-xs mt-1">
+          <span *ngIf="nombreCtrl?.errors?.['required']">* El nombre es obligatorio.</span>
+          <span *ngIf="nombreCtrl?.errors?.['minlength']">* Debe tener al menos 3 caracteres.</span>
+        </div>
       </div>
 
       <div>
@@ -19,6 +23,10 @@
             formControlName="descripcion"
             class="w-full p-3 border rounded-md bg-gray-50 text-gray-800 focus:outline-none focus:ring-2 
                           border-gray-400 focus:border-[#e30613] focus:ring-[#e30613]/70"></textarea>
+        <div *ngIf="descripcionCtrl?.invalid && (descripcionCtrl?.dirty || descripcionCtrl?.touched)" class="text-red-500 text-xs mt-1">
+          <span *ngIf="descripcionCtrl?.errors?.['required']">* La descripción es obligatorio.</span>
+          <span *ngIf="descripcionCtrl?.errors?.['minlength']">* Debe tener al menos 3 caracteres.</span>
+        </div>
       </div>
 
       <div class="grid grid-cols-2 md:grid-cols-2 gap-4">
@@ -28,6 +36,10 @@
               formControlName="costo"
               class="w-full p-3 border rounded-md bg-gray-50 text-gray-800 focus:outline-none focus:ring-2 
                           border-gray-400 focus:border-[#e30613] focus:ring-[#e30613]/70">
+          <div *ngIf="costoCtrl?.invalid && (costoCtrl?.dirty || costoCtrl?.touched)" class="text-red-500 text-xs mt-1">
+            <span *ngIf="costoCtrl?.errors?.['required']">* El costo es obligatorio.</span>
+            <span *ngIf="costoCtrl?.errors?.['min']">* El costo no puede ser negativo.</span>
+          </div>
         </div>
 
         <div>
@@ -36,12 +48,23 @@
               formControlName="costoSuscripcion"
               class="w-full p-3 border rounded-md bg-gray-50 text-gray-800 focus:outline-none focus:ring-2 
                           border-gray-400 focus:border-[#e30613] focus:ring-[#e30613]/70">
+          <div *ngIf="costoSuscripcionCtrl?.invalid && (costoSuscripcionCtrl?.dirty || costoSuscripcionCtrl?.touched)" class="text-red-500 text-xs mt-1">
+            <span *ngIf="costoSuscripcionCtrl?.errors?.['required']">* El costo de suscripción es obligatorio.</span>
+            <span *ngIf="costoSuscripcionCtrl?.errors?.['min']">* El costo de suscripción no puede ser negativo.</span>
+          </div>
         </div>
       </div>
 
       
-      <div class="flex justify-center pt-4">
-        <button type="submit" class="w-auto bg-[#e30613] text-white px-10 py-3.5 mt-2 rounded-md text-base font-bold transition-all duration-300 hover:bg-[#b3050f] hover:shadow-lg hover:-translate-y-[1px]">Guardar Actividad</button>
+      <div class="flex justify-center items-center gap-4 pt-4">
+        <button type="submit" 
+                class="w-auto cursor-pointer bg-[#e30613] text-white px-10 py-3.5 mt-2 rounded-md text-base font-bold transition-all duration-300 hover:bg-[#b3050f] hover:shadow-lg hover:-translate-y-[1px]">
+          Guardar Actividad
+        </button>
+        <a routerLink="/home"
+           class="w-auto bg-white border border-gray-400 text-gray-500 px-10 py-3.5 mt-2 rounded-md text-base font-bold transition-all duration-300 hover:bg-gray-50 hover:shadow-lg hover:-translate-y-[1px] cursor-pointer">
+          Cancelar
+        </a>
       </div>
     </form>
   </div>
