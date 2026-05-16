@@ -1,11 +1,12 @@
 package pentabyte.endereza2.entity;
 
 import jakarta.persistence.*;
-import lombok.Data;
+import lombok.*;
 
 import java.time.LocalDateTime;
 
-@Data
+@Getter
+@Setter
 @Entity
 public class Turno {
 
@@ -15,11 +16,7 @@ public class Turno {
 
     private Integer cupo;
     private LocalDateTime fechaHora;
-
-    @ManyToOne
-    @JoinColumn(name = "cliente_id")
-    private Cliente cliente;
-
+    
     @ManyToOne
     @JoinColumn(name = "actividad_id")
     private Actividad actividad;

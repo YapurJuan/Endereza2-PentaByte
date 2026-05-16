@@ -56,8 +56,14 @@ export class ReservaClienteComponent implements OnInit {
     this.reservaService.obtenerActividades().subscribe({
       next: (data) => {
         this.listaActividades = data; // Guardamos lo que responde Java
+        if (this.listaActividades.length === 0) {
+          this.toastr.info('No hay actividades disponibles en este momento.', 'Aviso');
+        }
       },
-      error: (err) => console.error('Error al cargar actividades desde Java:', err)
+      error: (err) => {
+        console.error('Error al cargar actividades desde Java:', err);
+        this.toastr.error('No se pudieron cargar las actividades. Verificá tu conexión.', 'Error de Carga');
+      }
     });
   }
 
@@ -65,6 +71,8 @@ export class ReservaClienteComponent implements OnInit {
 
   // Se ejecuta cuando el usuario cambia la actividad en el desplegable
   onActividadChange() {
+    console.log('Actividad cambiada. ID seleccionado:', this.actividadSeleccionadaId);
+    
     // Limpiamos todo para que no queden datos de la actividad anterior
     this.reserva.turnoId = ''; 
     this.turnosFiltrados = [];
@@ -73,10 +81,15 @@ export class ReservaClienteComponent implements OnInit {
 
     // Si realmente eligió una actividad válida
     if (this.actividadSeleccionadaId) {
+      console.log('Buscando turnos en el backend para ID:', this.actividadSeleccionadaId);
       // Vamos a Java a buscar todos los turnos disponibles de esa actividad
       this.reservaService.obtenerTurnosPorActividad(this.actividadSeleccionadaId).subscribe({
         next: (turnos) => {
-          this.turnosFiltrados = turnos; // Guardamos los turnos, pero aún no los mostramos
+          console.log('Turnos recibidos del backend:', turnos);
+          this.turnosFiltrados = turnos; // Guardamos los turnos
+          if (this.turnosFiltrados.length === 0) {
+            this.toastr.info('No hay turnos programados para esta actividad próximamente.', 'Sin turnos');
+          }
         },
         error: (err) => {
           console.error('Error al traer los turnos filtrados:', err);
@@ -166,18 +179,39 @@ export class ReservaClienteComponent implements OnInit {
   // --- ENVÍO DE DATOS ---
   // Se ejecuta cuando el usuario presiona el botón rojo grande de "Confirmar Reserva"
   onSubmit() {
+    const token = localStorage.getItem('token_endereza2');
+    console.log('--- INICIO PROCESO RESERVA ---');
+    console.log('Token en LocalStorage:', token);
+    console.log('¿Token existe?:', !!token);
+    
+    if (!token || token === 'null' || token === 'undefined') {
+      console.error('ERROR: No hay un token válido para enviar.');
+      this.toastr.error('Debes iniciar sesión para reservar.', 'Sesión Requerida');
+      return;
+    }
+
+    console.log('Enviando datos al servidor:', this.reserva);
+
     // Mandamos el objeto `reserva` (que adentro tiene el turnoId) al backend
     this.reservaService.crearReserva(this.reserva).subscribe({
       next: (respuesta) => {
-        // Si Java dice OK (HTTP 200), mostramos cartelito verde de éxito
+        console.log('¡ÉXITO!', respuesta);
         const mensajeExito = respuesta?.mensaje || '¡Reserva confirmada con éxito!';
         this.toastr.success(mensajeExito, 'Excelente');
       },
       error: (err) => {
-        console.error(err);
-        // Si Java tira error (ej: el turno ya se ocupó, o el usuario ya reservó), mostramos cartelito rojo
-        const mensajeError = err.error?.error || err.error || 'Hubo un problema al procesar la reserva.';
-        this.toastr.error(mensajeError, 'Error en la reserva');
+        console.error('¡FALLO EN LA PETICIÓN!', err);
+        
+        let mensajeError = 'Hubo un problema al procesar la reserva.';
+        if (err.status === 403) {
+          mensajeError = 'No tienes permiso para realizar esta acción (403). Verificá tu sesión.';
+        } else if (err.error?.mensaje) {
+          mensajeError = err.error.mensaje;
+        } else if (err.error?.error) {
+          mensajeError = err.error.error;
+        }
+
+        this.toastr.error(mensajeError, 'Error');
       }
     });
   }

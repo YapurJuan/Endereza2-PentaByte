@@ -8,11 +8,11 @@ import org.springframework.web.bind.annotation.*;
 import pentabyte.endereza2.entity.Actividad;
 import pentabyte.endereza2.service.ActividadService;
 
+
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/actividades")
-@CrossOrigin(origins = "http://localhost:4200") // Permite que Angular se conecte sin problemas de CORS
 public class ActividadController {
 
     private final ActividadService actividadService;
@@ -22,7 +22,6 @@ public class ActividadController {
         this.actividadService = actividadService;
     }
 
-    // GET que pide Angular para llenar el selector
     @GetMapping
     public List<Actividad> getActividades() {
         return actividadService.listarTodas();

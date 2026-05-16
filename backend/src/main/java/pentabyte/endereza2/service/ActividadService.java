@@ -17,7 +17,7 @@ public class ActividadService {
 
 	private final ActividadRepository actividadRepository;
 
-	@Autowired
+	
 	public ActividadService(ActividadRepository actividadRepository) {
 		this.actividadRepository = actividadRepository;
 	}

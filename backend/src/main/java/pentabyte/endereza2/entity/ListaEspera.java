@@ -1,11 +1,14 @@
 package pentabyte.endereza2.entity;
 
 import jakarta.persistence.*;
-import lombok.Data;
-
 import java.time.LocalDateTime;
+import pentabyte.endereza2.enums.EstadoListaEspera;
+import lombok.*;
 
-@Data
+
+
+@Getter
+@Setter
 @Entity
 public class ListaEspera {
 
@@ -14,6 +17,7 @@ public class ListaEspera {
     private Long id;
 
     private LocalDateTime fechaHora;
+    private EstadoListaEspera estado;
 
     @ManyToOne
     @JoinColumn(name = "cliente_id")

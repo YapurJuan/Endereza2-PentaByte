@@ -1,44 +1,43 @@
 package pentabyte.endereza2.exception;
 
-import java.util.HashMap;
-import java.util.Map;
-
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import pentabyte.endereza2.dto.GenericResponseDTO;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import java.util.HashMap;
+import java.util.Map;
 
-//SI SE HACEN MUCHAS EXCEPCIONES IMPLEMENTAR JERARQUIA CON UNA EXCEPCION MAS GENERICA Y QUE TODAS HEREDEN DE ESA
-
-@ControllerAdvice //agarra todas las excepciones
+@ControllerAdvice
 public class GlobalExceptionHandler {
 
-    // Si lanzas 'ActividadYaExisteException', este método la captura
     @ExceptionHandler(ActividadExistenteException.class)
-    public ResponseEntity<String> handleActividadExistente(ActividadExistenteException ex) {
-        // Devuelves el mensaje de tu excepción y un código 409 (Conflict)
-        return new ResponseEntity<>(ex.getMessage(), HttpStatus.CONFLICT);
+    public ResponseEntity<GenericResponseDTO> handleActividadExistente(ActividadExistenteException ex) {
+        return new ResponseEntity<>(GenericResponseDTO.error(ex.getMessage()), HttpStatus.CONFLICT);
     }
     
-    // Si lanzas 'CostoSuscripcionInvalidoException', este método la captura
     @ExceptionHandler(CostoSuscripcionInvalidoException.class)
-    public ResponseEntity<String> handleCostoSuscripcionInvalido(CostoSuscripcionInvalidoException ex) {
-        // Devuelves el mensaje de tu excepción y un código 409 (Conflict)
-        return new ResponseEntity<>(ex.getMessage(), HttpStatus.BAD_REQUEST);
+    public ResponseEntity<GenericResponseDTO> handleCostoSuscripcionInvalido(CostoSuscripcionInvalidoException ex) {
+        return new ResponseEntity<>(GenericResponseDTO.error(ex.getMessage()), HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(RuntimeException.class)
+    public ResponseEntity<GenericResponseDTO> handleRuntimeException(RuntimeException ex) {
+        return new ResponseEntity<>(GenericResponseDTO.error(ex.getMessage()), HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<GenericResponseDTO> handleGeneralException(Exception ex) {
+        return new ResponseEntity<>(GenericResponseDTO.error("Error interno del servidor: " + ex.getMessage()), HttpStatus.INTERNAL_SERVER_ERROR);
     }
     
-    //maneja errores de validation
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Map<String, String>> manejarErroresValidacion(MethodArgumentNotValidException ex) {
         Map<String, String> errores = new HashMap<>();
-        
         ex.getBindingResult().getFieldErrors().forEach(error -> {
             errores.put(error.getField(), error.getDefaultMessage());
         });
-        
-        // Devuelve un JSON tipo: {"nombre": "El nombre no puede estar vacío", "costo": "debe ser positivo"}
         return new ResponseEntity<>(errores, HttpStatus.BAD_REQUEST);
     }
-    // Puedes añadir más @ExceptionHandler para otros errores (ej: actividad no encontrada)
 }

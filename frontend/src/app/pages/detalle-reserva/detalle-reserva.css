@@ -85,3 +85,65 @@ qrcode {
     color: #666;
     font-style: italic;
 }
+
+/* Estilo base del botón rojo */
+.btn-cancelar {
+  background-color: #d32f2f; /* Rojo vivo estilo Material */
+  color: #ffffff;
+  border: none;
+  padding: 10px 24px;
+  font-size: 1rem;
+  font-weight: 500;
+  border-radius: 6px;
+  cursor: pointer;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Sombra sutil */
+  
+  /* Transición suave para los efectos */
+  transition: background-color 0.3s ease, transform 0.1s ease, box-shadow 0.3s ease;
+}
+
+/* Efecto cuando el usuario pasa el mouse por arriba */
+.btn-cancelar:hover {
+  background-color: #b71c1c; /* Rojo un poco más oscuro */
+  transform: translateY(-2px); /* Se eleva un poquito */
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15); /* La sombra crece */
+}
+
+/* Efecto cuando el usuario hace el click (lo hunde) */
+.btn-cancelar:active {
+  transform: translateY(1px); /* Se hunde hacia abajo */
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* La sombra se achica */
+}
+
+/* Estilo para el contenedor del select */
+.opciones-compensacion {
+  max-width: 300px;
+  margin: 0 auto 20px auto; /* Lo centra y le da margen abajo */
+  text-align: left;
+}
+
+.opciones-compensacion label {
+  display: block;
+  font-size: 0.9rem;
+  color: #555;
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+
+/* Estilo para el desplegable */
+.select-personalizado {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  font-size: 1rem;
+  background-color: #fff;
+  color: #333;
+  cursor: pointer;
+  transition: border-color 0.3s ease;
+}
+
+.select-personalizado:focus {
+  outline: none;
+  border-color: #d32f2f; /* Se pinta del color de tu botón al tocarlo */
+}

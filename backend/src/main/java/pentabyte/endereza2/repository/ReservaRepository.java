@@ -7,8 +7,16 @@ import pentabyte.endereza2.entity.Reserva;
 
 @Repository
 public interface ReservaRepository extends JpaRepository<Reserva,Long> {
-    long countByTurnoId(Long turnoId);
 
+    // 1. Verificar si el cliente ya tiene una reserva activa para ese turno (Baja Lógica)
+    boolean existsByTurnoIdAndClienteIdAndActivaTrue(Long turnoId, Long clienteId);
+
+    // 2. Contar solo los cupos que están REALMENTE ocupados (Baja Lógica)
+    long countByTurnoIdAndActivaTrue(Long turnoId);
+
+    // 3. El método viejo que tenías con la query manual (por si lo usás en otra parte)
     @Query("SELECT CASE WHEN COUNT(r) > 0 THEN true ELSE false END FROM Reserva r WHERE r.turno.id = :turnoId AND r.cliente.id = :clienteId")
     boolean existsByTurnoIdAndClienteId(Long turnoId, Long clienteId);
+
+    
 }

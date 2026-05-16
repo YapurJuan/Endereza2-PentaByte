@@ -1,14 +1,17 @@
-/* Borrá o comentá esta línea para que no interfiera con Vite */
+/* Import del tema de Angular Material */
 @import '@angular/material/prebuilt-themes/indigo-pink.css';
 
-/* Opcional: Asegúrate de que el body no tenga márgenes molestos */
+/* Configuración de base para el body */
 html, body { 
   margin: 0; 
   font-family: Roboto, "Helvetica Neue", sans-serif; 
+  height: 100%;
 }
 
-/* @import 'ngx-toastr/toastr'; */
+/* Configuración de Tailwind CSS */
 @import 'tailwindcss';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* @import 'ngx-toastr/toastr'; */

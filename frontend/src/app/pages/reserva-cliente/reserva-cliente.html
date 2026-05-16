@@ -19,7 +19,7 @@
           class="form-control"
         >
           <option value="" disabled selected>Elige una actividad...</option>
-          <option *ngFor="let act of listaActividades" [value]="act.id">
+          <option *ngFor="let act of listaActividades" [ngValue]="act.id">
             {{ act.nombre }}
           </option>
         </select>

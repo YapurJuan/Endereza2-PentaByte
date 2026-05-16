@@ -1,15 +1,24 @@
 import { Routes } from '@angular/router';
+import { RegistroClienteComponent } from './pages/registro-cliente/registro-cliente';
 import { HomeComponent } from './pages/home/home';
 import { ReservaClienteComponent } from './pages/reserva-cliente/reserva-cliente';
-import { DetalleReservaComponent} from './pages/detalle-reserva/detalle-reserva';
+import { DetalleReservaComponent } from './pages/detalle-reserva/detalle-reserva';
+import { LoginComponent } from './pages/login/login';
+import { guestGuard } from './guards/login-guard';
+import { authGuard } from './guards/auth-guard';
 
 export const routes: Routes = [
-  // 1. Tus rutas específicas primero
+  // 1. Rutas de navegación general
   { path: 'home', component: HomeComponent },
-  { path: 'reservar', component: ReservaClienteComponent },
-  { path: 'detalle-reserva/:id', component: DetalleReservaComponent }, 
-  
-  // 2. Las redirecciones y comodines 
+  { path: 'registro', component: RegistroClienteComponent, canActivate: [guestGuard] },
+  { path: 'login', component: LoginComponent, canActivate: [guestGuard] },
+
+  // 2. Rutas de reservas (Protegidas)
+  { path: 'reservar', component: ReservaClienteComponent, canActivate: [authGuard] },
+  { path: 'detalle-reserva/:id', component: DetalleReservaComponent, canActivate: [authGuard] },
+
+
+  // 3. Redirecciones y comodines (SIEMPRE AL FINAL)
   { path: '', redirectTo: '/home', pathMatch: 'full' },
-  { path: '**', redirectTo: '/home' } // Por si escriben cualquier cosa en la URL
+  { path: '**', redirectTo: '/home' } 
 ];

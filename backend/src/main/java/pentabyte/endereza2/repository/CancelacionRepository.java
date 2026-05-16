@@ -9,4 +9,5 @@ import pentabyte.endereza2.entity.Cancelacion;
 
 @Repository
 public interface CancelacionRepository extends JpaRepository<Cancelacion, Long> {
+    long countByClienteId(Long clienteId);
 }

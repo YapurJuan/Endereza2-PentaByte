@@ -1,13 +1,14 @@
 package pentabyte.endereza2.entity;
 
 import jakarta.persistence.*;
-import lombok.Data;
+import lombok.*;
 import pentabyte.endereza2.enums.EstadoPago;
 
 import java.util.HashSet;
 import java.util.Set;
 
-@Data
+@Getter
+@Setter
 @Entity
 public class Reserva {
 
@@ -16,10 +17,17 @@ public class Reserva {
     private Long id;
 
     @Enumerated(EnumType.STRING)
-    private EstadoPago estadoPago; // "Pago", "NoPago", "Señado"
+    private EstadoPago estadoPago;
 
     private Double costo;
     private Boolean asistencia;
+    private Boolean activa;
+    @PrePersist
+    protected void antesDeGuardar() {
+    if (this.activa == null) {
+        this.activa = true;
+    }
+}
 
     @ManyToOne
     @JoinColumn(name = "cliente_id")
