@@ -1,14 +1,15 @@
 package pentabyte.endereza2.controller;
 
-//import jakarta.validation.Valid;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import pentabyte.endereza2.entity.Turno;
-import pentabyte.endereza2.services.TurnoService;
+import pentabyte.endereza2.service.TurnoService;
 import pentabyte.endereza2.repository.TurnoRepository;
+import pentabyte.endereza2.dto.TurnoDTO;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -18,15 +19,17 @@ import java.util.List;
 @CrossOrigin(origins = "http://localhost:4200")
 public class TurnoController {
 	private final TurnoService turnoService;
+	private final TurnoRepository turnoRepository;
 	
 	// Inyección por constructor
     @Autowired
-    public TurnoController(TurnoService turnoService) {
+    public TurnoController(TurnoService turnoService, TurnoRepository turnoRepository) {
         this.turnoService = turnoService;
+        this.turnoRepository = turnoRepository;
     }
     
     @PostMapping
-    public ResponseEntity<Turno> crear(@RequestBody Turno turno){
+    public ResponseEntity<Turno> crear(@Valid @RequestBody TurnoDTO turno){
     	Turno creado = turnoService.crearTurno(turno);
     	return new ResponseEntity<>(creado, HttpStatus.CREATED);
     }

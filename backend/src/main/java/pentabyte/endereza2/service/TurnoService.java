@@ -1,4 +1,4 @@
-package pentabyte.endereza2.services;
+package pentabyte.endereza2.service;
 
 import java.util.List;
 import java.time.LocalDateTime;
@@ -15,6 +15,7 @@ import pentabyte.endereza2.entity.Turno;
 import pentabyte.endereza2.entity.Sala;
 import pentabyte.endereza2.entity.Persona;
 import pentabyte.endereza2.entity.Actividad;
+import pentabyte.endereza2.dto.TurnoDTO;
 
 import pentabyte.endereza2.exception.EncargadoOcupadoException;
 import pentabyte.endereza2.exception.SalaOcupadaException;
@@ -36,18 +37,22 @@ public class TurnoService {
     }
     
     @Transactional
-    public Turno crearTurno(Turno turnoBase) {
+    public Turno crearTurno(TurnoDTO turnoBase) {
     	//el turno llega solo con los ids entonces busco los objetos completos y los seteo
-    	Sala salaReal = salaRepository.findById(turnoBase.getSala().getId())
+    	Sala salaReal = salaRepository.findById(turnoBase.getSalaId())
     			.orElseThrow(() -> new RuntimeException("Sala no encontrada"));
-    	Persona encargadoReal = personaRepository.findById(turnoBase.getEncargado().getId())
+    	Persona encargadoReal = personaRepository.findById(turnoBase.getEncargadoId())
     			.orElseThrow(() -> new RuntimeException("Encargado no encontrado"));
-    	Actividad actividadReal = actividadRepository.findById(turnoBase.getActividad().getId())
+    	Actividad actividadReal = actividadRepository.findById(turnoBase.getEncargadoId())
     			.orElseThrow(() -> new RuntimeException("Actividad no encontrada"));
-    	turnoBase.setSala(salaReal);
-    	turnoBase.setEncargado(encargadoReal);
-    	turnoBase.setActividad(actividadReal);
-
+    	
+    	Turno primerTurnoCreado = new Turno();
+    	primerTurnoCreado.setSala(salaReal);
+    	primerTurnoCreado.setEncargado(encargadoReal);
+    	primerTurnoCreado.setActividad(actividadReal);
+    	primerTurnoCreado.setCupo(turnoBase.getCupo());
+    	primerTurnoCreado.setFechaHora(turnoBase.getFechaHora());
+    	
     	//defino el limite un anio despues de la fecha seleccinada
     	LocalDateTime fechaActual = turnoBase.getFechaHora();
     	LocalDateTime fechaLimite = fechaActual.plusYears(1);
@@ -56,10 +61,10 @@ public class TurnoService {
     	while (fechaActual.isBefore(fechaLimite)) {
     		// Creamos la instancia para esta semana específica
             Turno ocurrencia = new Turno();
-            ocurrencia.setCupo(turnoBase.getCupo());
-            ocurrencia.setActividad(turnoBase.getActividad());
-            ocurrencia.setSala(turnoBase.getSala());
-            ocurrencia.setEncargado(turnoBase.getEncargado());
+            ocurrencia.setCupo(primerTurnoCreado.getCupo());
+            ocurrencia.setActividad(primerTurnoCreado.getActividad());
+            ocurrencia.setSala(primerTurnoCreado.getSala());
+            ocurrencia.setEncargado(primerTurnoCreado.getEncargado());
             
             // Asignamos la fecha calculada en esta iteración
             ocurrencia.setFechaHora(fechaActual);
@@ -71,7 +76,7 @@ public class TurnoService {
             fechaActual = fechaActual.plusWeeks(1);
     	}
     	
-    	return turnoBase;
+    	return primerTurnoCreado;
     }
     
     private void validarYGuardar(Turno turno) {
