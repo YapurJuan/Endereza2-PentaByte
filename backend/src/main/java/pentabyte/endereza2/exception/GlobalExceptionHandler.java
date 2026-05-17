@@ -29,6 +29,13 @@ public class GlobalExceptionHandler {
 	    error.put("message", ex.getMessage());
 	    return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
 	}
+
+	@ExceptionHandler(ActividadNoEncontradaException.class)
+    public ResponseEntity<Map<String, String>> handleActividadNoEncontrada(ActividadNoEncontradaException ex) {
+        Map<String, String> error = new HashMap<>();
+        error.put("message", ex.getMessage());
+        return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
+    }
     
     //maneja errores de validation
     @ExceptionHandler(MethodArgumentNotValidException.class)

@@ -8,6 +8,7 @@ import pentabyte.endereza2.entity.Actividad;
 import pentabyte.endereza2.repository.ActividadRepository;
 import pentabyte.endereza2.exception.ActividadExistenteException;
 import pentabyte.endereza2.exception.CostoSuscripcionInvalidoException;
+import pentabyte.endereza2.exception.ActividadNoEncontradaException; // Import the new exception
 
 import java.util.List;
 import java.util.Optional;
@@ -37,5 +38,28 @@ public class ActividadService {
 			throw new CostoSuscripcionInvalidoException("El precio con suscripción debe ser menor al precio normal de 4 clases");
 		}
 		return actividadRepository.save(actividad);
+	}
+
+	@Transactional
+	public Actividad actualizarActividad(Long id, Actividad actividadActualizada) {
+		Actividad actividadExistente = actividadRepository.findById(id)
+				.orElseThrow(() -> new ActividadNoEncontradaException("Actividad no encontrada con ID: " + id));
+
+		// Validar si el nuevo nombre ya existe en otra actividad (excluyendo la actual)
+		Optional<Actividad> busquedaPorNombre = actividadRepository.findByNombre(actividadActualizada.getNombre());
+		if (busquedaPorNombre.isPresent() && !busquedaPorNombre.get().getId().equals(id)) {
+			throw new ActividadExistenteException("Ya existe otra actividad con el nombre: " + actividadActualizada.getNombre());
+		}
+
+		if (actividadActualizada.getCostoSuscripcion() >= (actividadActualizada.getCosto() * 4)) {
+			throw new CostoSuscripcionInvalidoException("El precio con suscripción debe ser menor al precio normal de 4 clases");
+		}
+
+		actividadExistente.setNombre(actividadActualizada.getNombre());
+		actividadExistente.setDescripcion(actividadActualizada.getDescripcion());
+		actividadExistente.setCosto(actividadActualizada.getCosto());
+		actividadExistente.setCostoSuscripcion(actividadActualizada.getCostoSuscripcion());
+
+		return actividadRepository.save(actividadExistente);
 	}
 }
