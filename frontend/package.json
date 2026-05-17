@@ -20,10 +20,7 @@
     "@angular/material": "^21.2.11",
     "@angular/platform-browser": "^21.2.0",
     "@angular/router": "^21.2.0",
-<<<<<<< HEAD
     "angularx-qrcode": "^21.0.5",
-=======
->>>>>>> 25361dfcc94dc166ad64b730aeb551fbcb013251
     "ngx-toastr": "^20.0.5",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",
