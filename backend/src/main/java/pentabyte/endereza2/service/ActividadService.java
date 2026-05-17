@@ -33,8 +33,8 @@ public class ActividadService {
 		if (busqueda.isPresent()) {
 			throw new ActividadExistenteException("Ya existe una actividad con ese nombre.");
 		}
-		if (actividad.getCostoSuscripcion() >= actividad.getCosto()) {
-			throw new CostoSuscripcionInvalidoException("El precio con suscripción debe ser menor al precio normal");
+		if (actividad.getCostoSuscripcion() >= (actividad.getCosto() * 4)) {
+			throw new CostoSuscripcionInvalidoException("El precio con suscripción debe ser menor al precio normal de 4 clases");
 		}
 		return actividadRepository.save(actividad);
 	}

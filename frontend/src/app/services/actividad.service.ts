@@ -1,0 +1,21 @@
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { Actividad } from '../models/actividad.model';
+@Injectable({
+    providedIn: 'root' //Significa que este servicio está disponible en toda la aplicación
+})
+
+export class ActividadService { //export permite que este archivo se pueda usar en otros lados
+
+    // La URL de tu API de Spring Boot
+    private apiUrl = 'http://localhost:8080/api/actividades';
+
+    //inyecta HttpClient y lo guarda automaticamente en una variable http
+    constructor(private http: HttpClient) { } 
+
+    // Método para crear la actividad (el POST)
+    crearActividad(actividad: Actividad): Observable<Actividad> {
+        return this.http.post<Actividad>(this.apiUrl, actividad);
+    }
+}
