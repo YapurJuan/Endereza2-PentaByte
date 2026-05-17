@@ -14,6 +14,9 @@ Se agrega la anotación @Data arriba del nombre de la clase para Lombok lo detec
 ### Spring Boot DevTools
 Herramienta para que el servidor se reinicie automáticamente cada vez que
 se guarda un cambio en el código
+### Spring Boot Starter Security
+### JJWT (Java JWT)
+Libreria para fabricar, firmar y leer tokens.
 
 ## Repositorios (carpeta repository)
 Los repository sirven como "puente" entre la app y la bdd.
