@@ -4,21 +4,37 @@ import { HomeComponent } from './pages/home/home';
 import { LoginComponent } from './pages/login/login';
 import { loginGuard } from './guards/login-guard';
 import { PanelAdmin } from './pages/panel-admin/panel-admin';
-import { adminGuard } from './guards/admin-guard'; // <-- Importamos tu nuevo Guard
+import { adminGuard } from './guards/admin-guard';
+import { AdministrarActividad } from './components/administrar-actividad/administrar-actividad';
+// ⚠️ ACORDATE DE IMPORTAR LOS COMPONENTES DE CADA SUB-PANTALLA ACÁ ARRIBA ⚠️
+// Ejemplo:
+// import { CrearActividadComponent } from './pages/panel-admin/crear-actividad/crear-actividad';
+// import { CrearTurnoComponent } from './pages/panel-admin/crear-turno/crear-turno';
 
 export const routes: Routes = [
-  // 1. Ruta para el Home de tu compañero
   { path: 'home', component: HomeComponent },
-  
-  // 2. Ruta para tu formulario de Registro
   { path: 'registro', component: RegistroClienteComponent },
   { path: 'login', component: LoginComponent, canActivate: [loginGuard] },
   
-  {path:'panel-admin',component:PanelAdmin,canActivate:[adminGuard]},
-  // 3. Redirección por defecto: Si alguien entra a localhost:4200 sin escribir nada más, lo mandamos al Home
+  // 👇 MODIFICAMOS ESTA RUTA PARA HACERLA CONTENEDORA 👇
+  {
+    path: 'panel-admin',
+    component: PanelAdmin,
+    canActivate: [adminGuard],
+    children: [
+      // Al entrar a /panel-admin, redirigimos automáticamente a la sub-ruta por defecto (ej: crear-actividad)
+      { path: '', redirectTo: 'crear-actividad', pathMatch: 'full' },
+      
+      // Declaramos las rutas hijas que coinciden con los routerLink de tu HTML
+      { path: 'crear-actividad', component: HomeComponent }, // <-- Reemplazá por tu CrearActividadComponent
+      { path: 'crear-turno', component: HomeComponent },     // <-- Reemplazá por tu CrearTurnoComponent
+      { path: 'administrar-actividad', component: AdministrarActividad }, // <-- Reemplazá por tu AdministrarActividadComponent
+      { path: 'registrar-secretario', component: HomeComponent },  // <-- Reemplazá por tu RegistrarSecretarioComponent
+      { path: 'registrar-encargado', component: HomeComponent },   // <-- Reemplazá por tu RegistrarEncargadoComponent
+      { path: 'estadisticas', component: HomeComponent }      // <-- Reemplazá por tu VerEstadisticasComponent
+    ]
+  },
+
   { path: '', redirectTo: '/home', pathMatch: 'full' }, 
-
-  // 4. (Opcional pero recomendado) Ruta comodín: Si escriben una URL que no existe (ej: localhost:4200/sarasa), los manda al Home
-  { path: '**', redirectTo: '/home' },
-
+  { path: '**', redirectTo: '/home' }
 ];

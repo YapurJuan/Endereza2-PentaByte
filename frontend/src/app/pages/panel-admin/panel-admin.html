@@ -13,40 +13,41 @@
 
     <nav class="flex-1 p-4 space-y-2 overflow-y-auto">
       
-      <a routerLink="/panel-admin/dashboard" 
-         class="flex items-center gap-3 px-4 py-3 bg-red-900 text-white rounded-lg font-semibold shadow-md cursor-pointer transition-colors">
-        <i class="fas fa-th-large"></i> Dashboard
+      <a routerLink="crear-actividad" 
+         routerLinkActive="bg-red-900 text-white shadow-md font-semibold"
+         [routerLinkActiveOptions]="{exact: true}"
+         class="flex items-center gap-3 px-4 py-3 text-gray-600 hover:bg-gray-200 hover:text-gray-900 rounded-lg font-medium cursor-pointer transition-colors">
+        <i class="fas fa-th-large"></i> Crear Actividad
       </a>
 
-      <a routerLink="/panel-admin/clientes" 
+      <a routerLink="crear-turno" 
+         routerLinkActive="bg-red-900 text-white shadow-md font-semibold"
          class="flex items-center gap-3 px-4 py-3 text-gray-600 hover:bg-gray-200 hover:text-gray-900 rounded-lg font-medium cursor-pointer transition-colors">
-        <i class="fas fa-users"></i>
-        Crear turno
+        <i class="fas fa-users"></i> Crear turno
       </a>
 
-      <a routerLink="/panel-admin/turnos" 
+      <a routerLink="administrar-actividad" 
+         routerLinkActive="bg-red-900 text-white shadow-md font-semibold"
          class="flex items-center gap-3 px-4 py-3 text-gray-600 hover:bg-gray-200 hover:text-gray-900 rounded-lg font-medium cursor-pointer transition-colors">
-        <i class="fas fa-calendar-alt"></i>
-        Crear actividad
+        <i class="fas fa-calendar-alt"></i> Administrar actividad
       </a>
 
-      <a routerLink="/panel-admin/suscripciones" 
+      <a routerLink="registrar-secretario" 
+         routerLinkActive="bg-red-900 text-white shadow-md font-semibold"
          class="flex items-center gap-3 px-4 py-3 text-gray-600 hover:bg-gray-200 hover:text-gray-900 rounded-lg font-medium cursor-pointer transition-colors">
-        <i class="fas fa-money-check-alt"></i>
-        Registrar Secretario
+        <i class="fas fa-money-check-alt"></i> Registrar Secretario
       </a>
 
-      <a routerLink="/panel-admin/suscripciones" 
+      <a routerLink="registrar-encargado" 
+         routerLinkActive="bg-red-900 text-white shadow-md font-semibold"
          class="flex items-center gap-3 px-4 py-3 text-gray-600 hover:bg-gray-200 hover:text-gray-900 rounded-lg font-medium cursor-pointer transition-colors">
-        <i class="fas fa-money-check-alt"></i>
-        Registrar Encargado
+        <i class="fas fa-money-check-alt"></i> Registrar Encargado
       </a>
       
-      
-      <a routerLink="/panel-admin/suscripciones" 
+      <a routerLink="estadisticas" 
+         routerLinkActive="bg-red-900 text-white shadow-md font-semibold"
          class="flex items-center gap-3 px-4 py-3 text-gray-600 hover:bg-gray-200 hover:text-gray-900 rounded-lg font-medium cursor-pointer transition-colors">
-        <i class="fas fa-money-check-alt"></i>
-        Ver Estadisticas
+        <i class="fas fa-money-check-alt"></i> Ver Estadisticas
       </a>
     </nav>
   </aside>
@@ -55,11 +56,8 @@
     
     <main class="flex-1 overflow-y-auto p-8 bg-gray-100">
       
-      <div class="mb-6">
-        <h2 class="text-3xl font-bold text-gray-800">Panel Principal</h2>
-        <p class="text-gray-500 text-sm mt-1">Resumen de actividad clínica y métricas clave.</p>
-      </div>
+      <router-outlet></router-outlet>
 
-      </main>
+    </main>
   </div>
 </div>

@@ -1,5 +1,6 @@
 package pentabyte.endereza2.security;
-
+import java.util.List;
+import java.util.stream.Collectors;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
@@ -23,8 +24,19 @@ public class JwtService {
     private static final String SECRET_KEY = "586E3272357538782F413F4428472B4B6250645367566B597033733676397924";
 
     // METODO PRINCIPAL: Crea el token a partir del usuario que inició sesión
-    public String generarToken(UserDetails userDetails) {
-        return construirToken(new HashMap<>(), userDetails);
+public String generarToken(UserDetails userDetails) {
+        Map<String, Object> extraClaims = new HashMap<>();
+        
+        // 1. Extraemos TODOS los permisos/roles de Spring Security y los guardamos en una lista
+        List<String> roles = userDetails.getAuthorities().stream()
+                .map(authority -> authority.getAuthority())
+                .collect(Collectors.toList());
+        
+        // 2. Metemos la lista en la valija bajo la etiqueta "roles"
+        extraClaims.put("roles", roles);
+        
+        // 3. Ahora sí, le pasamos los claims cargados a tu constructor
+        return construirToken(extraClaims, userDetails);
     }
 
     private String construirToken(Map<String, Object> extraClaims, UserDetails userDetails) {
