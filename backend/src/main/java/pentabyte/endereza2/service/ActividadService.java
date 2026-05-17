@@ -24,12 +24,12 @@ public class ActividadService {
 	}
 
 	public List<Actividad> listarTodas() {
-		return actividadRepository.findAll();
+		return actividadRepository.findByActivoTrue();
 	}
 
 	@Transactional
 	public Actividad crearActividad(Actividad actividad) {
-		Optional<Actividad> busqueda = actividadRepository.findByNombre(actividad.getNombre());
+		Optional<Actividad> busqueda = actividadRepository.findByNombreAndActivoTrue(actividad.getNombre());
 
 		if (busqueda.isPresent()) {
 			throw new ActividadExistenteException("Ya existe una actividad con ese nombre.");
@@ -45,8 +45,13 @@ public class ActividadService {
 		Actividad actividadExistente = actividadRepository.findById(id)
 				.orElseThrow(() -> new ActividadNoEncontradaException("Actividad no encontrada con ID: " + id));
 
+		// Si la actividad está marcada como eliminada, no se puede modificar
+		if (!actividadExistente.isActivo()) {
+			throw new ActividadNoEncontradaException("No se puede modificar una actividad eliminada.");
+		}
+
 		// Validar si el nuevo nombre ya existe en otra actividad (excluyendo la actual)
-		Optional<Actividad> busquedaPorNombre = actividadRepository.findByNombre(actividadActualizada.getNombre());
+		Optional<Actividad> busquedaPorNombre = actividadRepository.findByNombreAndActivoTrue(actividadActualizada.getNombre());
 		if (busquedaPorNombre.isPresent() && !busquedaPorNombre.get().getId().equals(id)) {
 			throw new ActividadExistenteException("Ya existe otra actividad con el nombre: " + actividadActualizada.getNombre());
 		}
@@ -61,5 +66,14 @@ public class ActividadService {
 		actividadExistente.setCostoSuscripcion(actividadActualizada.getCostoSuscripcion());
 
 		return actividadRepository.save(actividadExistente);
+	}
+
+	@Transactional
+	public void eliminarActividad(Long id) {
+		Actividad actividad = actividadRepository.findById(id)
+				.orElseThrow(() -> new ActividadNoEncontradaException("No se puede eliminar. Actividad no encontrada con ID: " + id));
+		
+		actividad.setActivo(false);
+		actividadRepository.save(actividad);
 	}
 }

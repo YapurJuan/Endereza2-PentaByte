@@ -29,6 +29,7 @@ public class ActividadController {
         return actividadService.listarTodas();
     }
 
+    @PreAuthorize("hasRole('ROL_ADMINISTRADOR')")
     @PostMapping
     public ResponseEntity<Actividad> crear(@Valid @RequestBody Actividad actividad) {
         Actividad creada = actividadService.crearActividad(actividad);
@@ -40,5 +41,12 @@ public class ActividadController {
     public ResponseEntity<Actividad> actualizar(@PathVariable Long id, @Valid @RequestBody Actividad actividad) {
         Actividad actualizada = actividadService.actualizarActividad(id, actividad);
         return new ResponseEntity<>(actualizada, HttpStatus.OK);
+    }
+
+    @PreAuthorize("hasRole('ROL_ADMINISTRADOR')")
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> eliminar(@PathVariable Long id) {
+        actividadService.eliminarActividad(id);
+        return ResponseEntity.noContent().build();
     }
 }
