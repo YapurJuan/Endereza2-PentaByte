@@ -8,7 +8,7 @@ export const adminGuard: CanActivateFn = (route, state) => {
   
   console.log('-> [ADMIN GUARD] Alguien intenta pisar el Panel Admin');
 
-  if (authService.tieneRol('ROL_ADMINISTRADOR')) {
+  if (authService.tieneRol('ROL_ADMIN')) {
     console.log('-> [ADMIN GUARD] ¡Acceso PERMITIDO!');
     return true;
   }

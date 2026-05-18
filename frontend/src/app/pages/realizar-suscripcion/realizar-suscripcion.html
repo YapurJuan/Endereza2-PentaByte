@@ -1,0 +1,79 @@
+<div class="min-h-screen bg-[#fffaf1] p-6 md:p-12 font-sans">
+  <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+    
+    <div class="bg-gray-50 p-8 border-b border-gray-200">
+      <h2 class="text-3xl font-bold text-gray-800 flex items-center gap-3">
+        <i class="fa-solid fa-handshake-angle text-red-800"></i> Alta de Suscripción
+      </h2>
+      <p class="text-gray-500 text-sm mt-1">Asegurá tus turnos fijos mensuales para el tratamiento.</p>
+    </div>
+
+    <form [formGroup]="suscripcionForm" (ngSubmit)="enviarSuscripcion()" class="p-8 space-y-8">
+      
+      <div class="space-y-2">
+        <label class="block text-sm font-semibold text-gray-700">1. Seleccioná la Actividad</label>
+        <select formControlName="actividadId" (change)="onActividadChange()"
+                class="w-full border border-gray-300 rounded-lg shadow-sm py-2.5 px-3 focus:border-red-800 focus:ring focus:ring-red-200 transition-colors bg-white">
+          <option value="" disabled>Elegí una especialidad...</option>
+          <option *ngFor="let act of actividades" [value]="act.id">
+            {{ act.nombre }}
+          </option>
+        </select>
+      </div>
+
+      <div class="space-y-3">
+        <label class="block text-sm font-semibold text-gray-700">2. Elegí tus días y horarios fijos</label>
+        <p class="text-xs text-gray-500">Podés seleccionar más de un turno manteniendo presionado Ctrl (o arrastrando en mobile).</p>
+        
+        <select multiple formControlName="turnosIds" 
+                class="w-full border border-gray-300 rounded-lg shadow-sm py-2 px-3 focus:border-red-800 focus:ring focus:ring-red-200 transition-colors h-36 bg-white">
+          <option *ngFor="let turno of turnosDisponibles" [value]="turno.id">
+            {{ turno.dia }} a las {{ turno.hora }} hs (Cupos restantes: {{ turno.cupo }})
+          </option>
+        </select>
+        
+        <div *ngIf="turnosDisponibles.length === 0 && suscripcionForm.get('actividadId')?.value" 
+             class="text-sm text-amber-700 bg-amber-50 p-3 rounded-lg border border-amber-200">
+          <i class="fa-solid fa-triangle-exclamation"></i> No hay turnos fijos configurados para esta actividad.
+        </div>
+      </div>
+
+      <div class="bg-gray-50 p-6 rounded-xl border border-gray-200 space-y-4">
+        <h4 class="font-bold text-gray-800 flex items-center gap-2">
+          <i class="fa-solid fa-receipt text-red-800"></i> Resumen del abono mensual
+        </h4>
+        
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex-1 text-sm text-gray-600 space-y-1.5">
+            <p>Se congelará el precio por los próximos 30 días de servicio.</p>
+            <div class="inline-flex items-center gap-2 text-xs font-medium text-red-800 bg-red-50 px-2.5 py-1.5 rounded-md border border-red-100">
+              <i class="fa-solid fa-circle-info"></i>
+              <span>Pago completo por adelantado. Sin cargos extras ni señas.</span>
+            </div>
+          </div>
+
+          <div class="w-full md:w-48">
+            <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Total a abonar</label>
+            <div class="relative">
+              <span class="absolute left-3 top-2.5 text-gray-500 font-bold">$</span>
+              <input type="text" [value]="costoSuscripcion | number:'1.2-2'" readonly disabled
+                     class="w-full pl-8 pr-4 py-2.5 bg-gray-100 border border-gray-300 text-gray-800 font-bold text-lg rounded-lg cursor-not-allowed shadow-inner">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-4 pt-4 border-t border-gray-200">
+        <button type="button" routerLink="/reservar-opciones"
+                class="px-6 py-2.5 rounded-full font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 transition-colors">
+          Volver
+        </button>
+        <button type="submit" [disabled]="suscripcionForm.invalid"
+                class="px-6 py-2.5 rounded-full font-medium text-white bg-red-800 hover:bg-red-900 shadow-md disabled:bg-gray-300 disabled:cursor-not-allowed transition-all flex items-center gap-2">
+          <i class="fa-solid fa-credit-card"></i> Proceder al Pago
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>

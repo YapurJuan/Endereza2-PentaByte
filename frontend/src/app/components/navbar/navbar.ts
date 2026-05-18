@@ -31,7 +31,7 @@ export class NavbarComponent {
    * Retorna 'ADMINISTRADOR', 'SECRETARIO', 'CLIENTE', o null
    */
 get esAdministrador(): boolean {
-    return this.authService.tieneRol('ROL_ADMINISTRADOR');
+    return this.authService.tieneRol('ROL_ADMIN');
   }
 
   get esSecretario(): boolean {

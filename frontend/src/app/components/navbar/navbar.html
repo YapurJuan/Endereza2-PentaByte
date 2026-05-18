@@ -24,11 +24,12 @@
       
       @else {
         <a href="#" class="hidden md:block text-gray-600 hover:text-red-800 font-medium transition-colors">
-          Actividades
+          inicio 
         </a>
-        <a href="#" class="hidden md:block text-gray-600 hover:text-red-800 font-medium transition-colors">
-          Pack de Clases
+        <a routerLink = "/opciones-reservas" class="hidden md:block text-gray-600 hover:text-red-800 font-medium transition-colors">
+          Reservar turnos 
         </a>
+
         
         <div class="relative ml-2">
           <button (click)="toggleDropdown()" class="flex items-center gap-2 focus:outline-none group">
@@ -47,6 +48,12 @@
               </a>
               <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-red-800 transition-colors">
                 Ver Turnos
+              </a>
+              <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-red-800 transition-colors">
+                Modificar Datos
+              </a>
+              <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-red-800 transition-colors">
+                Cambiar Contraseña
               </a>
               <div class="border-t border-gray-100 my-1"></div>
               <button (click)="cerrarSesion()" class="w-full text-left block px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors font-medium">

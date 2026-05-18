@@ -43,7 +43,7 @@ iniciarSesion() {
           console.log('3. Lista de roles extraída:', roles);
 
           // Hacemos el chequeo directo sobre la variable local
-          if (roles.includes('ROL_ADMINISTRADOR')) {
+          if (roles.includes('ROL_ADMIN')) {
             console.log('4. ¡COINCIDENCIA DETECTADA! Redirigiendo a /panel-admin');
             this.router.navigate(['/panel-admin'], { replaceUrl: true });         
           } else {

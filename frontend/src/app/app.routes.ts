@@ -6,6 +6,8 @@ import { loginGuard } from './guards/login-guard';
 import { PanelAdmin } from './pages/panel-admin/panel-admin';
 import { adminGuard } from './guards/admin-guard';
 import { AdministrarActividad } from './components/administrar-actividad/administrar-actividad';
+import { OpcionesReservas } from './pages/opciones-reservas/opciones-reservas';
+import { RealizarSuscripcion } from './pages/realizar-suscripcion/realizar-suscripcion';
 // ⚠️ ACORDATE DE IMPORTAR LOS COMPONENTES DE CADA SUB-PANTALLA ACÁ ARRIBA ⚠️
 // Ejemplo:
 // import { CrearActividadComponent } from './pages/panel-admin/crear-actividad/crear-actividad';
@@ -15,7 +17,8 @@ export const routes: Routes = [
   { path: 'home', component: HomeComponent },
   { path: 'registro', component: RegistroClienteComponent },
   { path: 'login', component: LoginComponent, canActivate: [loginGuard] },
-  
+  {path:'opciones-reservas',component:OpcionesReservas},
+  {path:'realizar-suscripcion',component:RealizarSuscripcion},
   // 👇 MODIFICAMOS ESTA RUTA PARA HACERLA CONTENEDORA 👇
   {
     path: 'panel-admin',

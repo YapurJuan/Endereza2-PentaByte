@@ -10,7 +10,7 @@ export const loginGuard: CanActivateFn = (route, state) => {
   console.log('-> [LOGIN GUARD] Alguien intenta entrar al login. Roles actuales:', roles);
 
   if (roles.length > 0) {
-    if (authService.tieneRol('ROL_ADMINISTRADOR')) {
+    if (authService.tieneRol('ROL_ADMIN')) {
       console.log('-> [LOGIN GUARD] Es Admin. Lo obligo a ir a /panel-admin');
       router.navigate(['/panel-admin']);
     } else {
