@@ -5,7 +5,7 @@
   "compilerOptions": {
     "rootDir": "./",
     "outDir": "./out-tsc/spec",
-    "rootDir": "src",
+    "rootDir": "./src",  /* <--- AGREGA ESTA LÍNEA */
     "types": [
       "vitest/globals"
     ]

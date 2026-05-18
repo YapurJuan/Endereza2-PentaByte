@@ -1,0 +1,44 @@
+<div class="login-container" style="max-width: 400px; margin: 50px auto; text-align: center;">
+  <h2>Ingresar a Endereza2</h2>
+
+  <div *ngIf="mensajeError" style="color: white; background-color: red; padding: 10px; margin-bottom: 15px; border-radius: 5px;">
+    {{ mensajeError }}
+  </div>
+
+  <form (ngSubmit)="iniciarSesion()">
+    
+    <div style="margin-bottom: 15px; text-align: left;">
+      <label for="dni">DNI:</label>
+      <input 
+        type="text" 
+        id="dni" 
+        name="dni" 
+        [(ngModel)]="credenciales.dni" 
+        required 
+        style="width: 100%; padding: 8px;"
+      >
+    </div>
+
+    <div style="margin-bottom: 15px; text-align: left;">
+      <label for="contrasenia">Contraseña:</label>
+      <input 
+        type="password" 
+        id="password" 
+        name="password" 
+        [(ngModel)]="credenciales.password" 
+        required 
+        style="width: 100%; padding: 8px;"
+      >
+    </div>
+
+    <div class="flex items-center gap-4">
+      <button type="submit" class="bg-red-800 hover:bg-red-900 text-white font-semibold px-6 py-2.5 rounded-full transition-all shadow-md active:scale-95">
+        Iniciar Sesión
+      </button>
+      <button routerLink="/registro" class="bg-gray-600 hover:bg-red-900 text-white font-semibold px-6 py-2.5 rounded-full transition-all shadow-md active:scale-95">
+        Registrarse
+      </button>
+    </div>
+    
+  </form>
+</div>

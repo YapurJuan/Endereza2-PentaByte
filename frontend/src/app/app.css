@@ -1,0 +1,19 @@
+/* Definición de variables para facilitar cambios luego */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Montserrat:wght@600;700&display=swap');
+:root {
+  --rojo-principal: #e30613; /* Rojo River Plate */
+  --blanco-fondo: #f8f9fa;   /* Blanco tiza para el fondo general */
+  --blanco-nav: #ffffff;     /* Blanco puro para el futuro Nav */
+  --gris-suave: #e9ecef;     /* Para bordes o sutiles divisiones */
+  --texto-oscuro: #212529;
+}
+h1, h2, h3, legend {
+  font-family: 'Montserrat', sans-serif;
+}
+body {
+  margin: 0;
+  /* Un gris muy claro (Gris humo) para que el blanco del form destaque */
+  background-color: #f0f2f5; 
+  font-family: 'Segoe UI', Roboto, sans-serif;
+  padding: 20px;
+}

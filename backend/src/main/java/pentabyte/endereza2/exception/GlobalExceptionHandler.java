@@ -21,7 +21,25 @@ public class GlobalExceptionHandler {
 	    error.put("message", ex.getMessage()); // Metemos el mensaje dentro de la clave "message"
 	    return new ResponseEntity<>(error, HttpStatus.CONFLICT);
 	}
-    
+
+    @ExceptionHandler(EncargadoOcupadoException.class)
+    public ResponseEntity<String> handleEncargadoOcupado(EncargadoOcupadoException ex) {
+        // Devuelves el mensaje de tu excepción y un código 409 (Conflict)
+        return new ResponseEntity<>(ex.getMessage(), HttpStatus.CONFLICT);
+    }
+	
+	@ExceptionHandler(SalaOcupadaException.class)
+    public ResponseEntity<String> handleSalaOcupada(SalaOcupadaException ex) {
+        // Devuelves el mensaje de tu excepción y un código 409 (Conflict)
+        return new ResponseEntity<>(ex.getMessage(), HttpStatus.CONFLICT);
+    }
+	
+	@ExceptionHandler(CupoInvalidoException.class)
+    public ResponseEntity<String> handleCupoInvalido(CupoInvalidoException ex) {
+        // Devuelves el mensaje de tu excepción y un código 409 (Conflict)
+        return new ResponseEntity<>(ex.getMessage(), HttpStatus.CONFLICT);
+    }
+
     // Si lanzas 'CostoSuscripcionInvalidoException', este método la captura
 	@ExceptionHandler(CostoSuscripcionInvalidoException.class)
 	public ResponseEntity<Map<String, String>> handleCostoSuscripcionInvalido(CostoSuscripcionInvalidoException ex) {

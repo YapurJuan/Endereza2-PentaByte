@@ -1,3 +1,23 @@
 {
+<<<<<<< HEAD
     "java.compile.nullAnalysis.mode": "disabled"
+=======
+    "sqltools.connections": [
+        {
+            "mysqlOptions": {
+                "authProtocol": "default",
+                "enableSsl": "Disabled"
+            },
+            "ssh": "Disabled",
+            "previewLimit": 50,
+            "server": "localhost",
+            "port": 3306,
+            "driver": "MySQL",
+            "database": "endereza2",
+            "username": "root",
+            "name": "penta byte"
+        }
+    ],
+    "java.configuration.updateBuildConfiguration": "interactive"
+>>>>>>> 25361dfcc94dc166ad64b730aeb551fbcb013251
 }
