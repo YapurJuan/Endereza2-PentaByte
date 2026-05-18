@@ -47,9 +47,6 @@ public class SecurityConfig {
                         //  Permitir que los pacientes (anónimos) vean la lista de actividades
                         .requestMatchers(HttpMethod.GET, "/api/actividades").permitAll()
 
-                        // El POST para CREAR una actividad requiere estar logueado obligatoriamente
-                        .requestMatchers(HttpMethod.POST, "/api/actividades").hasAuthority("ROL_ADMIN")
-
                         // Todo lo demás requiere Token
                         .anyRequest().authenticated()
                 )

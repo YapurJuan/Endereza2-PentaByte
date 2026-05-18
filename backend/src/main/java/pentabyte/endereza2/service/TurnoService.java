@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,13 +39,14 @@ public class TurnoService {
     }
     
     @Transactional
+    @PreAuthorize("hasAuthority('ROL_ADMIN')")
     public Turno crearTurno(TurnoDTO turnoBase) {
     	//el turno llega solo con los ids entonces busco los objetos completos y los seteo
     	Sala salaReal = salaRepository.findById(turnoBase.getSalaId())
     			.orElseThrow(() -> new RuntimeException("Sala no encontrada"));
     	Persona encargadoReal = personaRepository.findById(turnoBase.getEncargadoId())
     			.orElseThrow(() -> new RuntimeException("Encargado no encontrado"));
-    	Actividad actividadReal = actividadRepository.findById(turnoBase.getEncargadoId())
+    	Actividad actividadReal = actividadRepository.findById(turnoBase.getActividadId())
     			.orElseThrow(() -> new RuntimeException("Actividad no encontrada"));
     	
     	Turno primerTurnoCreado = new Turno();
