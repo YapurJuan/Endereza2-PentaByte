@@ -11,12 +11,14 @@ import { RealizarSuscripcion } from './pages/realizar-suscripcion/realizar-suscr
 import { ReservaClienteComponent } from './pages/reserva-cliente/reserva-cliente';
 import { DetalleReservaComponent } from './pages/detalle-reserva/detalle-reserva';
 import { CrearActividad } from './pages/crear-actividad/crear-actividad';
+import { Component } from '@angular/core';
 export const routes: Routes = [
   { path: 'home', component: HomeComponent },
   { path: 'registro', component: RegistroClienteComponent },
   { path: 'login', component: LoginComponent, canActivate: [loginGuard] },
   {path:'opciones-reservas',component:OpcionesReservas},
   {path:'realizar-suscripcion',component:RealizarSuscripcion},
+  {path:'reserva-cliente',component:ReservaClienteComponent},
   {
     path: 'panel-admin',
     component: PanelAdmin,

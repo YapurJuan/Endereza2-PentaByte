@@ -11,7 +11,6 @@ export const appConfig: ApplicationConfig = {
     // 1. Obligamos a Angular a estabilizar la zona de renderizado del navegador primero
     provideZoneChangeDetection({ eventCoalescing: true }),
     
-    provideBrowserGlobalErrorListeners(),
     // 2. Cargamos las animaciones base del DOM antes que el Toast
     provideAnimations(), 
     provideNativeDateAdapter(), // Esto permite que el calendario use fechas estándar de JS
