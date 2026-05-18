@@ -16,14 +16,19 @@
           Registrarse
         </button>
       } @else {
-        <a href="/crear-actividad" class="text-gray-600 hover:text-red-800 font-medium transition-colors">
+        <a routerLink="/home" class="text-gray-600 hover:text-red-800 font-medium transition-colors">
           Actividades
         </a>
         <a href="#" class="text-gray-600 hover:text-red-800 font-medium transition-colors">
           Pack de Clases
         </a>
+        @if (esAdmin) {
+          <a routerLink="/crear-actividad" class="text-gray-600 hover:text-red-800 font-medium transition-colors">
+            Crear Actividad
+          </a>
+        }
         <div class="relative ml-2">
-          <button (click)="toggleDropdown()" class="flex items-center fap-2 focus:outline-none group">
+          <button (click)="toggleDropdown()" class="flex items-center gap-2 focus:outline-none group">
             <div class="h-10 w-10 bg-red-100 rounded-full flex items-center justify-center border-red-200 group-hover:border-red-800 transition-colors">
               <span class="text-red-800 font-bold">SP</span>
             </div>

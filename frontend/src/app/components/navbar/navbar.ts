@@ -13,6 +13,7 @@ export class NavbarComponent {
   
   isDropdownOpen: boolean = false;
 
+
   constructor(
     private authService: AuthService,
     private router: Router
@@ -24,6 +25,10 @@ export class NavbarComponent {
    */
   get logged(): boolean {
     return this.authService.estaLogueado();
+  }
+
+  get esAdmin(): boolean{
+    return this.authService.obtenerRol() === 'ROL_ADMIN';
   }
 
   toggleDropdown(){

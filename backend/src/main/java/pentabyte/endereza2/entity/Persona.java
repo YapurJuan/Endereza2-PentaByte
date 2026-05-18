@@ -30,7 +30,7 @@ public class Persona implements UserDetails {
     private String dni;
     private String password;
 
-    @ManyToMany
+    @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "persona_roles",
             joinColumns = @JoinColumn(name = "persona_id"),
@@ -44,9 +44,14 @@ public class Persona implements UserDetails {
     // Qué permisos o roles tiene este usuario
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        // Todos tienen un rol generico
-        // Más adelante podemos hacer que devuelva "ROLE_CLIENTE" o "ROLE_SECRETARIO"
-        return List.of(new SimpleGrantedAuthority("ROL_USER"));
+        Set<SimpleGrantedAuthority> authorities = new HashSet<>();
+        
+        // Agregamos los nombres de los Roles (ej: "ROL_ADMIN")
+        roles.forEach(rol -> {
+            authorities.add(new SimpleGrantedAuthority(rol.getNombre()));
+        });
+        
+        return authorities;
     }
 
     // Cual es la contrasenia
