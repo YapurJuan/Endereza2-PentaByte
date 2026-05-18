@@ -9,15 +9,21 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import pentabyte.endereza2.repository.ReservaRepository;
 import pentabyte.endereza2.repository.ActividadRepository;
 import pentabyte.endereza2.repository.PersonaRepository;
+import pentabyte.endereza2.repository.ReembolsoRepository;
 import pentabyte.endereza2.repository.SalaRepository;
 import pentabyte.endereza2.repository.TurnoRepository;
 import pentabyte.endereza2.entity.Turno;
+import pentabyte.endereza2.enums.TipoReembolso;
 import pentabyte.endereza2.entity.Sala;
 import pentabyte.endereza2.entity.Persona;
+import pentabyte.endereza2.entity.Reembolso;
+import pentabyte.endereza2.entity.Reserva;
 import pentabyte.endereza2.entity.Actividad;
 import pentabyte.endereza2.dto.TurnoDTO;
+import pentabyte.endereza2.service.EmailService;
 
 import pentabyte.endereza2.exception.EncargadoOcupadoException;
 import pentabyte.endereza2.exception.SalaOcupadaException;
@@ -29,13 +35,22 @@ public class TurnoService {
 	private final SalaRepository salaRepository;
 	private final PersonaRepository personaRepository;
 	private final ActividadRepository actividadRepository;
+	private final ReservaRepository reservaRepository;
+	private final EmailService emailService;
+	private final ReembolsoRepository reembolsoRepository;
+	
 	 // Spring inyecta la dependencia a través de este constructor
     @Autowired
-    public TurnoService(TurnoRepository turnoRepository, SalaRepository salaRepository, PersonaRepository personaRepository, ActividadRepository actividadRepository) {
+    public TurnoService(TurnoRepository turnoRepository, SalaRepository salaRepository, PersonaRepository personaRepository, 
+    		ActividadRepository actividadRepository, ReservaRepository reservaRepository, 
+    		EmailService emailService, ReembolsoRepository reembolsoRepository) {
         this.turnoRepository = turnoRepository;
         this.salaRepository = salaRepository;
         this.personaRepository = personaRepository;
         this.actividadRepository = actividadRepository;
+		this.reservaRepository = reservaRepository;
+		this.emailService = emailService;
+		this.reembolsoRepository = reembolsoRepository;
     }
     
     @Transactional
@@ -62,6 +77,32 @@ public class TurnoService {
         
         return turno;
    	}
+    
+    @Transactional
+    @PreAuthorize("hasAuthority('ROL_ADMIN')")
+    public void eliminarOcurrencia(Long id){
+    	// busco si el turno existe
+    	Turno ocurrencia = turnoRepository.findById(id)
+    			.orElseThrow(() -> new RuntimeException("Turno no encontrado con ID: " + id));
+    	
+    	// trae de la BBDD las reservas hechas para el turno a eliminar
+    	List<Reserva> reservas = reservaRepository.findByTurnoId(ocurrencia.getId());
+    	
+    	
+    	//notifica a los clientes de la cancelacion del turno
+    	this.emailService.notificarCancelacionTurno(reservas);
+    	
+    	// crea un reembolso de credito para cada reserva de la lista
+    	for (Reserva r : reservas) {
+    		Reembolso reembolso = new Reembolso();
+    		reembolso.setReserva(r);
+    		reembolso.setTipoReembolso(TipoReembolso.CREDITO);
+    		reembolso.setUtilizado(false);
+    		this.reembolsoRepository.save(reembolso);
+    	}
+    	
+    	turnoRepository.delete(ocurrencia);
+    }
     
     @Transactional
     @PreAuthorize("hasAuthority('ROL_ADMIN')")

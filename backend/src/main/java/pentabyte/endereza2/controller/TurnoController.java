@@ -40,6 +40,12 @@ public class TurnoController {
     	return ResponseEntity.ok(modificado);
     }
     
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT) // Devuelve un 204 si todo sale bien
+    public void eliminarOcurrencia(@PathVariable Long id) {
+        turnoService.eliminarOcurrencia(id);
+    }
+    
     //Busco los turnos por actividad posteriores a mi fecha actual
     @GetMapping("/disponibles")
     public ResponseEntity<List<Turno>> obtenerTurnosDisponibles(@RequestParam Long actividadId) {
