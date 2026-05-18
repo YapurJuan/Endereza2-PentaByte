@@ -10,6 +10,7 @@ import pentabyte.endereza2.repository.ClienteRepository;
 import pentabyte.endereza2.repository.ReembolsoRepository;
 
 import pentabyte.endereza2.entity.Turno;
+import pentabyte.endereza2.dto.ReservaDetalleDTO;
 import pentabyte.endereza2.entity.Actividad;
 import pentabyte.endereza2.entity.Reserva;
 import pentabyte.endereza2.entity.Cliente; 
@@ -35,18 +36,18 @@ public class ReservaService {
     private ReembolsoRepository reembolsoRepository;
 
     @Transactional
-    public String realizarReserva(Long turnoid, Long clienteId) {
+    public String reservaCliente(Long turnoid, Long clienteId) {
         // 1. Buscar el turno y su actividad
         Turno turno = turnoRepository.findById(turnoid)
                 .orElseThrow(() -> new RuntimeException("Turno no encontrado"));
         
         Actividad actividadActual = turno.getActividad();
 
-        // 1.2 Validad si ya tengo una reserva para este turno
-        //boolean yaReservado = reservaRepository.existsByTurnoIdAndClienteId(turnoid, clienteId);
-        //if (yaReservado) {
-        //    throw new RuntimeException("Ya tienes una reserva para este turno");
-       //}
+         //1.2 Validad si ya tengo una reserva para este turno
+        boolean yaReservado = reservaRepository.existsByTurnoIdAndClienteId(turnoid, clienteId);
+        if (yaReservado) {
+            throw new RuntimeException("Ya tienes una reserva para este turno");
+       }
         // 2. Validar si hay cupos disponibles para este turn
         long cuposUsados = reservaRepository.countByTurnoId(turnoid);
         if (cuposUsados > turno.getCupo()) { 
@@ -86,4 +87,42 @@ public class ReservaService {
             return "Reserva registrada con éxito. Pendiente de pago.";
         }
     } 
+
+    public ReservaDetalleDTO obtenerDetallePorId(Long id) {
+    // 1. Buscamos la reserva. Si no existe, lanzamos error.
+    Reserva reserva = reservaRepository.findById(id)
+            .orElseThrow(() -> new RuntimeException("Reserva no encontrada con ID: " + id));
+
+    // 2. Creamos el DTO y empezamos a pasarle los datos
+    ReservaDetalleDTO dto = new ReservaDetalleDTO();
+    dto.setId(reserva.getId());
+    dto.setEstadoPago(reserva.getEstadoPago());
+
+    // 3. Obtenemos datos del turno, actividad y sala (con chequeo de nulos por seguridad)
+    if (reserva.getTurno() != null) {
+        dto.setFechaHora(reserva.getTurno().getFechaHora());
+        
+        if (reserva.getTurno().getActividad() != null) {
+            dto.setActividadNombre(reserva.getTurno().getActividad().getNombre());
+        }
+        
+        if (reserva.getTurno().getSala() != null) {
+            dto.setSalaNombre(reserva.getTurno().getSala().getNombre());
+        }
+    }
+
+    // 4. Lógica de los Criterios de Aceptación
+    // Escenario 1: Si está PAGO, mandamos el dato para el QR
+    if (reserva.getEstadoPago() == EstadoPago.PAGO) {
+        dto.setQrData("END2-RESERVA-" + reserva.getId());
+    } else {
+        // Escenario 2: Si no está pago, mandamos null
+        dto.setQrData(null);
+    }
+
+    return dto;
+}
+
+
+
 }

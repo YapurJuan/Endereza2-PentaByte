@@ -8,18 +8,15 @@ import { adminGuard } from './guards/admin-guard';
 import { AdministrarActividad } from './components/administrar-actividad/administrar-actividad';
 import { OpcionesReservas } from './pages/opciones-reservas/opciones-reservas';
 import { RealizarSuscripcion } from './pages/realizar-suscripcion/realizar-suscripcion';
-// ⚠️ ACORDATE DE IMPORTAR LOS COMPONENTES DE CADA SUB-PANTALLA ACÁ ARRIBA ⚠️
-// Ejemplo:
-// import { CrearActividadComponent } from './pages/panel-admin/crear-actividad/crear-actividad';
-// import { CrearTurnoComponent } from './pages/panel-admin/crear-turno/crear-turno';
-
+import { ReservaClienteComponent } from './pages/reserva-cliente/reserva-cliente';
+import { DetalleReservaComponent } from './pages/detalle-reserva/detalle-reserva';
+import { CrearActividad } from './pages/crear-actividad/crear-actividad';
 export const routes: Routes = [
   { path: 'home', component: HomeComponent },
   { path: 'registro', component: RegistroClienteComponent },
   { path: 'login', component: LoginComponent, canActivate: [loginGuard] },
   {path:'opciones-reservas',component:OpcionesReservas},
   {path:'realizar-suscripcion',component:RealizarSuscripcion},
-  // 👇 MODIFICAMOS ESTA RUTA PARA HACERLA CONTENEDORA 👇
   {
     path: 'panel-admin',
     component: PanelAdmin,
@@ -29,7 +26,9 @@ export const routes: Routes = [
       { path: '', redirectTo: 'crear-actividad', pathMatch: 'full' },
       
       // Declaramos las rutas hijas que coinciden con los routerLink de tu HTML
-      { path: 'crear-actividad', component: HomeComponent }, // <-- Reemplazá por tu CrearActividadComponent
+      { path: 'reservar', component: ReservaClienteComponent },
+      { path: 'detalle-reserva/:id', component: DetalleReservaComponent }, 
+      { path: 'crear-actividad', component: CrearActividad }, // <-- Reemplazá por tu CrearActividadComponent
       { path: 'crear-turno', component: HomeComponent },     // <-- Reemplazá por tu CrearTurnoComponent
       { path: 'administrar-actividad', component: AdministrarActividad }, // <-- Reemplazá por tu AdministrarActividadComponent
       { path: 'registrar-secretario', component: HomeComponent },  // <-- Reemplazá por tu RegistrarSecretarioComponent
@@ -41,3 +40,4 @@ export const routes: Routes = [
   { path: '', redirectTo: '/home', pathMatch: 'full' }, 
   { path: '**', redirectTo: '/home' }
 ];
+

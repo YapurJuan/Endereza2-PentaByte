@@ -1,18 +1,30 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
 import { provideRouter } from '@angular/router';
-import { provideAnimations } from '@angular/platform-browser/animations';
-import { provideToastr } from 'ngx-toastr';
 import { routes } from './app.routes';
+import { provideHttpClient } from '@angular/common/http';
+import { provideAnimations } from '@angular/platform-browser/animations';
+import { provideNativeDateAdapter } from '@angular/material/core';
+import { provideToastr } from 'ngx-toastr';
 
 export const appConfig: ApplicationConfig = {
   providers: [
+    // 1. Obligamos a Angular a estabilizar la zona de renderizado del navegador primero
+    provideZoneChangeDetection({ eventCoalescing: true }),
+    
     provideBrowserGlobalErrorListeners(),
-    provideRouter(routes), // <-- Acá estaba faltando la coma
-    provideAnimations(),
+    // 2. Cargamos las animaciones base del DOM antes que el Toast
+    provideAnimations(), 
+    provideNativeDateAdapter(), // Esto permite que el calendario use fechas estándar de JS
+    
+    // 3. Tus rutas y peticiones HTTP
+    provideRouter(routes),
+    provideHttpClient(),
+    
+    // 4. El Toast al final para que cuando se cree, el inyector ya tenga las animaciones listas
     provideToastr({
-      timeOut: 3000, // Cuánto tiempo dura en pantalla (3 segundos)
-      positionClass: 'toast-bottom-right', // Dónde aparece
-      preventDuplicates: true, // Evita que se amontonen muchos mensajes iguales
+      timeOut: 4000,
+      positionClass: 'toast-top-right',
+      preventDuplicates: true,
     }),
   ]
 };
