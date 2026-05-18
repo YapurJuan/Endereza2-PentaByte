@@ -46,7 +46,7 @@ public class ActividadService {
 	@PreAuthorize("hasAuthority('ROL_ADMIN')")
 	public Actividad actualizarActividad(Long id, Actividad actividadActualizada) {
 		Actividad actividadExistente = actividadRepository.findById(id)
-				.orElseThrow(() -> new ActividadNoEncontradaException("Actividad no encontrada"));
+				.orElseThrow(() -> new ActividadNoEncontradaException("Actividad no encontrada con ID: " + id));
 
 		// Si la actividad está marcada como eliminada, no se puede modificar
 		if (!actividadExistente.isActivo()) {
