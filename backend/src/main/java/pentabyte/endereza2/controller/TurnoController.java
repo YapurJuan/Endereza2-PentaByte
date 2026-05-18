@@ -33,6 +33,13 @@ public class TurnoController {
     	Turno creado = turnoService.crearTurno(turno);
     	return new ResponseEntity<>(creado, HttpStatus.CREATED);
     }
+    
+    @PutMapping("/{id}")
+    public ResponseEntity<Turno> modificar(@PathVariable Long id, @Valid @RequestBody TurnoDTO turno){
+    	Turno modificado = turnoService.modificar(id, turno);
+    	return ResponseEntity.ok(modificado);
+    }
+    
     //Busco los turnos por actividad posteriores a mi fecha actual
     @GetMapping("/disponibles")
     public ResponseEntity<List<Turno>> obtenerTurnosDisponibles(@RequestParam Long actividadId) {

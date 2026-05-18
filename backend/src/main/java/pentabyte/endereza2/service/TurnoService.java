@@ -40,6 +40,31 @@ public class TurnoService {
     
     @Transactional
     @PreAuthorize("hasAuthority('ROL_ADMIN')")
+    public Turno modificar(Long id, TurnoDTO dto) {
+    	Turno turno = turnoRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Turno no encontrado con ID: " + id));
+
+        // 2. Buscamos las nuevas entidades por los IDs del DTO
+        Persona nuevoEncargado = personaRepository.findById(dto.getEncargadoId())
+                .orElseThrow(() -> new RuntimeException("Encargado no encontrado"));
+        Actividad nuevaActividad = actividadRepository.findById(dto.getActividadId())
+                .orElseThrow(() -> new RuntimeException("Actividad no encontrada"));
+        Sala nuevaSala = salaRepository.findById(dto.getSalaId())
+                .orElseThrow(() -> new RuntimeException("Sala no encontrada"));
+        
+        turno.setActividad(nuevaActividad);
+        turno.setEncargado(nuevoEncargado);
+        turno.setSala(nuevaSala);
+        turno.setCupo(dto.getCupo());
+        turno.setFechaHora(dto.getFechaHora());
+        
+        this.validarYGuardar(turno);
+        
+        return turno;
+   	}
+    
+    @Transactional
+    @PreAuthorize("hasAuthority('ROL_ADMIN')")
     public Turno crearTurno(TurnoDTO turnoBase) {
     	//el turno llega solo con los ids entonces busco los objetos completos y los seteo
     	Sala salaReal = salaRepository.findById(turnoBase.getSalaId())
@@ -86,12 +111,14 @@ public class TurnoService {
     	List<Turno> busqueda = turnoRepository.findByFechaHora(turno.getFechaHora());
     	
     	if(!busqueda.isEmpty()) {
-    		if(busqueda.stream().anyMatch(t -> t.getSala().getId().equals(turno.getSala().getId()))) {
+    		if(busqueda.stream().anyMatch(t -> !t.getId().equals(turno.getId()) && 
+    											t.getSala().getId().equals(turno.getSala().getId()))) {
     			throw new SalaOcupadaException("No se puede crear el turno. La sala seleccionada para el turno se encuentra ocupada en la fecha " 
     					+ turno.getFechaHora().format(DateTimeFormatter.ofPattern("dd/MM/yyyy 'a las' HH:mm 'hs'")));
     		}
     		
-    		if(busqueda.stream().anyMatch(t -> t.getEncargado().getId().equals(turno.getEncargado().getId()))) {
+    		if(busqueda.stream().anyMatch(t -> !t.getId().equals(turno.getId()) &&
+    											t.getEncargado().getId().equals(turno.getEncargado().getId()))) {
     			throw new EncargadoOcupadoException("No puede crearse el turno. El encargado tiene otro turno registrado en la fecha " 
     					+ turno.getFechaHora().format(DateTimeFormatter.ofPattern("dd/MM/yyyy 'a las' HH:mm 'hs'")));
     		}

@@ -44,8 +44,16 @@ public class SecurityConfig {
                         .requestMatchers("/api/clientes/registrarse").permitAll()
                         .requestMatchers("/api/dev/mock-login").permitAll()
                         .requestMatchers("/api/auth/**").permitAll()
+                      //Solo los administradores pueden hacer POST en las actividades
+                        .requestMatchers(HttpMethod.POST, "/api/actividades/**").hasAuthority("ROL_ADMIN")
                         //  Permitir que los pacientes (anónimos) vean la lista de actividades
                         .requestMatchers(HttpMethod.GET, "/api/actividades").permitAll()
+                        //Solo los administradores pueden hacer POST o PUT en los turnos
+                        .requestMatchers(HttpMethod.POST, "/api/turnos/**").hasAuthority("ROL_ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/turnos/**").hasAuthority("ROL_ADMIN")
+                        
+                        //Pero quizás los pacientes necesitan hacer GET para ver los disponibles
+                        .requestMatchers(HttpMethod.GET, "/api/turnos/**").authenticated()
 
                         // Todo lo demás requiere Token
                         .anyRequest().authenticated()
