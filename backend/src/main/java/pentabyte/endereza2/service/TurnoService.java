@@ -94,11 +94,13 @@ public class TurnoService {
     	
     	// crea un reembolso de credito para cada reserva de la lista
     	for (Reserva r : reservas) {
-    		Reembolso reembolso = new Reembolso();
-    		reembolso.setReserva(r);
-    		reembolso.setTipoReembolso(TipoReembolso.CREDITO);
-    		reembolso.setUtilizado(false);
-    		this.reembolsoRepository.save(reembolso);
+			if(r.getPagos() != null && !r.getPagos().isEmpty){
+				Reembolso reembolso = new Reembolso();
+				reembolso.setReserva(r);
+				reembolso.setTipoReembolso(TipoReembolso.DINERO);
+				reembolso.setUtilizado(false);
+				this.reembolsoRepository.save(reembolso);
+			}
     	}
     	
     	turnoRepository.delete(ocurrencia);

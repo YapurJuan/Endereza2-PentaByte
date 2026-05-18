@@ -29,6 +29,12 @@ public class EmailService {
             String nombreActividad = reserva.getTurno().getActividad().getNombre();
             String fechaTurno = reserva.getTurno().getFechaHora().format(formatter);
 
+            //verifico si tiene pagos para agregar el texto de reembolso
+            String textoReembolso = "";
+            if (reserva.getPagos() != null && !reserva.getPagos().isEmpty()) {
+                textoReembolso = " Se te reembolsará el dinero que habías abonado.";
+            }
+
             SimpleMailMessage message = new SimpleMailMessage();
             message.setFrom("no-reply@endereza2.com");
             message.setTo(emailCliente);
@@ -37,7 +43,7 @@ public class EmailService {
             message.setText("Hola " + nombreCliente + ",\n\n" +
                     "Te informamos que debido a imprevistos en el centro kinesiológico, " +
                     "el turno que tenías reservado para '" + nombreActividad + "' el día " + fechaTurno + " ha sido cancelado.\n\n" +
-                    "Por favor, ingresá a la aplicación para seleccionar un nuevo horario disponible. Se te asigno un credito para otro turno de la actividad '" + nombreActividad + "' \n\n" +
+                    "Por favor, ingresá a la aplicación para seleccionar un nuevo horario disponible. " + textoReembolso + " \n\n" +
                     "Disculpá las molestias ocasionadas.\n\n" +
                     "Saludos,\nEl equipo de Endereza2.");
 
