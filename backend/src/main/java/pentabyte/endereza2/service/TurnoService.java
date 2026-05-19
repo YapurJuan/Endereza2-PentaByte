@@ -28,6 +28,8 @@ import pentabyte.endereza2.service.EmailService;
 import pentabyte.endereza2.exception.EncargadoOcupadoException;
 import pentabyte.endereza2.exception.SalaOcupadaException;
 import pentabyte.endereza2.exception.CupoInvalidoException;
+import pentabyte.endereza2.exception.TurnoNoEncontradoException;
+
 
 @Service
 public class TurnoService {
@@ -83,7 +85,7 @@ public class TurnoService {
     public void eliminarOcurrencia(Long id){
     	// busco si el turno existe
     	Turno ocurrencia = turnoRepository.findById(id)
-    			.orElseThrow(() -> new RuntimeException("Turno no encontrado con ID: " + id));
+    			.orElseThrow(() -> new TurnoNoEncontradoException("Turno no encontrado con ID: " + id));
     	
     	// trae de la BBDD las reservas hechas para el turno a eliminar
     	List<Reserva> reservas = reservaRepository.findByTurnoId(ocurrencia.getId());
@@ -94,7 +96,7 @@ public class TurnoService {
     	
     	// crea un reembolso de credito para cada reserva de la lista
     	for (Reserva r : reservas) {
-			if(r.getPagos() != null && !r.getPagos().isEmpty){
+			if(r.getPagos() != null && !r.getPagos().isEmpty()){
 				Reembolso reembolso = new Reembolso();
 				reembolso.setReserva(r);
 				reembolso.setTipoReembolso(TipoReembolso.DINERO);
