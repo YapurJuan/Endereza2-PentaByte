@@ -29,10 +29,7 @@
         <a routerLink = "/opciones-reservas" class="hidden md:block text-gray-600 hover:text-red-800 font-medium transition-colors">
           Reservar turnos 
         </a>
-        @if (esAdmin) {
-          <a routerLink="/crear-actividad" class="text-gray-600 hover:text-red-800 font-medium transition-colors">
-            Crear Actividad
-          </a>
+        
         }
         <div class="relative ml-2">
           <button (click)="toggleDropdown()" class="flex items-center gap-2 focus:outline-none group">
@@ -65,7 +62,7 @@
             </div>
           }
         </div>
-      }
+      
     </div>
   </div>
 </nav>

@@ -55,6 +55,11 @@ public class SecurityConfig {
                         //Pero quizás los pacientes necesitan hacer GET para ver los disponibles
                         .requestMatchers(HttpMethod.GET, "/api/turnos/**").authenticated()
 
+                        // Reglas para personas (encargados)
+                        .requestMatchers(HttpMethod.GET, "/api/personas/**").authenticated()
+
+                        // Aseguramos que tanto /api/salas como /api/salas/ sub-rutas funcionen
+                        .requestMatchers(HttpMethod.GET, "/api/salas", "/api/salas/**").authenticated()
                         // Todo lo demás requiere Token
                         .anyRequest().authenticated()
                 )

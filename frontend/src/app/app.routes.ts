@@ -13,6 +13,7 @@ import { DetalleReservaComponent } from './pages/detalle-reserva/detalle-reserva
 import { CrearActividad } from './pages/crear-actividad/crear-actividad';
 import { authCrearActividadGuard } from './guards/auth-crear-actividad.guard';
 import { Component } from '@angular/core';
+import { TurnoFormComponent } from './components/turno-form/turno-form';
 export const routes: Routes = [
   { path: 'home', component: HomeComponent },
   { path: 'registro', component: RegistroClienteComponent },
@@ -32,7 +33,7 @@ export const routes: Routes = [
       { path: 'reservar', component: ReservaClienteComponent },
       { path: 'detalle-reserva/:id', component: DetalleReservaComponent }, 
       { path: 'crear-actividad', component: CrearActividad }, // <-- Reemplazá por tu CrearActividadComponent
-      { path: 'crear-turno', component: HomeComponent },     // <-- Reemplazá por tu CrearTurnoComponent
+      { path: 'crear-turno', component: TurnoFormComponent },     // <-- Reemplazá por tu CrearTurnoComponent
       { path: 'administrar-actividad', component: AdministrarActividad }, // <-- Reemplazá por tu AdministrarActividadComponent
       { path: 'registrar-secretario', component: HomeComponent },  // <-- Reemplazá por tu RegistrarSecretarioComponent
       { path: 'registrar-encargado', component: HomeComponent },   // <-- Reemplazá por tu RegistrarEncargadoComponent

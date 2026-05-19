@@ -9,6 +9,7 @@ import { PersonaService } from '../../services/persona.service';
 import { ToastrService } from 'ngx-toastr';
 import { TurnoDTO } from '../../models/Turno.model';
 
+
 @Component({
   selector: 'app-turno-form',
   standalone: true,
@@ -20,13 +21,17 @@ import { TurnoDTO } from '../../models/Turno.model';
   templateUrl: './turno-form.html',
   styles: []
 })
+
 export class TurnoFormComponent implements OnInit {
-  
+
   turnoForm!: FormGroup;
 
   // Listas para los desplegables (*ngFor en el HTML)
+
   salas: any[] = [];
+
   actividades: any[] = [];
+
   encargados: any[] = [];
 
   constructor(
@@ -39,12 +44,15 @@ export class TurnoFormComponent implements OnInit {
     private router: Router
   ) {}
 
+
   ngOnInit() {
     this.initForm();
     this.cargarDatosIniciales();
   }
 
+
   // 1. Inicializamos el formulario reactivo
+
   private initForm() {
     this.turnoForm = this.fb.group({
       fechaHora: ['', Validators.required], // Al usar <input type="datetime-local"> viene todo junto
@@ -56,6 +64,7 @@ export class TurnoFormComponent implements OnInit {
   }
 
   // 2. Cargamos las listas desde los servicios correspondientes
+
   cargarDatosIniciales() {
     this.reservaService.obtenerActividades().subscribe({
       next: (data) => this.actividades = data,
@@ -67,13 +76,14 @@ export class TurnoFormComponent implements OnInit {
       error: (err) => console.error('Error al cargar salas', err)
     });
 
-    this.personaService.listarPersonas().subscribe({
+    this.personaService.listarEncargados().subscribe({
       next: (data) => this.encargados = data,
       error: (err) => console.error('Error al cargar encargados', err)
     });
   }
 
   // 3. Getters para que las alertas del HTML funcionen de una
+
   get fechaHoraCtrl() { return this.turnoForm.get('fechaHora'); }
   get cupoCtrl() { return this.turnoForm.get('cupo'); }
   get salaIdCtrl() { return this.turnoForm.get('salaId'); }
@@ -81,6 +91,7 @@ export class TurnoFormComponent implements OnInit {
   get encargadoIdCtrl() { return this.turnoForm.get('encargadoId'); }
 
   // 4. Envío de datos corregido y limpio
+
   onSubmit() {
     if (this.turnoForm.invalid) {
       this.toastr.warning('Por favor, completá todos los campos correctamente.');
@@ -108,6 +119,7 @@ export class TurnoFormComponent implements OnInit {
         this.turnoForm.reset({ cupo: 1, salaId: '', actividadId: '', encargadoId: '' });
         this.router.navigate(['/home']); // Te manda al home o a la grilla
       },
+
       error: (err) => {
         // Captura las excepciones de tu backend (SalaOcupadaException, etc.)
         const msg = err.error?.message || 'Error al crear la serie de turnos';
