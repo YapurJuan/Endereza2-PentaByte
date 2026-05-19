@@ -31,7 +31,7 @@ export class NavbarComponent {
    * NUEVO: Extrae el rol directamente del token decodificado
    * Retorna 'ADMINISTRADOR', 'SECRETARIO', 'CLIENTE', o null
    */
-get esAdministrador(): boolean {
+get esAdmin(): boolean {
     return this.authService.tieneRol('ROL_ADMIN');
   }
 

@@ -24,7 +24,7 @@ public class ActividadController {
     }
 
     // GET que pide Angular para llenar el selector
-    @GetMapping
+    @GetMapping("/lista-actividades")
     public List<Actividad> getActividades() {
         return actividadService.listarTodas();
     }

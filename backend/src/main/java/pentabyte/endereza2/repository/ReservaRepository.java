@@ -8,10 +8,10 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import pentabyte.endereza2.entity.Reserva;
+import java.util.List;
 
 @Repository
-public interface ReservaRepository extends JpaRepository<Reserva,Long> {
-    long countByTurnoId(Long turnoId);
+public interface ReservaRepository extends JpaRepository<Reserva, Long> {
 
     //JOIN FETCH precarga las relaciones conflictivas
     @Query("SELECT DISTINCT r FROM Reserva r " +
@@ -23,4 +23,11 @@ public interface ReservaRepository extends JpaRepository<Reserva,Long> {
     
     @Query("SELECT CASE WHEN COUNT(r) > 0 THEN true ELSE false END FROM Reserva r WHERE r.turno.id = :turnoId AND r.cliente.id = :clienteId")
     boolean existsByTurnoIdAndClienteId(Long turnoId, Long clienteId);
+
+    // El método que charlamos recién para la lista
+    List<Reserva> findByClienteId(Long clienteId);
+
+
+    // 🛠️ MÉTODO 2: Para contar cuántas reservas activas tiene ya ese turno
+    long countByTurnoId(Long idTurno);
 }

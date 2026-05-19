@@ -18,4 +18,8 @@ export class ActividadService { //export permite que este archivo se pueda usar 
     crearActividad(actividad: Actividad): Observable<Actividad> {
         return this.http.post<Actividad>(this.apiUrl, actividad);
     }
+
+    listarActividades():Observable<any[]>{
+        return this.http.get<any[]>('http://localhost:8080/api/actividades/lista-actividades');
+    }
 }

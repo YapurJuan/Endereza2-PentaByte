@@ -1,0 +1,63 @@
+<div class="p-6 bg-white rounded-xl shadow-sm border border-gray-100 max-w-4xl mx-auto">
+  
+  <div class="mb-6 border-b border-gray-100 pb-4">
+    <h2 class="text-2xl font-bold text-gray-800 flex items-center gap-2">
+      <i class="fa-solid fa-calendar-days text-red-800"></i> Administrar Turnos Fijos
+    </h2>
+  </div>
+
+ <div class="mb-8 bg-gray-50 p-4 rounded-lg border border-gray-200">
+  <label class="block text-sm font-semibold text-gray-700 mb-2">Filtrar por Actividad</label>
+  
+  <select (change)="cargarTurnos($event)" class="...">
+          class="w-full md:w-1/2 border border-gray-300 rounded-lg shadow-sm py-2.5 px-3 focus:border-red-800 focus:ring focus:ring-red-200 transition-colors bg-white cursor-pointer">
+    
+    <option value="" disabled selected>Elegí una actividad...</option>
+    
+    <option *ngFor="let act of (actividades$ | async)" [value]="act.id">
+      {{ act.nombre }}
+    </option>
+
+  </select>
+</div>
+<div *ngIf="turnos$ | async as listaTurnos; else cargando">
+  
+  <p *ngIf="listaTurnos.length === 0" class="text-gray-500 italic p-4">
+    No hay turnos disponibles para esta actividad.
+  </p>
+
+  <ul *ngIf="listaTurnos.length > 0" class="space-y-3">
+    <li *ngFor="let turno of listaTurnos" 
+        class="p-4 bg-white rounded-lg border border-gray-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      
+      <div class="flex items-center gap-4">
+        <div class="bg-red-50 text-red-800 p-3 rounded-lg text-center min-w-[100px]">
+          <span class="block text-xs font-bold uppercase tracking-wider">
+            {{ turno.fechaHora | date:'EEEE':'':'es-AR' }}
+          </span>
+          <span class="block text-lg font-black">
+            {{ turno.fechaHora | date:'HH:mm' }}
+          </span>
+        </div>
+        
+        <div>
+          <p class="font-bold text-gray-800">Turno Asignado</p>
+          <p class="text-sm text-gray-500">Cupo total: {{ turno.cupo }} pacientes</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button (click)="modificarTurno(turno)" class="p-2 text-gray-600 hover:text-gray-900">
+          <i class="fa-solid fa-pen"></i>
+        </button>
+        <button (click)="eliminarTurno(turno.id)" class="p-2 text-red-600 hover:text-red-800">
+          <i class="fa-solid fa-trash-can"></i>
+        </button>
+      </div>
+    </li>
+  </ul>
+</div>
+
+<ng-template #cargando>
+  <p class="text-gray-400 animate-pulse p-4">Buscando turnos en el servidor...</p>
+</ng-template>
