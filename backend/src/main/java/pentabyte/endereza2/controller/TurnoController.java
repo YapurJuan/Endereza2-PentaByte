@@ -47,6 +47,12 @@ public class TurnoController {
         return ResponseEntity.ok(Map.of("mensaje", "Todas las ocurrencias recurrentes han sido modificadas."));
     }
     
+    @DeleteMapping("/recurrentes/{id}")
+    public ResponseEntity<Map<String, String>> eliminarRecurrentes(@PathVariable Long id){
+        turnoService.eliminarRecurrente(id);
+        return ResponseEntity.ok(Map.of("mensaje", "Todas las ocurrencias recurrentes han sido eliminadas."));
+    }
+    
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT) // Devuelve un 204 si todo sale bien
     public void eliminarOcurrencia(@PathVariable Long id) {

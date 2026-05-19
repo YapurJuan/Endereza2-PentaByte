@@ -58,7 +58,8 @@ public class GlobalExceptionHandler {
         body.put("message", ex.getMessage());
 
         return new ResponseEntity<>(body, HttpStatus.NOT_FOUND); // Retorna un 404 real
-
+	}
+	
 	@ExceptionHandler(ActividadNoEncontradaException.class)
     public ResponseEntity<Map<String, String>> handleActividadNoEncontrada(ActividadNoEncontradaException ex) {
         Map<String, String> error = new HashMap<>();
