@@ -29,7 +29,7 @@ export class ReservaService {
   }
 
   // 4. Metodo para el detalle y QR
-  obtenerDetalle(id: number): Observable<ReservaDetalle> {
+  obtenerDetalleReserva(id: number): Observable<ReservaDetalle> {
     return this.http.get<ReservaDetalle>(`${this.baseUrl}/reservas/detalle/${id}`);
   }
 
@@ -40,5 +40,9 @@ export class ReservaService {
       tipoCompensacion: tipoCompensacion // Puede ser 'CREDITO' o 'DINERO'
     };
     return this.http.post<any>(`${this.baseUrl}/reservas/cancelar`, requestBody);
+  }
+  // 6. Obtener el historial de mis reservas
+  obtenerMisReservas(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.baseUrl}/reservas/mis-reservas`);
   }
 }

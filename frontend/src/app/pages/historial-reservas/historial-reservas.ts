@@ -1,0 +1,185 @@
+import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms'; // <--- ¡NUEVO IMPORT NECESARIO PARA LOS FILTROS!
+import { Router } from '@angular/router'; 
+import { ReservaService } from '../../services/Reserva.service'; 
+
+export interface ReservaListaDTO {
+  id: number; 
+  actividadNombre: string;
+  fechaHora: string;
+  estadoPago: string;
+  activa: boolean;
+}
+
+export interface ReservaDetalleDTO {
+  id: number;
+  actividadNombre: string;
+  salaNombre: string;
+  fechaHora: string;
+  estadoPago: string;
+  qrData: string | null;
+  activa: boolean;
+}
+
+@Component({
+  selector: 'app-historial-reservas',
+  standalone: true,
+  imports: [CommonModule, FormsModule], // <--- ¡AGREGAMOS FormsModule AQUÍ!
+  templateUrl: './historial-reservas.html',
+  styleUrls: ['./historial-reservas.css']
+})
+export class HistorialReservasComponent implements OnInit {
+  
+  misReservas: ReservaListaDTO[] = [];
+  reservasFiltradas: ReservaListaDTO[] = []; // <--- NUEVA VARIABLE PARA MOSTRAR EN PANTALLA
+  
+  cargando: boolean = true;
+  errorMensaje: string | null = null;
+
+  // --- VARIABLES DE LOS FILTROS ---
+  filtroTexto: string = '';
+  filtroEstado: string = 'TODOS'; // TODOS, ACTIVA, CANCELADA
+  filtroPago: string = 'TODOS';   // TODOS, PAGO, NO_PAGO
+  ordenFecha: string = 'DESC';    // DESC (Más recientes primero), ASC (Más antiguas primero)
+
+  // --- VARIABLES PARA MODALES Y TOAST ---
+  reservaACancelar: number | null = null;
+  tipoReembolsoSeleccionado: string = 'CREDITO';
+  cumpleAnticipacion: boolean = true;
+  reservaSeleccionada: ReservaDetalleDTO | null = null;
+  
+  toastVisible: boolean = false;
+  toastMensaje: string = '';
+  toastTipo: 'success' | 'error' | 'info' = 'info';
+  private toastTimeout: any;
+
+  constructor(
+    private reservaService: ReservaService,
+    private router: Router 
+  ) {}
+
+  ngOnInit(): void {
+    this.cargarHistorial();
+  }
+
+  // --- LÓGICA DE FILTRADO Y ORDENAMIENTO ---
+  aplicarFiltros(): void {
+    let resultado = [...this.misReservas];
+
+    // 1. Filtro por Texto (Nombre de Actividad)
+    if (this.filtroTexto.trim() !== '') {
+      const texto = this.filtroTexto.toLowerCase();
+      resultado = resultado.filter(r => r.actividadNombre.toLowerCase().includes(texto));
+    }
+
+    // 2. Filtro por Estado de la Reserva (Activa / Cancelada)
+    if (this.filtroEstado !== 'TODOS') {
+      const isActiva = this.filtroEstado === 'ACTIVA';
+      resultado = resultado.filter(r => r.activa === isActiva);
+    }
+
+    // 3. Filtro por Estado de Pago
+    if (this.filtroPago !== 'TODOS') {
+      resultado = resultado.filter(r => r.estadoPago === this.filtroPago);
+    }
+
+    // 4. Ordenamiento por Fecha
+    resultado.sort((a, b) => {
+      const fechaA = new Date(a.fechaHora).getTime();
+      const fechaB = new Date(b.fechaHora).getTime();
+      
+      if (this.ordenFecha === 'DESC') {
+        return fechaB - fechaA; // Más recientes primero
+      } else {
+        return fechaA - fechaB; // Más antiguas primero
+      }
+    });
+
+    this.reservasFiltradas = resultado;
+  }
+
+  // --- CARGA DE DATOS ---
+  cargarHistorial(): void {
+    this.cargando = true;
+    this.errorMensaje = null;
+
+    this.reservaService.obtenerMisReservas().subscribe({
+      next: (datos: ReservaListaDTO[]) => {
+        this.misReservas = datos;
+        this.aplicarFiltros(); // <-- Aplicamos filtros iniciales (ordena descendente por defecto)
+        this.cargando = false;
+      },
+      error: (err) => {
+        console.error('Error al cargar historial', err);
+        this.errorMensaje = 'Ocurrió un error al intentar cargar tu historial.';
+        this.cargando = false;
+      }
+    });
+  }
+
+  // --- MÉTODOS DEL MODAL DE DETALLE Y PAGOS ---
+  abrirModalDetalle(id: number): void {
+    this.reservaService.obtenerDetalleReserva(id).subscribe({
+      next: (detalle: any) => {
+        this.reservaSeleccionada = detalle;
+      },
+      error: (err) => {
+        console.error('Error al obtener detalle:', err);
+        this.mostrarToast('No tienes permisos o la reserva no existe.', 'error');
+      }
+    });
+  }
+
+  cerrarModalDetalle(): void {
+    this.reservaSeleccionada = null;
+  }
+
+  pagar(id: number): void {
+    this.mostrarToast('Redirigiendo a la pasarela de pago...', 'info');
+  }
+
+  // --- LÓGICA DEL MODAL DE CANCELACIÓN ---
+  abrirModalCancelacion(reserva: ReservaListaDTO): void {
+    this.reservaACancelar = reserva.id;
+    const fechaReserva = new Date(reserva.fechaHora);
+    const ahora = new Date();
+    const diferenciaMilisegundos = fechaReserva.getTime() - ahora.getTime();
+    this.cumpleAnticipacion = (diferenciaMilisegundos / (1000 * 60 * 60)) >= 48;
+    this.tipoReembolsoSeleccionado = this.cumpleAnticipacion ? 'CREDITO' : 'SIN_REEMBOLSO'; 
+  }
+
+  cerrarModal(): void {
+    this.reservaACancelar = null;
+  }
+
+  actualizarSeleccion(event: any): void {
+    this.tipoReembolsoSeleccionado = event.target.value;
+  }
+
+  confirmarCancelacion(): void {
+    if (this.reservaACancelar === null) return;
+
+    this.reservaService.cancelarReserva(this.reservaACancelar, this.tipoReembolsoSeleccionado).subscribe({
+      next: (respuesta) => {
+        this.mostrarToast(respuesta.mensaje || 'Cancelación procesada con éxito.', 'success');
+        this.cerrarModal(); 
+        this.cargarHistorial(); 
+      },
+      error: (err) => {
+        console.error('Error al cancelar la reserva:', err);
+        this.mostrarToast('No se pudo procesar la cancelación. Inténtalo de nuevo.', 'error');
+        this.cerrarModal();
+      }
+    });
+  }
+
+  // --- MÉTODO PARA MOSTRAR NOTIFICACIONES TOAST ---
+  mostrarToast(mensaje: string, tipo: 'success' | 'error' | 'info' = 'info'): void {
+    this.toastMensaje = mensaje;
+    this.toastTipo = tipo;
+    this.toastVisible = true;
+    if (this.toastTimeout) clearTimeout(this.toastTimeout);
+    this.toastTimeout = setTimeout(() => { this.toastVisible = false; }, 3500);
+  }
+}

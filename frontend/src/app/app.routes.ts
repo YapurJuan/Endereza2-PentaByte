@@ -2,7 +2,7 @@ import { Routes } from '@angular/router';
 import { RegistroClienteComponent } from './pages/registro-cliente/registro-cliente';
 import { HomeComponent } from './pages/home/home';
 import { ReservaClienteComponent } from './pages/reserva-cliente/reserva-cliente';
-import { DetalleReservaComponent } from './pages/detalle-reserva/detalle-reserva';
+import { HistorialReservasComponent } from './pages/historial-reservas/historial-reservas';
 import { LoginComponent } from './pages/login/login';
 import { guestGuard } from './guards/login-guard';
 import { authGuard } from './guards/auth-guard';
@@ -15,7 +15,8 @@ export const routes: Routes = [
 
   // 2. Rutas de reservas (Protegidas)
   { path: 'reservar', component: ReservaClienteComponent, canActivate: [authGuard] },
-  { path: 'detalle-reserva/:id', component: DetalleReservaComponent, canActivate: [authGuard] },
+  { path: 'historial-reservas', component: HistorialReservasComponent, canActivate: [authGuard] },
+
 
 
   // 3. Redirecciones y comodines (SIEMPRE AL FINAL)

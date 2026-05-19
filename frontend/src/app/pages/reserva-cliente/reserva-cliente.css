@@ -1,153 +1,202 @@
-/* Contenedor principal para centrar la tarjeta */
+/* ========================================== */
+/* ESTRUCTURA PRINCIPAL DE LA TARJETA         */
+/* ========================================== */
+
 .reserva-container {
   display: flex;
   justify-content: center;
-  padding: 40px 20px;
-  background-color: #f3f4f6; /* Fondo gris claro */
+  padding: 3rem 1rem;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #f8f9fa; /* Fondo clarito como el historial */
   min-height: 80vh;
 }
 
-/* La tarjeta blanca central */
 .reserva-card {
-  background: white;
-  padding: 30px;
-  border-radius: 12px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  background-color: #ffffff;
   width: 100%;
-  max-width: 500px;
+  max-width: 600px;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08); /* Sombra suave elegante */
+  border-top: 5px solid #6d0e0e; /* Acento azul característico de Endereza2 */
+  overflow: hidden;
 }
 
-/* Encabezados */
 .reserva-header {
+  padding: 2rem 2rem 1rem 2rem;
   text-align: center;
-  margin-bottom: 25px;
+  border-bottom: 1px solid #f1f5f9;
 }
 
 .reserva-header h2 {
   margin: 0;
-  color: #111827;
-  font-size: 1.8rem;
-  font-weight: bold;
+  color: #2c3e50;
+  font-size: 1.75rem;
+  font-weight: 700;
 }
 
 .reserva-header p {
-  color: #6b7280;
+  color: #6c757d;
+  margin-top: 0.5rem;
   font-size: 0.95rem;
-  margin-top: 5px;
 }
 
-/* Grupos de formulario */
+.reserva-form {
+  padding: 2rem;
+}
+
+/* ========================================== */
+/* CAMPOS DEL FORMULARIO                      */
+/* ========================================== */
+
 .form-group {
-  margin-bottom: 20px;
+  margin-bottom: 1.5rem;
+  display: flex;
+  flex-direction: column;
 }
 
 .form-group label {
-  display: block;
-  margin-bottom: 8px;
-  font-weight: 500;
-  color: #374151;
+  font-weight: 700;
+  color: #475569;
+  margin-bottom: 0.75rem;
   font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
-/* Estilos para el select nativo */
+/* Estilo para el <select> clásico */
 select.form-control {
   width: 100%;
-  padding: 10px;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
+  padding: 12px;
+  border: 1px solid #ced4da;
+  border-radius: 8px;
   font-size: 1rem;
-  background-color: white;
-  box-sizing: border-box;
+  color: #2c3e50;
+  background-color: #f8f9fa;
+  font-family: inherit;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  cursor: pointer;
+  box-sizing: border-box; 
 }
 
-/* Ajuste específico para que Angular Material ocupe el 100% del ancho */
-mat-form-field {
+select.form-control:focus {
+  outline: none;
+  border-color: #6d0e0e;
+  box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+}
+
+/* Ajuste para que el Datepicker de Angular Material ocupe el 100% del ancho */
+mat-form-field.form-control {
   width: 100%;
 }
 
-/* Grilla de horarios (3 columnas) */
+/* ========================================== */
+/* GRILLA DE HORARIOS (LOS AZULEJOS)          */
+/* ========================================== */
+
 .horarios-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 12px;
+  margin-top: 0.5rem;
 }
 
 .btn-horario {
-  padding: 10px;
-  background-color: white;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
-  color: #374151;
+  background-color: #f8f9fa;
+  border: 1px solid #ced4da;
+  border-radius: 8px;
+  padding: 12px 10px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #495057;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: inherit;
+}
+
+/* Al pasar el mouse */
+.btn-horario:hover {
+  border-color: #6d0e0e;
+  color: #6d0e0e;
+  background-color: #ebf5fb;
+}
+
+/* Cuando se selecciona un horario */
+.btn-horario.activo {
+  background-color: #6d0e0e;
+  color: #ffffff;
+  border-color: #6d0e0e;
+  box-shadow: 0 4px 6px rgba(52, 152, 219, 0.3);
+  transform: translateY(-2px); /* Se levanta un poquito */
+}
+
+/* Cartel amarillo cuando no hay turnos */
+.mensaje-vacio {
+  background-color: #fff3cd;
+  color: #856404;
+  padding: 1rem;
+  border-radius: 8px;
+  text-align: center;
+  border: 1px solid #ffeeba;
+  margin-bottom: 1.5rem;
   font-weight: 500;
+}
+
+/* ========================================== */
+/* BOTONES DE ACCIÓN (CONFIRMAR Y ESPERA)     */
+/* ========================================== */
+
+.form-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 2rem;
+  border-top: 1px solid #e9ecef;
+  padding-top: 1.5rem;
+}
+
+/* Botón Principal (Verde como el "Pagar" del historial) */
+.btn-principal {
+  background-color: #10b981; 
+  color: white;
+  border: none;
+  padding: 14px;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 700;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
-.btn-horario:hover {
-  background-color: #f9fafb;
+.btn-principal:hover:not([disabled]) {
+  background-color: #059669;
+  box-shadow: 0 4px 6px rgba(16, 185, 129, 0.3);
 }
 
-/* Estado activo del botón de horario (Rojo) */
-.btn-horario.activo {
-  background-color: #dc2626; 
-  color: white;
-  border-color: #dc2626;
-}
-
-/* Botones de acción inferiores */
-.form-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-  margin-top: 30px;
-}
-
-.btn-principal, .btn-secundario {
-  width: 100%;
-  padding: 12px;
-  border-radius: 6px;
-  font-weight: bold;
-  font-size: 1rem;
-  cursor: pointer;
-  transition: background-color 0.2s;
-}
-
-/* Botón principal */
-.btn-principal {
-  background-color: #dc2626;
-  color: white;
-  border: none;
-}
-
-.btn-principal:hover:not(:disabled) {
-  background-color: #b91c1c;
-}
-
-.btn-principal:disabled {
-  background-color: #9ca3af;
+.btn-principal[disabled] {
+  background-color: #a7f3d0;
   cursor: not-allowed;
 }
 
-/* Botón secundario */
+/* Botón Secundario (Azul con borde para la lista de espera) */
 .btn-secundario {
-  background-color: white;
-  color: #374151;
-  border: 1px solid #d1d5db;
+  background-color: transparent;
+  color: #3498db;
+  border: 2px solid #6d0e0e;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
 }
 
-.btn-secundario:hover:not(:disabled) {
-  background-color: #f3f4f6;
+.btn-secundario:hover:not([disabled]) {
+  background-color: #6d0e0e;
+  color: white;
 }
 
-.btn-secundario:disabled {
-  background-color: #e5e7eb;
-  color: #9ca3af;
+.btn-secundario[disabled] {
+  border-color: #93c5fd;
+  color: #93c5fd;
   cursor: not-allowed;
-}
-
-/* Mensaje vacío cuando no hay turnos */
-.mensaje-vacio p {
-  color: #6b7280;
-  font-style: italic;
-  font-size: 0.9rem;
 }

@@ -1,4 +1,5 @@
 export enum TipoReembolso {
   CREDITO = 'CREDITO',
-  DINERO = 'DINERO'
+  DINERO = 'DINERO',
+  SIN_REEMBOLSO = 'SIN_REEMBOLSO'
 }

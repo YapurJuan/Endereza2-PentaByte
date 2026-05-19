@@ -1,0 +1,138 @@
+<div class="historial-container">
+  <h2 class="titulo">Mi Historial de Reservas</h2>
+
+  <div *ngIf="cargando" class="estado-mensaje">
+    <div class="spinner"></div>
+    <p>Cargando tus actividades...</p>
+  </div>
+
+  <div *ngIf="errorMensaje" class="estado-mensaje error">
+    <p>{{ errorMensaje }}</p>
+  </div>
+
+  <div *ngIf="!cargando && !errorMensaje && misReservas.length === 0" class="estado-mensaje">
+    <p>Aún no tienes actividades registradas en tu historial.</p>
+  </div>
+
+  <div *ngIf="!cargando && misReservas.length > 0" class="grid-reservas">
+    
+    <div class="tarjeta-reserva" 
+         *ngFor="let reserva of misReservas"
+         [ngClass]="{'tarjeta-cancelada': !reserva.activa}">
+      
+      <div class="tarjeta-header">
+        <div class="header-titulo">
+          <h3 class="actividad-nombre">{{ reserva.actividadNombre }}</h3>
+          <span *ngIf="!reserva.activa" class="badge badge-cancelada">Cancelada</span>
+        </div>
+        
+        <span class="badge" 
+              [ngClass]="{
+                'badge-pago': reserva.estadoPago === 'PAGO', 
+                'badge-pendiente': reserva.estadoPago === 'NO_PAGO'
+              }">
+          Pago: {{ reserva.estadoPago === 'PAGO' ? 'Pagado' : 'Pendiente' }}
+        </span>
+      </div>
+      
+      <div class="tarjeta-body">
+        <p class="fecha-etiqueta">Fecha y Hora:</p>
+        <p class="fecha-valor">{{ reserva.fechaHora | date :'dd/MM/yyyy - HH:mm' }} hs</p>
+      </div>
+
+      <div class="tarjeta-acciones">
+        <button class="btn btn-detalle" (click)="abrirModalDetalle(reserva.id)">Ver Detalle</button>
+        
+        <ng-container *ngIf="reserva.activa">
+          <button class="btn btn-pagar" *ngIf="reserva.estadoPago === 'NO_PAGO'" (click)="pagar(reserva.id)">
+            Pagar
+          </button>
+          <button class="btn btn-cancelar" (click)="abrirModalCancelacion(reserva)">
+            Cancelar
+          </button>
+        </ng-container>
+      </div>
+    </div>
+    
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="reservaACancelar !== null">
+  <div class="modal-content">
+    <h3 class="modal-titulo">Cancelar Reserva</h3>
+    
+    <p class="modal-texto">
+      ¿Estás seguro de que deseas cancelar esta reserva? <br><br>
+
+      <ng-container *ngIf="cumpleAnticipacion">
+        Por favor, selecciona cómo prefieres recibir tu compensación:
+        <select class="select-reembolso" (change)="actualizarSeleccion($event)">
+          <option value="CREDITO">Crédito para otra actividad</option>
+          <option value="DINERO">Reembolso del dinero</option>
+        </select>
+      </ng-container>
+
+      <ng-container *ngIf="!cumpleAnticipacion">
+        <span class="alerta-cancelacion">
+          ⚠️ Atención: Faltan menos de 48hs para la actividad. Según nuestras políticas, la cancelación generará una penalización y no aplicará ningún reembolso.
+        </span>
+      </ng-container>
+    </p>
+
+    <div class="modal-acciones">
+      <button class="btn btn-detalle" (click)="cerrarModal()">Volver</button>
+      <button class="btn btn-cancelar" (click)="confirmarCancelacion()">Confirmar Cancelación</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="reservaSeleccionada !== null">
+  <div class="modal-content">
+    <h3 class="modal-titulo titulo-detalle">Detalle de la Reserva</h3>
+    
+    <div class="modal-texto detalle-info">
+      <p><strong>Actividad:</strong> {{ reservaSeleccionada.actividadNombre }}</p>
+      <p><strong>Sala:</strong> {{ reservaSeleccionada.salaNombre || 'No asignada' }}</p>
+      <p><strong>Fecha y Hora:</strong> {{ reservaSeleccionada.fechaHora | date :'dd/MM/yyyy - HH:mm' }} hs</p>
+      <p>
+        <strong>Estado de Pago:</strong> 
+        <span class="estado-texto" 
+              [ngClass]="reservaSeleccionada.estadoPago === 'PAGO' ? 'estado-ok' : 'estado-alerta'">
+          {{ reservaSeleccionada.estadoPago === 'PAGO' ? 'Abonado' : 'Pendiente' }}
+        </span>
+      </p>
+      <p>
+        <strong>Estado de la Reserva:</strong> 
+        <span class="estado-texto" 
+              [ngClass]="reservaSeleccionada.activa ? 'estado-ok' : 'estado-error'">
+          {{ reservaSeleccionada.activa ? 'Activa' : 'Cancelada' }}
+        </span>
+      </p>
+    </div>
+
+    <div class="qr-container">
+      <ng-container *ngIf="reservaSeleccionada.qrData">
+        <h4 class="qr-titulo">Tu Código de Ingreso</h4>
+        <img class="qr-imagen" 
+             [src]="'https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=' + reservaSeleccionada.qrData" 
+             alt="Código QR de Acceso">
+      </ng-container>
+
+      <ng-container *ngIf="!reservaSeleccionada.qrData">
+        <div class="qr-advertencia">
+          ⚠️ QR no disponible hasta que se realice el pago de la actividad.
+        </div>
+      </ng-container>
+    </div>
+
+    <div class="modal-acciones">
+      <button class="btn btn-detalle" (click)="cerrarModalDetalle()">Cerrar</button>
+      
+      <button class="btn btn-pagar" 
+              *ngIf="reservaSeleccionada.activa && reservaSeleccionada.estadoPago === 'NO_PAGO'" 
+              (click)="pagar(reservaSeleccionada.id); cerrarModalDetalle()">
+        Ir a Pagar
+      </button>
+    </div>
+  </div>
+</div>
