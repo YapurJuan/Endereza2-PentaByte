@@ -103,9 +103,15 @@ public class TurnoService {
 				reembolso.setUtilizado(false);
 				this.reembolsoRepository.save(reembolso);
 			}
+
+			//hago borrado logico de las reservas
+			r.setActivo(false);
+			reservaRepository.save(r);
     	}
     	
-    	turnoRepository.delete(ocurrencia);
+		// hago borrado logico
+		ocurrencia.setActivo(false);
+    	turnoRepository.save(ocurrencia);
     }
     
     @Transactional

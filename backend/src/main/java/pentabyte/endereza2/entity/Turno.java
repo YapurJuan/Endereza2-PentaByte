@@ -27,4 +27,7 @@ public class Turno {
     @ManyToOne
     @JoinColumn(name = "persona_id")
     private Persona encargado;
+
+    @Column(nullable = false)
+    private boolean activo = true;
 }

@@ -41,4 +41,7 @@ public class Reserva {
     @JoinColumn(name = "suscripcion_id", nullable = true)
     // nullable = true representa el (0,1): la reserva puede no tener suscripción
     private Suscripcion suscripcion;
+
+    @Column(nullable = false)
+    private boolean activo = true;
 }

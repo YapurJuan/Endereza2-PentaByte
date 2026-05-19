@@ -1,5 +1,6 @@
 package pentabyte.endereza2.exception;
 
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -47,6 +48,17 @@ public class GlobalExceptionHandler {
 	    error.put("message", ex.getMessage());
 	    return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
 	}
+	
+	@ExceptionHandler(TurnoNoEncontradoException.class)
+    public ResponseEntity<Object> manejarTurnoNoEncontrado(TurnoNoEncontradoException ex) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("timestamp", LocalDateTime.now());
+        body.put("status", HttpStatus.NOT_FOUND.value());
+        body.put("error", "Not Found");
+        body.put("message", ex.getMessage());
+
+        return new ResponseEntity<>(body, HttpStatus.NOT_FOUND); // Retorna un 404 real
+    }
     
     //maneja errores de validation
     @ExceptionHandler(MethodArgumentNotValidException.class)
