@@ -16,6 +16,7 @@ import pentabyte.endereza2.repository.ReembolsoRepository;
 import pentabyte.endereza2.repository.SalaRepository;
 import pentabyte.endereza2.repository.TurnoRepository;
 import pentabyte.endereza2.entity.Turno;
+import pentabyte.endereza2.enums.EstadoPago;
 import pentabyte.endereza2.enums.TipoReembolso;
 import pentabyte.endereza2.entity.Sala;
 import pentabyte.endereza2.entity.Persona;
@@ -87,25 +88,26 @@ public class TurnoService {
     	Turno ocurrencia = turnoRepository.findById(id)
     			.orElseThrow(() -> new TurnoNoEncontradoException("Turno no encontrado con ID: " + id));
     	
+    	if (ocurrencia.getActivo() != null && !ocurrencia.getActivo()) {
+            throw new RuntimeException("El turno ya se encuentra cancelado.");
+        }
+    	
     	// trae de la BBDD las reservas hechas para el turno a eliminar
     	List<Reserva> reservas = reservaRepository.findByTurnoId(ocurrencia.getId());
     	
-    	
-    	//notifica a los clientes de la cancelacion del turno
-    	this.emailService.notificarCancelacionTurno(reservas);
-    	
     	// crea un reembolso de credito para cada reserva de la lista
     	for (Reserva r : reservas) {
-			if(r.getPagos() != null && !r.getPagos().isEmpty()){
+
+			//hago borrado logico de las reservas
+			r.setActivo(false);
+    		
+			if(r.getEstadoPago() != null && r.getEstadoPago() != EstadoPago.NO_PAGO){
 				Reembolso reembolso = new Reembolso();
 				reembolso.setReserva(r);
 				reembolso.setTipoReembolso(TipoReembolso.DINERO);
 				reembolso.setUtilizado(false);
 				this.reembolsoRepository.save(reembolso);
 			}
-
-			//hago borrado logico de las reservas
-			r.setActivo(false);
 			reservaRepository.save(r);
     	}
     	

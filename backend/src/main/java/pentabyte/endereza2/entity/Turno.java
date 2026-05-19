@@ -29,5 +29,5 @@ public class Turno {
     private Persona encargado;
 
     @Column(nullable = false)
-    private boolean activo = true;
+    private Boolean activo = true;
 }
