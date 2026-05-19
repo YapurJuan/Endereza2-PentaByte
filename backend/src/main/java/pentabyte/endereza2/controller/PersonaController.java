@@ -1,6 +1,5 @@
 package pentabyte.endereza2.controller;
 
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import pentabyte.endereza2.entity.Persona;
@@ -19,6 +18,11 @@ public class PersonaController {
     @GetMapping
     public List<Persona> obtenerTodas() {
         return personaRepository.findAll();
+    }
+
+    @GetMapping("/encargados")
+    public List<Persona> listarEncargados(){
+        return personaRepository.findByRol("ROL_ENCARGADO");
     }
 
     // Metodo para crear (POST)

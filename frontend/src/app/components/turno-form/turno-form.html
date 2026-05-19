@@ -1,0 +1,96 @@
+<div class="min-h-[calc(100vh-90px)] flex items-center justify-center bg-gray-100 p-4">
+  <div class="max-w-[650px] mx-auto my-4 md:my-10 p-5 md:p-9 bg-white border border-gray-200 rounded-lg md:rounded-xl shadow-lg">
+    <h2 class="text-2xl md:text-[28px] text-[#e30613] text-center mb-6 pb-2.5 border-b-2 border-[#e30613]">
+      Creación de Turno Semanal
+    </h2>
+    
+    <form [formGroup]="turnoForm" (ngSubmit)="onSubmit()" class="space-y-4">
+      
+      <div>
+        <label for="fechaHora" class="block text-sm font-medium text-gray-700 mb-1">Fecha y Hora de Inicio</label>
+        <input type="datetime-local" id="fechaHora"
+            formControlName="fechaHora"
+            class="w-full p-3 border rounded-md bg-gray-50 text-gray-800 focus:outline-none focus:ring-2 
+                   border-gray-400 focus:border-[#e30613] focus:ring-[#e30613]/70">
+        <div *ngIf="fechaHoraCtrl?.invalid && (fechaHoraCtrl?.dirty || fechaHoraCtrl?.touched)" class="text-red-500 text-xs mt-1">
+          <span *ngIf="turnoForm.get('fechaHora')?.errors?.['required']">* La fecha y hora son obligatorias.</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label for="cupo" class="block text-sm font-medium text-gray-700 mb-1">Cupo de Pacientes</label>
+          <input type="number" id="cupo" min="1" placeholder="Ej: 5"
+              formControlName="cupo"
+              class="w-full p-3 border rounded-md bg-gray-50 text-gray-800 focus:outline-none focus:ring-2 
+                     border-gray-400 focus:border-[#e30613] focus:ring-[#e30613]/70">
+          <div *ngIf="cupoCtrl?.invalid && (cupoCtrl?.dirty || cupoCtrl?.touched)" class="text-red-500 text-xs mt-1">
+            <span *ngIf="cupoCtrl?.errors?.['required']">* El cupo es obligatorio.</span>
+            <span *ngIf="cupoCtrl?.errors?.['min']">* El cupo mínimo debe ser 1.</span>
+          </div>
+        </div>
+
+        <div>
+          <label for="salaId" class="block text-sm font-medium text-gray-700 mb-1">Sala / Consultorio</label>
+          <select id="salaId" formControlName="salaId"
+              class="w-full p-3 border rounded-md bg-gray-50 text-gray-800 focus:outline-none focus:ring-2 
+                     border-gray-400 focus:border-[#e30613] focus:ring-[#e30613]/70">
+            <option value="" disabled selected>Seleccione una sala</option>
+            <option *ngFor="let sala of salas" [value]="sala.id">
+              {{ sala.nombre }} (Capacidad: {{ sala.capacidad }})
+            </option>
+          </select>
+          <div *ngIf="salaIdCtrl?.invalid && (salaIdCtrl?.dirty || salaIdCtrl?.touched)" class="text-red-500 text-xs mt-1">
+            <span *ngIf="salaIdCtrl?.errors?.['required']">* La sala es obligatoria.</span>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <label for="actividadId" class="block text-sm font-medium text-gray-700 mb-1">Actividad</label>
+        <select id="actividadId" formControlName="actividadId"
+            class="w-full p-3 border rounded-md bg-gray-50 text-gray-800 focus:outline-none focus:ring-2 
+                   border-gray-400 focus:border-[#e30613] focus:ring-[#e30613]/70">
+          <option value="" disabled selected>Seleccione la actividad kinesiología</option>
+          <option *ngFor="let actividad of actividades" [value]="actividad.id">
+            {{ actividad.nombre }}
+          </option>
+        </select>
+        <div *ngIf="actividadIdCtrl?.invalid && (actividadIdCtrl?.dirty || actividadIdCtrl?.touched)" class="text-red-500 text-xs mt-1">
+          <span *ngIf="actividadIdCtrl?.errors?.['required']">* La actividad es obligatoria.</span>
+        </div>
+      </div>
+
+      <div>
+        <label for="encargadoId" class="block text-sm font-medium text-gray-700 mb-1">Kinesiólogo Encargado</label>
+        <select id="encargadoId" formControlName="encargadoId"
+            class="w-full p-3 border rounded-md bg-gray-50 text-gray-800 focus:outline-none focus:ring-2 
+                   border-gray-400 focus:border-[#e30613] focus:ring-[#e30613]/70">
+          <option value="" disabled selected>Seleccione el profesional</option>
+          <option *ngFor="let kine of encargados" [value]="kine.id">
+            {{ kine.apellido }}, {{ kine.nombre }}
+          </option>
+        </select>
+        <div *ngIf="encargadoIdCtrl?.invalid && (encargadoIdCtrl?.dirty || encargadoIdCtrl?.touched)" class="text-red-500 text-xs mt-1">
+          <span *ngIf="encargadoIdCtrl?.errors?.['required']">* El encargado es obligatorio.</span>
+        </div>
+      </div>
+
+      <div class="bg-gray-50 p-3.5 border-l-4 border-[#e30613] rounded text-xs text-gray-600">
+        📌 <strong>Nota:</strong> Al guardar este turno, el sistema generará automáticamente las ocurrencias semanales correspondientes para el periodo de un año.
+      </div>
+
+      <div class="flex justify-center items-center gap-4 pt-4">
+        <button type="submit" 
+                [disabled]="turnoForm.invalid"
+                class="w-auto cursor-pointer bg-[#e30613] text-white px-10 py-3.5 mt-2 rounded-md text-base font-bold transition-all duration-300 hover:bg-[#b3050f] hover:shadow-lg hover:-translate-y-[1px] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0">
+          Guardar Serie de Turnos
+        </button>
+        <a routerLink="/home"
+           class="w-auto bg-white border border-gray-400 text-gray-500 px-10 py-3.5 mt-2 rounded-md text-base font-bold transition-all duration-300 hover:bg-gray-50 hover:shadow-lg hover:-translate-y-[1px] cursor-pointer">
+          Cancelar
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
