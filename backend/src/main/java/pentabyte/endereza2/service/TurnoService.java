@@ -102,7 +102,7 @@ public class TurnoService {
         LocalDateTime fechaOriginal = turnoBase.getFechaHora();
 
         // 2. Buscamos directamente por el groupId. Ya no dependemos de filtros manuales de sala, hora o día
-        List<Turno> ocurrencias = turnoRepository.findByGroupIdAndFechaHoraAfterOrderByFechaHoraAsc(
+        List<Turno> ocurrencias = turnoRepository.findByGroupIdAndActivoTrueAndFechaHoraAfterOrderByFechaHoraAsc(
                 turnoBase.getGroupId(), fechaOriginal.minusSeconds(1));
 
         // 3. Cargamos las nuevas entidades
@@ -129,6 +129,31 @@ public class TurnoService {
             this.validarYGuardar(t);
         }
     }
+
+	@Transactional
+    @PreAuthorize("hasAuthority('ROL_ADMIN')")
+    public void eliminarRecurrente(Long id){
+		// 1. Buscamos el turno base que sirve de referencia
+        Turno turnoBase = turnoRepository.findById(id)
+                .orElseThrow(() -> new TurnoNoEncontradoException("Turno no encontrado con ID: " + id));
+
+		// Si por alguna razón el turno no tiene groupId (ej. registros viejos en la BD)
+        if (turnoBase.getGroupId() == null) {
+            turnoBase.setGroupId(java.util.UUID.randomUUID().toString());
+            turnoRepository.save(turnoBase);
+        }
+
+		LocalDateTime fechaOriginal = turnoBase.getFechaHora();
+
+        // 2. Buscamos directamente por el groupId. Ya no dependemos de filtros manuales de sala, hora o día
+        List<Turno> ocurrencias = turnoRepository.findByGroupIdAndActivoTrueAndFechaHoraAfterOrderByFechaHoraAsc(
+                turnoBase.getGroupId(), fechaOriginal.minusSeconds(1));
+
+		// 3. Eliminamos cada ocurrencia
+        for (Turno t : ocurrencias) {
+            this.eliminarOcurrencia(t.getId());
+        }
+	}
     
     @Transactional
     @PreAuthorize("hasAuthority('ROL_ADMIN')")

@@ -17,8 +17,8 @@ public interface TurnoRepository extends JpaRepository<Turno,Long> {
 
    List<Turno> findByActividadIdAndFechaHoraAfterOrderByFechaHoraAsc(Long actividadId, LocalDateTime fechaActual);
 
-    // Buscar por grupo de recurrencia
-    List<Turno> findByGroupIdAndFechaHoraAfterOrderByFechaHoraAsc(String groupId, LocalDateTime fechaHora);
+    // Buscar por grupo de recurrencia trayendo solo los activos
+    List<Turno> findByGroupIdAndActivoTrueAndFechaHoraAfterOrderByFechaHoraAsc(String groupId, LocalDateTime fecha);
 
    boolean existsBySalaIdAndFechaHoraAndIdNot(Long salaId, LocalDateTime fechaHora, Long id);
 }
