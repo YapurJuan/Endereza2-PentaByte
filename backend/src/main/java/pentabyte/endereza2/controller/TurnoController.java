@@ -13,6 +13,7 @@ import pentabyte.endereza2.dto.TurnoDTO;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/turnos") // La ruta base para tus endpoints
@@ -38,6 +39,12 @@ public class TurnoController {
     public ResponseEntity<Turno> modificar(@PathVariable Long id, @Valid @RequestBody TurnoDTO turno){
     	Turno modificado = turnoService.modificar(id, turno);
     	return ResponseEntity.ok(modificado);
+    }
+
+    @PutMapping("/recurrentes/{id}")
+    public ResponseEntity<Map<String, String>> modificarRecurrentes(@PathVariable Long id, @Valid @RequestBody TurnoDTO turno){
+        turnoService.modificarRecurrentes(id, turno);
+        return ResponseEntity.ok(Map.of("mensaje", "Todas las ocurrencias recurrentes han sido modificadas."));
     }
     
     //Busco los turnos por actividad posteriores a mi fecha actual

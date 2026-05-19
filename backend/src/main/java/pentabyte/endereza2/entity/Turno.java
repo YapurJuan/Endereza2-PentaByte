@@ -27,4 +27,8 @@ public class Turno {
     @ManyToOne
     @JoinColumn(name = "persona_id")
     private Persona encargado;
+
+    // Identificador único para el grupo de turnos recurrentes
+    @Column(name = "group_id")
+    private String groupId;
 }

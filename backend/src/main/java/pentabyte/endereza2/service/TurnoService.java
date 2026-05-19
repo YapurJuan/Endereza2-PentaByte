@@ -3,6 +3,8 @@ package pentabyte.endereza2.service;
 import java.util.List;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.Duration;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -57,11 +59,58 @@ public class TurnoService {
         turno.setSala(nuevaSala);
         turno.setCupo(dto.getCupo());
         turno.setFechaHora(dto.getFechaHora());
+
+        // Lo desvinculamos de su grupo recurrente para que sea una excepción independiente
+        turno.setGroupId(null);
         
         this.validarYGuardar(turno);
         
         return turno;
    	}
+
+    @Transactional
+    @PreAuthorize("hasAuthority('ROL_ADMIN')")
+    public void modificarRecurrentes(Long id, TurnoDTO dto) {
+        // 1. Buscamos el turno base que sirve de referencia
+        Turno turnoBase = turnoRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Turno no encontrado con ID: " + id));
+
+        // Si por alguna razón el turno no tiene groupId (ej. registros viejos en la BD)
+        if (turnoBase.getGroupId() == null) {
+            turnoBase.setGroupId(java.util.UUID.randomUUID().toString());
+            turnoRepository.save(turnoBase);
+        }
+
+        LocalDateTime fechaOriginal = turnoBase.getFechaHora();
+
+        // 2. Buscamos directamente por el groupId. Ya no dependemos de filtros manuales de sala, hora o día
+        List<Turno> ocurrencias = turnoRepository.findByGroupIdAndFechaHoraAfterOrderByFechaHoraAsc(
+                turnoBase.getGroupId(), fechaOriginal.minusSeconds(1));
+
+        // 3. Cargamos las nuevas entidades
+        Persona nuevoEncargado = personaRepository.findById(dto.getEncargadoId())
+                .orElseThrow(() -> new RuntimeException("Encargado no encontrado"));
+        Actividad nuevaActividad = actividadRepository.findById(dto.getActividadId())
+                .orElseThrow(() -> new RuntimeException("Actividad no encontrada"));
+        Sala nuevaSala = salaRepository.findById(dto.getSalaId())
+                .orElseThrow(() -> new RuntimeException("Sala no encontrada"));
+
+        // 4. Calculamos el desplazamiento de tiempo (Soporta cambios de hora, minutos y de día de la semana)
+        Duration diferenciaTiempo = Duration.between(fechaOriginal, dto.getFechaHora());
+
+        // 5. Aplicamos los cambios a cada ocurrencia
+        for (Turno t : ocurrencias) {
+            t.setCupo(dto.getCupo());
+            t.setEncargado(nuevoEncargado);
+            t.setSala(nuevaSala);
+            t.setActividad(nuevaActividad);
+
+			// Le sumamos la diferencia calculada a la fecha de cada ocurrencia
+            t.setFechaHora(t.getFechaHora().plus(diferenciaTiempo));
+            
+            this.validarYGuardar(t);
+        }
+    }
     
     @Transactional
     @PreAuthorize("hasAuthority('ROL_ADMIN')")
@@ -84,6 +133,10 @@ public class TurnoService {
     	//defino el limite un anio despues de la fecha seleccinada
     	LocalDateTime fechaActual = turnoBase.getFechaHora();
     	LocalDateTime fechaLimite = fechaActual.plusYears(1);
+
+        // genero un UUID único para toda esta serie de turnos semanales
+        String nuevoGroupId = java.util.UUID.randomUUID().toString();
+        primerTurnoCreado.setGroupId(nuevoGroupId);
     	
     	//itero mientras no agregue todas las ocurrencias del anio
     	while (fechaActual.isBefore(fechaLimite)) {
@@ -96,6 +149,9 @@ public class TurnoService {
             
             // Asignamos la fecha calculada en esta iteración
             ocurrencia.setFechaHora(fechaActual);
+
+            // Vinculamos esta ocurrencia al grupo
+            ocurrencia.setGroupId(nuevoGroupId);
 
             // Ejecutamos tus validaciones y guardamos
             this.validarYGuardar(ocurrencia);
