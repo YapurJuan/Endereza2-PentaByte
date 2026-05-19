@@ -4,6 +4,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
@@ -11,11 +12,13 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import org.springframework.http.HttpMethod;
 
 import java.util.Arrays;
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity // Permite que @PreAuthorize funcione en los Services
 public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthFilter;
@@ -41,6 +44,16 @@ public class SecurityConfig {
                         .requestMatchers("/api/clientes/registrarse").permitAll()
                         .requestMatchers("/api/dev/mock-login").permitAll()
                         .requestMatchers("/api/auth/**").permitAll()
+                        //Solo los administradores pueden hacer POST en las actividades
+                        .requestMatchers(HttpMethod.POST, "/api/actividades/**").hasAuthority("ROL_ADMIN")
+                        //  Permitir que los pacientes (anónimos) vean la lista de actividades
+                        .requestMatchers(HttpMethod.GET, "/api/actividades").permitAll()
+                        //Solo los administradores pueden hacer POST o PUT o DELETE en los turnos
+                        .requestMatchers(HttpMethod.POST, "/api/turnos/**").hasAuthority("ROL_ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/turnos/**").hasAuthority("ROL_ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/turnos/**").hasAuthority("ROL_ADMIN")
+                        //Pero quizás los pacientes necesitan hacer GET para ver los disponibles
+                        .requestMatchers(HttpMethod.GET, "/api/turnos/**").authenticated()
 
                         // Todo lo demás requiere Token
                         .anyRequest().authenticated()

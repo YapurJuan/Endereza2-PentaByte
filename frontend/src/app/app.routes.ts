@@ -11,6 +11,7 @@ import { RealizarSuscripcion } from './pages/realizar-suscripcion/realizar-suscr
 import { ReservaClienteComponent } from './pages/reserva-cliente/reserva-cliente';
 import { DetalleReservaComponent } from './pages/detalle-reserva/detalle-reserva';
 import { CrearActividad } from './pages/crear-actividad/crear-actividad';
+import { authCrearActividadGuard } from './guards/auth-crear-actividad.guard';
 import { Component } from '@angular/core';
 export const routes: Routes = [
   { path: 'home', component: HomeComponent },
@@ -42,4 +43,5 @@ export const routes: Routes = [
   { path: '', redirectTo: '/home', pathMatch: 'full' }, 
   { path: '**', redirectTo: '/home' }
 ];
+
 

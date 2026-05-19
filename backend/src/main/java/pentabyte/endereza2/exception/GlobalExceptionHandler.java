@@ -1,5 +1,6 @@
 package pentabyte.endereza2.exception;
 
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -21,7 +22,25 @@ public class GlobalExceptionHandler {
 	    error.put("message", ex.getMessage()); // Metemos el mensaje dentro de la clave "message"
 	    return new ResponseEntity<>(error, HttpStatus.CONFLICT);
 	}
-    
+
+    @ExceptionHandler(EncargadoOcupadoException.class)
+    public ResponseEntity<String> handleEncargadoOcupado(EncargadoOcupadoException ex) {
+        // Devuelves el mensaje de tu excepción y un código 409 (Conflict)
+        return new ResponseEntity<>(ex.getMessage(), HttpStatus.CONFLICT);
+    }
+	
+	@ExceptionHandler(SalaOcupadaException.class)
+    public ResponseEntity<String> handleSalaOcupada(SalaOcupadaException ex) {
+        // Devuelves el mensaje de tu excepción y un código 409 (Conflict)
+        return new ResponseEntity<>(ex.getMessage(), HttpStatus.CONFLICT);
+    }
+	
+	@ExceptionHandler(CupoInvalidoException.class)
+    public ResponseEntity<String> handleCupoInvalido(CupoInvalidoException ex) {
+        // Devuelves el mensaje de tu excepción y un código 409 (Conflict)
+        return new ResponseEntity<>(ex.getMessage(), HttpStatus.CONFLICT);
+    }
+
     // Si lanzas 'CostoSuscripcionInvalidoException', este método la captura
 	@ExceptionHandler(CostoSuscripcionInvalidoException.class)
 	public ResponseEntity<Map<String, String>> handleCostoSuscripcionInvalido(CostoSuscripcionInvalidoException ex) {
@@ -29,6 +48,24 @@ public class GlobalExceptionHandler {
 	    error.put("message", ex.getMessage());
 	    return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
 	}
+	
+	@ExceptionHandler(TurnoNoEncontradoException.class)
+    public ResponseEntity<Object> manejarTurnoNoEncontrado(TurnoNoEncontradoException ex) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("timestamp", LocalDateTime.now());
+        body.put("status", HttpStatus.NOT_FOUND.value());
+        body.put("error", "Not Found");
+        body.put("message", ex.getMessage());
+
+        return new ResponseEntity<>(body, HttpStatus.NOT_FOUND); // Retorna un 404 real
+	}
+	
+	@ExceptionHandler(ActividadNoEncontradaException.class)
+    public ResponseEntity<Map<String, String>> handleActividadNoEncontrada(ActividadNoEncontradaException ex) {
+        Map<String, String> error = new HashMap<>();
+        error.put("message", ex.getMessage());
+        return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
+    }
     
     //maneja errores de validation
     @ExceptionHandler(MethodArgumentNotValidException.class)

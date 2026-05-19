@@ -5,7 +5,11 @@
   "compilerOptions": {
     "rootDir": "./",
     "outDir": "./out-tsc/spec",
+<<<<<<< HEAD
     "rootDir": "src",
+=======
+    "rootDir": "./src",  /* <--- AGREGA ESTA LÍNEA */
+>>>>>>> feature/eliminar-turno-semanal
     "types": [
       "vitest/globals"
     ]

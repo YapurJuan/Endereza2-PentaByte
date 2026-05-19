@@ -13,7 +13,12 @@ import java.util.List;
 
 @Repository
 public interface TurnoRepository extends JpaRepository<Turno,Long> {
+	public List<Turno> findByFechaHora(LocalDateTime fechaHora);
 
    List<Turno> findByActividadIdAndFechaHoraAfterOrderByFechaHoraAsc(Long actividadId, LocalDateTime fechaActual);
 
+    // Buscar por grupo de recurrencia trayendo solo los activos
+    List<Turno> findByGroupIdAndActivoTrueAndFechaHoraAfterOrderByFechaHoraAsc(String groupId, LocalDateTime fecha);
+
+   boolean existsBySalaIdAndFechaHoraAndIdNot(Long salaId, LocalDateTime fechaHora, Long id);
 }

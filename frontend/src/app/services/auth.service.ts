@@ -73,4 +73,28 @@ export class AuthService {
   logout(): void {
     localStorage.removeItem('token_endereza2');
   }
+
+  /**
+   * MÉTODO ÚTIL 3: Recupera el token guardado para enviarlo al backend
+   */
+  obtenerToken(): string | null {
+    return localStorage.getItem('token_endereza2');
+  }
+
+  /**
+   * MÉTODO ÚTIL 4: Extrae el rol del payload del JWT
+   */
+  obtenerRol(): string | null {
+    const token = this.obtenerToken();
+    if (!token) return null;
+
+    try {
+      // El token es: cabecera.payload.firma. El payload es el índice [1]
+      const base64Url = token.split('.')[1];
+      const payloadDecodificado = JSON.parse(window.atob(base64Url));
+      return payloadDecodificado.rol || null; // Retorna 'ROL_ADMIN', 'ROL_CLIENTE', etc.
+    } catch (error) {
+      return null;
+    }
+  }
 }

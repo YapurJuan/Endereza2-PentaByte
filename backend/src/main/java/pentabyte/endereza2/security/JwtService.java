@@ -6,6 +6,7 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
@@ -40,6 +41,15 @@ public String generarToken(UserDetails userDetails) {
     }
 
     private String construirToken(Map<String, Object> extraClaims, UserDetails userDetails) {
+        // Extraemos el nombre del primer rol/autoridad que tenga el usuario
+        String role = userDetails.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .findFirst()
+                .orElse("ROL_CLIENTE");
+
+        // ¡ESTO ES LO QUE BUSCAMOS! El nombre del campo debe coincidir con el front
+        extraClaims.put("rol", role); 
+        
         return Jwts
                 .builder()
                 .setClaims(extraClaims)
