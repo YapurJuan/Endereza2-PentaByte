@@ -30,4 +30,8 @@ public class Turno {
 
     @Column(nullable = false)
     private Boolean activo = true;
+    
+    // Identificador único para el grupo de turnos recurrentes
+    @Column(name = "group_id")
+    private String groupId;
 }
