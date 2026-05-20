@@ -17,10 +17,6 @@ public class Turno {
     private LocalDateTime fechaHora;
 
     @ManyToOne
-    @JoinColumn(name = "cliente_id")
-    private Cliente cliente;
-
-    @ManyToOne
     @JoinColumn(name = "actividad_id")
     private Actividad actividad;
 
@@ -31,4 +27,11 @@ public class Turno {
     @ManyToOne
     @JoinColumn(name = "persona_id")
     private Persona encargado;
+
+    @Column(nullable = false)
+    private Boolean activo = true;
+    
+    // Identificador único para el grupo de turnos recurrentes
+    @Column(name = "group_id")
+    private String groupId;
 }

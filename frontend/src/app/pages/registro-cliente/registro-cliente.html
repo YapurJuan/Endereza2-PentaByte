@@ -1,0 +1,149 @@
+<!-- Contenedor principal con Responsive -->
+<div class="max-w-[650px] mx-auto my-4 md:my-10 p-5 md:p-9 bg-white border border-gray-200 rounded-lg md:rounded-xl shadow-lg">
+  
+  <!-- Título principal -->
+  <h2 class="text-2xl md:text-[28px] text-[#e30613] text-center mb-6 pb-2.5 border-b-2 border-[#e30613]">
+    Registro de Paciente
+  </h2>
+
+  <!-- Pasamos el formulario al método onSubmit -->
+  <form #registroForm="ngForm" (ngSubmit)="onSubmit(registroForm)">
+    
+    <!-- BLOQUE 1: DATOS PERSONALES -->
+    <fieldset class="border border-gray-200 rounded-md mb-6 p-4">
+      <legend class="font-bold text-gray-900 px-2">Datos Personales</legend>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        
+        <!-- Nombre -->
+        <div>
+          <label for="nombreInput" class="block text-sm font-medium text-gray-700 mb-1">Nombre</label>
+          <input id="nombreInput" type="text" [(ngModel)]="nuevoCliente.persona.nombre" name="nombre" #nombreCtrl="ngModel"
+                 required placeholder="Ej: Juan"
+                 class="w-full p-3 border rounded-md bg-gray-50 text-gray-800 focus:outline-none focus:ring-2 
+                        border-gray-400 focus:border-[#e30613] focus:ring-[#e30613]/70">
+          <!-- Error de Nombre -->
+          <div *ngIf="nombreCtrl.invalid && (nombreCtrl.dirty || nombreCtrl.touched)" class="text-red-500 text-xs mt-1">
+            <span *ngIf="nombreCtrl.errors?.['required']">* El nombre es obligatorio.</span>
+          </div>
+        </div>
+
+        <!-- Apellido -->
+        <div>
+          <label for="apellidoInput" class="block text-sm font-medium text-gray-700 mb-1">Apellido</label>
+          <input id="apellidoInput" type="text" [(ngModel)]="nuevoCliente.persona.apellido" name="apellido" #apellidoCtrl="ngModel"
+                 required placeholder="Ej: Pérez"
+                 class="w-full p-3 border rounded-md bg-gray-50 text-gray-800 focus:outline-none focus:ring-2 
+                        border-gray-400 focus:border-[#e30613] focus:ring-[#e30613]/70">
+          <!-- Error de Apellido -->
+          <div *ngIf="apellidoCtrl.invalid && (apellidoCtrl.dirty || apellidoCtrl.touched)" class="text-red-500 text-xs mt-1">
+            <span *ngIf="apellidoCtrl.errors?.['required']">* El apellido es obligatorio.</span>
+          </div>      
+        </div>
+
+        <!-- DNI -->
+        <div>
+          <label for="dniInput" class="block text-sm font-medium text-gray-700 mb-1">DNI</label>
+          <input id="dniInput" type="text" [(ngModel)]="nuevoCliente.persona.dni" name="dni" #dniCtrl="ngModel"
+                 required placeholder="Sin puntos"
+                 class="w-full p-3 border rounded-md bg-gray-50 text-gray-800 focus:outline-none focus:ring-2 
+                        border-gray-400 focus:border-[#e30613] focus:ring-[#e30613]/70">
+          <!-- Error de DNI -->
+          <div *ngIf="dniCtrl.invalid && (dniCtrl.dirty || dniCtrl.touched)" class="text-red-500 text-xs mt-1">
+            <span *ngIf="dniCtrl.errors?.['required']">* El DNI es obligatorio.</span>
+          </div>
+        </div>
+        
+        <!-- Edad -->
+        <div>
+          <label for="edadInput" class="block text-sm font-medium text-gray-700 mb-1">Edad</label>
+          <input id="edadInput" type="number" [(ngModel)]="nuevoCliente.edad" name="edad" #edadCtrl="ngModel"
+                 required min="15" placeholder="Ej: 35"
+                 class="w-full p-3 border rounded-md bg-gray-50 text-gray-800 focus:outline-none focus:ring-2 
+                        border-gray-400 focus:border-[#e30613] focus:ring-[#e30613]/70">
+          <!-- Errores de Edad (Múltiples) -->
+          <div *ngIf="edadCtrl.invalid && (edadCtrl.dirty || edadCtrl.touched)" class="text-red-500 text-xs mt-1">
+            <span *ngIf="edadCtrl.errors?.['required']" class="block">* La edad es obligatoria.</span>
+            <span *ngIf="edadCtrl.errors?.['min']" class="block">* El paciente debe ser mayor a 15 años.</span>
+          </div>
+        </div>
+        <!-- Email -->
+        <div>
+          <label for="emailInput" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+          <input id="emailInput" type="email" [(ngModel)]="nuevoCliente.persona.email" name="email" #emailCtrl="ngModel"
+                 required email placeholder="Ej: pepe@gmail.com"
+                 class="w-full p-3 border rounded-md bg-gray-50 text-gray-800 focus:outline-none focus:ring-2 border-gray-400 focus:border-[#e30613] focus:ring-[#e30613]/70">
+          <div *ngIf="emailCtrl.invalid && (emailCtrl.dirty || emailCtrl.touched)" class="text-red-500 text-xs mt-1">
+            <span *ngIf="emailCtrl.errors?.['required']" class="block">* El email es obligatorio.</span>
+            <span *ngIf="emailCtrl.errors?.['email']" class="block">* El formato del email no es válido.</span>
+          </div>
+        </div>  
+      </div>
+    </fieldset>
+
+    <!-- BLOQUE 2: INFORMACIÓN MÉDICA -->
+    <fieldset class="border border-gray-200 rounded-md mb-6 p-4">
+      <legend class="font-bold text-gray-900 px-2">Información Médica</legend>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Obra Social -->
+        <div>
+          <label for="obraSocialInput" class="block text-sm font-medium text-gray-700 mb-1">Obra Social (opcional)</label>
+          <input id="obraSocialInput" type="text" [(ngModel)]="nuevoCliente.obraSocial" name="obraSocial" placeholder="Ej: IOMA"
+                 class="w-full p-3 border border-gray-400 rounded-md bg-gray-50 text-gray-800 focus:outline-none focus:border-[#e30613] focus:ring-2 focus:ring-[#e30613]/70">
+        </div>
+        
+        <!-- Historial Clínico (Corregido el ngModel y el ID) -->
+        <div>
+          <label for="historialInput" class="block text-sm font-medium text-gray-700 mb-1">Breve historial clínico (opcional)</label>
+          <input id="historialInput" type="text" [(ngModel)]="nuevoCliente.breveHistorialClinico" name="breveHistorialClinico" placeholder="Ej: lesión en espalda baja"
+                 class="w-full p-3 border border-gray-400 rounded-md bg-gray-50 text-gray-800 focus:outline-none focus:border-[#e30613] focus:ring-2 focus:ring-[#e30613]/70">
+        </div>
+      </div>
+    </fieldset>
+
+    <!-- BLOQUE 3: SEGURIDAD DE LA CUENTA -->
+    <fieldset class="border border-gray-200 rounded-md mb-5 p-4">
+      <legend class="font-bold text-gray-900 px-2">Seguridad</legend>
+      
+      <div>
+        <label for="passwordInput" class="block text-sm font-medium text-gray-700 mb-1">Contraseña</label>
+        <!-- Agregamos required y un pattern con Expresión Regular para forzar los requisitos -->
+        <input id="passwordInput" type="password" [(ngModel)]="nuevoCliente.persona.password" name="password" #passwordCtrl="ngModel"
+               required pattern="^(?=.*[A-Z])(?=.*[0-9])(?=.*[^a-zA-Z0-9]).{6,}$" placeholder="Escribí tu contraseña"
+               class="w-full p-3 border rounded-md bg-gray-50 text-gray-800 focus:outline-none focus:ring-2 
+                      border-gray-400 focus:border-[#e30613] focus:ring-[#e30613]/70">
+        
+        <!-- Errores de Contraseña -->
+        <div *ngIf="passwordCtrl.invalid && (passwordCtrl.dirty || passwordCtrl.touched)" class="text-red-500 text-xs mt-1 mb-2">
+          <span *ngIf="passwordCtrl.errors?.['required']" class="block">* La contraseña es obligatoria.</span>
+          <span *ngIf="passwordCtrl.errors?.['pattern']" class="block">* La contraseña no cumple con los requisitos mínimos detallados abajo.</span>
+        </div>
+
+        <!-- Cuadro de requisitos de la contraseña -->
+        <div class="mt-3 text-xs text-gray-500 bg-gray-100 p-3 rounded border border-gray-200">
+          <p class="font-semibold mb-1 text-gray-700">La contraseña debe incluir:</p>
+          <ul class="list-disc list-inside space-y-1">
+            <li>Mínimo de 6 caracteres</li>
+            <li>Al menos una letra mayúscula</li>
+            <li>Al menos un número</li>
+            <li>Al menos un carácter especial (ej: @, #, $, %, etc.)</li>
+          </ul>
+        </div>
+    </div>
+    </fieldset>
+
+    <!-- MENSAJE DE ERROR GENERAL (Si el usuario presiona el botón sin llenar todo) -->
+    <div *ngIf="registroForm.invalid && registroForm.submitted" class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4">
+      <strong class="font-bold">¡Atención! </strong>
+      <span class="block sm:inline">Revisá los campos marcados en rojo antes de registrar al paciente.</span>
+    </div>
+
+    <!-- BOTÓN DE ENVÍO -->
+    <button type="submit"
+            class="w-full bg-[#e30613] text-white p-3.5 mt-2 rounded-md text-base font-bold transition-all duration-300 hover:bg-[#b3050f] hover:shadow-lg hover:-translate-y-[1px]">
+      Registrar Paciente
+    </button>
+
+  </form>
+</div>

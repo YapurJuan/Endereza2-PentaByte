@@ -1,22 +1,27 @@
 package pentabyte.endereza2.dto;
 
-import lombok.Data;
-import lombok.NoArgsConstructor;
-import pentabyte.endereza2.entity.Turno;
+
 import java.time.LocalDateTime;
 
-@Data // Genera getters, setters y toString automáticamente
-@NoArgsConstructor // Genera un constructor vacío por las dudas
-public class TurnoDTO {
-    
-    private Long id;
-    private LocalDateTime fechaHora;
-    private int cupo;
+import jakarta.validation.constraints.NotNull;
+import lombok.Data;
 
-    // ESTE ES EL CONSTRUCTOR MÁGICO QUE ARREGLA TU ERROR DE ::new
-    public TurnoDTO(Turno turno) {
-        this.id = turno.getId();
-        this.fechaHora = turno.getFechaHora();
-        this.cupo = turno.getCupo();
-    }
+@Data
+
+public class TurnoDTO {
+	@NotNull(message = "El cupo es obligatorio")
+	private Integer cupo;
+	
+	@NotNull(message = "La fecha es obligatoria")
+	private LocalDateTime fechaHora;
+	
+	@NotNull(message = "El ID del encargado es obligatorio")
+	private Long encargadoId;
+	
+	@NotNull(message = "El ID de la actividad es obligatorio")
+	private Long actividadId;
+	
+	@NotNull(message = "El ID de la sala es obligatorio")
+	private Long salaId;
 }
+

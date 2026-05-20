@@ -12,12 +12,12 @@ public class SuscripcionDraftDTO {
     private BigDecimal costoClaseSuscripcion;
     
     // Turnos donde SÍ hay lugar disponible
-    private List<TurnoDTO> turnosDisponibles;
+    private List<TurnoDosDTO> turnosDisponibles;
     
     // Turnos del horario habitual que están LLENOS
-    private List<TurnoDTO> turnosSinCupo;
+    private List<TurnoDosDTO> turnosSinCupo;
     
     // Lista de TODOS los turnos con cupo del mes como reemplazo
-    private List<TurnoDTO> opcionesAlternativas;
+    private List<TurnoDosDTO> opcionesAlternativas;
     
 }

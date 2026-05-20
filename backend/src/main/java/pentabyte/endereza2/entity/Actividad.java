@@ -30,5 +30,10 @@ public class Actividad {
     
     @NotNull(message = "El costo de suscripción es obligatorio")
     @PositiveOrZero(message = "El costo de suscripción no puede ser negativo")
+
     private BigDecimal costoSuscripcion;
+
+    @Column(nullable = false)
+    private boolean activo = true;
+
 }

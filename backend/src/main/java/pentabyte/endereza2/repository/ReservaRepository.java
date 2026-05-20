@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import pentabyte.endereza2.entity.Reserva;
@@ -13,6 +14,15 @@ public interface ReservaRepository extends JpaRepository<Reserva,Long> {
     long countByTurnoId(Long turnoId);
     
     List<Reserva> findBySuscripcionId(Long suscripcionId);
+
+    //JOIN FETCH precarga las relaciones conflictivas
+    @Query("SELECT DISTINCT r FROM Reserva r " +
+           "LEFT JOIN FETCH r.pagos " +
+           "JOIN FETCH r.cliente c " +
+           "JOIN FETCH c.persona " +
+           "WHERE r.turno.id = :turnoId")
+    List<Reserva> findByTurnoId(@Param("turnoId") Long turnoId);
+    
     @Query("SELECT CASE WHEN COUNT(r) > 0 THEN true ELSE false END FROM Reserva r WHERE r.turno.id = :turnoId AND r.cliente.id = :clienteId")
     boolean existsByTurnoIdAndClienteId(Long turnoId, Long clienteId);
 }

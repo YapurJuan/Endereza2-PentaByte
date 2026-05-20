@@ -58,4 +58,8 @@ public class Reserva {
         }
         return this.costo.subtract(getMontoPagado());
     }
+
+    @Column(nullable = false)
+    private boolean activo = true;
+
 }

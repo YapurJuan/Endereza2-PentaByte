@@ -65,6 +65,8 @@ out/
 .env.*
 !.env.example
 
+# Maven
+target/
 target/
 **/target/
 *.class

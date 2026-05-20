@@ -1,19 +1,23 @@
 package pentabyte.endereza2.service;
 
 import java.math.BigDecimal;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
+import java.time.temporal.TemporalAdjusters;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import pentabyte.endereza2.dto.ConfirmarSuscripcionDTO;
 import pentabyte.endereza2.dto.SuscripcionDraftDTO;
-import pentabyte.endereza2.dto.TurnoDTO;
+import pentabyte.endereza2.dto.TurnoDosDTO;
 import pentabyte.endereza2.entity.Cliente;
 import pentabyte.endereza2.entity.ListaEspera;
 import pentabyte.endereza2.entity.Reserva;
@@ -66,19 +70,68 @@ public class SuscripcionService {
         draft.setMesNumero(mesDestino.getMonthValue());
         draft.setCostoClaseSuscripcion(BigDecimal.valueOf(turnoBase.getActividad().getCostoSuscripcion().doubleValue()));
         
-        List<Turno> habituales = todosLosTurnosDelMes.stream()
-                .filter(t -> t.getFechaHora().getDayOfWeek() == turnoBase.getFechaHora().getDayOfWeek())
-                .filter(t -> t.getFechaHora().toLocalTime().equals(turnoBase.getFechaHora().toLocalTime()))
-                .toList();
-                
-        draft.setTurnosDisponibles(habituales.stream().filter(t -> t.getCupo() > 0).map(TurnoDTO::new).toList());
-        draft.setTurnosSinCupo(habituales.stream().filter(t -> t.getCupo() <= 0).map(TurnoDTO::new).toList());
+        List<LocalDate> fechasIdeales = new ArrayList<>();
+        LocalDate diaAux = mesDestino.atDay(1);
         
-        draft.setOpcionesAlternativas(todosLosTurnosDelMes.stream()
-                .filter(t -> t.getCupo() > 0)
-                .filter(t -> !habituales.contains(t))
-                .map(TurnoDTO::new).toList());
-                
+     // Buscamos el primer día del mes que coincida con el día de la semana del turno base
+        while (diaAux.getDayOfWeek() != turnoBase.getFechaHora().getDayOfWeek()) {
+            diaAux = diaAux.plusDays(1);
+        }
+        // Sumamos todas las fechas de ese día en el mes
+        while (diaAux.getMonth() == mesDestino.getMonth()) {
+            fechasIdeales.add(diaAux);
+            diaAux = diaAux.plusWeeks(1);
+        }
+
+        // REGLA 3: Clasificamos (Habituales encontrados vs. Ausencias)
+        List<Turno> habituales = new ArrayList<>();
+        List<LocalDate> fechasAusentes = new ArrayList<>();
+        
+        for (LocalDate fechaIdeal : fechasIdeales) {
+            Optional<Turno> turnoEncontrado = turnosMismaActividad.stream()
+                    .filter(t -> t.getFechaHora().toLocalDate().equals(fechaIdeal))
+                    .filter(t -> t.getFechaHora().toLocalTime().equals(turnoBase.getFechaHora().toLocalTime()))
+                    .findFirst();
+                    
+            if (turnoEncontrado.isPresent()) {
+                habituales.add(turnoEncontrado.get());
+            } else {
+                fechasAusentes.add(fechaIdeal);
+            }
+        }
+        
+        // Guardamos los habituales que sí existen
+        draft.setTurnosDisponibles(habituales.stream().filter(t -> t.getCupo() > 0).map(TurnoDosDTO::new).toList());
+        draft.setTurnosSinCupo(habituales.stream().filter(t -> t.getCupo() <= 0).map(TurnoDosDTO::new).toList());
+        
+        // REGLA 4: Si hay ausencias, buscamos alternativas en la MISMA SEMANA
+        List<Turno> alternativas = new ArrayList<>();
+        List<String> avisos = new ArrayList<>();
+        
+        for (LocalDate fechaAusente : fechasAusentes) {
+            // Determinamos el Lunes y el Domingo de la semana de la ausencia
+            LocalDate inicioSemana = fechaAusente.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+            LocalDate finSemana = fechaAusente.with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY));
+            
+            List<Turno> altsParaEstaSemana = turnosMismaActividad.stream()
+                    .filter(t -> t.getCupo() > 0)
+                    // Que caigan dentro de esa semana
+                    .filter(t -> !t.getFechaHora().toLocalDate().isBefore(inicioSemana) && !t.getFechaHora().toLocalDate().isAfter(finSemana))
+                    // Que no sean los habituales que ya listamos
+                    .filter(t -> !habituales.contains(t)) 
+                    .toList();
+                    
+            alternativas.addAll(altsParaEstaSemana);
+            
+            avisos.add("El día " + fechaAusente + " no hay clase programada. Se sugieren alternativas en esa misma semana.");
+        }
+        
+        // Limpiamos duplicados en las alternativas por si dos ausencias caen en semanas superpuestas
+        draft.setOpcionesAlternativas(alternativas.stream().distinct().map(TurnoDosDTO::new).toList());
+        
+        // Opcional: Podrías agregar un campo en tu SuscripcionDraftDTO para mandar los mensajes al frontend
+        // draft.setMensajesInformativos(avisos);
+        
         return draft;
     }
 

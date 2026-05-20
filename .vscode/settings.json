@@ -1,3 +1,31 @@
 {
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
     "java.compile.nullAnalysis.mode": "disabled"
+=======
+>>>>>>> feature/eliminar-turno-semanal
+    "sqltools.connections": [
+        {
+            "mysqlOptions": {
+                "authProtocol": "default",
+                "enableSsl": "Disabled"
+            },
+            "ssh": "Disabled",
+            "previewLimit": 50,
+            "server": "localhost",
+            "port": 3306,
+            "driver": "MySQL",
+            "database": "endereza2",
+            "username": "root",
+            "name": "penta byte"
+        }
+    ],
+<<<<<<< HEAD
+    "java.configuration.updateBuildConfiguration": "interactive",
+    "java.compile.nullAnalysis.mode": "disabled"
+=======
+    "java.configuration.updateBuildConfiguration": "interactive"
+>>>>>>> 25361dfcc94dc166ad64b730aeb551fbcb013251
+>>>>>>> feature/eliminar-turno-semanal
 }
