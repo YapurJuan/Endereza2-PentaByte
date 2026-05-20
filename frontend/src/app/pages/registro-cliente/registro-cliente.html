@@ -44,13 +44,15 @@
         <!-- DNI -->
         <div>
           <label for="dniInput" class="block text-sm font-medium text-gray-700 mb-1">DNI</label>
-          <input id="dniInput" type="text" [(ngModel)]="nuevoCliente.persona.dni" name="dni" #dniCtrl="ngModel"
-                 required placeholder="Sin puntos"
-                 class="w-full p-3 border rounded-md bg-gray-50 text-gray-800 focus:outline-none focus:ring-2 
-                        border-gray-400 focus:border-[#e30613] focus:ring-[#e30613]/70">
-          <!-- Error de DNI -->
+          <input id="dniInput" type="text" 
+                [(ngModel)]="nuevoCliente.persona.dni" name="dni" #dniCtrl="ngModel"
+                required pattern="^[0-9]{7,8}$" 
+                placeholder="Ej: 12345678 (Sin puntos)"
+                class="w-full p-3 border rounded-md bg-gray-50 text-gray-800 focus:outline-none focus:ring-2 border-gray-400 focus:border-[#e30613] focus:ring-[#e30613]/70">
+          <!-- Error de DNI -->      
           <div *ngIf="dniCtrl.invalid && (dniCtrl.dirty || dniCtrl.touched)" class="text-red-500 text-xs mt-1">
-            <span *ngIf="dniCtrl.errors?.['required']">* El DNI es obligatorio.</span>
+            <span *ngIf="dniCtrl.errors?.['required']" class="block">* El DNI es obligatorio.</span>
+            <span *ngIf="dniCtrl.errors?.['pattern']" class="block">* DNI inválido.</span>
           </div>
         </div>
         
@@ -70,14 +72,18 @@
         <!-- Email -->
         <div>
           <label for="emailInput" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
-          <input id="emailInput" type="email" [(ngModel)]="nuevoCliente.persona.email" name="email" #emailCtrl="ngModel"
-                 required email placeholder="Ej: pepe@gmail.com"
-                 class="w-full p-3 border rounded-md bg-gray-50 text-gray-800 focus:outline-none focus:ring-2 border-gray-400 focus:border-[#e30613] focus:ring-[#e30613]/70">
+          <input id="emailInput" type="email" 
+                [(ngModel)]="nuevoCliente.persona.email" name="email" #emailCtrl="ngModel"
+                required pattern="^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,4}$" 
+                placeholder="Ej: pepe@gmail.com"
+                class="w-full p-3 border rounded-md bg-gray-50 text-gray-800 focus:outline-none focus:ring-2 border-gray-400 focus:border-[#e30613] focus:ring-[#e30613]/70">
+                
           <div *ngIf="emailCtrl.invalid && (emailCtrl.dirty || emailCtrl.touched)" class="text-red-500 text-xs mt-1">
             <span *ngIf="emailCtrl.errors?.['required']" class="block">* El email es obligatorio.</span>
-            <span *ngIf="emailCtrl.errors?.['email']" class="block">* El formato del email no es válido.</span>
+            <span *ngIf="emailCtrl.errors?.['pattern']" class="block">* El formato del email no es válido (ej: usuario@dominio.com).</span>
           </div>
-        </div>  
+        </div>
+
       </div>
     </fieldset>
 
@@ -142,8 +148,15 @@
     <!-- BOTÓN DE ENVÍO -->
     <button type="submit"
             class="w-full bg-[#e30613] text-white p-3.5 mt-2 rounded-md text-base font-bold transition-all duration-300 hover:bg-[#b3050f] hover:shadow-lg hover:-translate-y-[1px]">
-      Registrar Paciente
+      Registrarme
     </button>
-
   </form>
+  <div class="mt-6 text-center">
+    <p class="text-sm text-gray-600">
+      ¿Ya tienes una cuenta? 
+      <a routerLink="/login" class="text-[#e30613] font-semibold hover:underline cursor-pointer ml-1">
+        Iniciar sesión
+      </a>
+    </p>
+  </div>
 </div>

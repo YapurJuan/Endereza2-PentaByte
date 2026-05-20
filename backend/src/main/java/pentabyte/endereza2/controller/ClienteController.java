@@ -26,7 +26,7 @@ public class ClienteController {
     private ClienteRepository clienteRepository;
 
     @PostMapping("/registrarse")
-public ResponseEntity<Map<String, String>> registrarCliente(@RequestBody Cliente cliente) {
+    public ResponseEntity<Map<String, String>> registrarCliente(@RequestBody Cliente cliente) {
         
         // Creamos un Map que actuará como nuestro objeto JSON de respuesta
         Map<String, String> respuesta = new HashMap<>();

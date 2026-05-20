@@ -4,11 +4,12 @@ import { ClienteService } from '../../services/Cliente.service';
 import { FormsModule, NgForm } from '@angular/forms'; 
 import { CommonModule } from '@angular/common'; 
 import { ToastrService } from 'ngx-toastr';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-registro-cliente',
-  standalone: true, 
-  imports: [FormsModule, CommonModule],
+  standalone: true,
+  imports: [FormsModule, CommonModule, RouterLink],
   templateUrl: './registro-cliente.html',
   styleUrls: ['./registro-cliente.css'] // Si borraste este archivo CSS antes, podés quitar esta línea
 })
