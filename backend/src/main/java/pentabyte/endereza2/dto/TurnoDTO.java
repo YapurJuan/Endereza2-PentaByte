@@ -15,6 +15,8 @@ import pentabyte.endereza2.entity.Turno;
 @AllArgsConstructor
 @NoArgsConstructor
 public class TurnoDTO {
+	private Long id; // 👈 Fundamental para que el front pueda modificar/eliminar
+
 	@NotNull(message = "El cupo es obligatorio")
 	private Integer cupo;
 	
@@ -29,12 +31,16 @@ public class TurnoDTO {
 	
 	@NotNull(message = "El ID de la sala es obligatorio")
 	private Long salaId;
+
+	private String groupId;
 	
 	// Método estático para convertir de Entidad a DTO fácilmente
     public static TurnoDTO fromEntity(Turno turno) {
         return new TurnoDTO(
+                turno.getId(),
         		turno.getCupo(), turno.getFechaHora(), 
         		turno.getEncargado().getId(), turno.getActividad().getId(), 
-        		turno.getSala().getId());
+        		turno.getSala().getId(),
+				turno.getGroupId());
     }
 }

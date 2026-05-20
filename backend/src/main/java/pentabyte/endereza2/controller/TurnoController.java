@@ -59,13 +59,15 @@ public class TurnoController {
         turnoService.eliminarOcurrencia(id);
     }
     
+    // Cambiamos a @RequestParam para que coincida con ReservaService y sea más estándar para filtros
     @GetMapping("/disponibles")
-    public ResponseEntity<List<Turno>> obtenerTurnosDisponibles(@RequestParam Long actividadId) {
+    public ResponseEntity<List<TurnoDTO>> obtenerTurnosDisponibles(@RequestParam Long actividadId) {
         // 1. Capturamos el momento exacto en el servidor
         LocalDateTime ahora = LocalDateTime.now();
         
         // 2. Buscamos los turnos posteriores a mi fecha actual 
-        List<Turno> turnos = turnoRepository.findByActividadIdAndFechaHoraAfterOrderByFechaHoraAsc(actividadId, ahora);
+        List<TurnoDTO> turnos = turnoRepository.findByActividadIdAndFechaHoraAfterOrderByFechaHoraAsc(actividadId, ahora)
+        						.stream().map(t -> TurnoDTO.fromEntity(t)).toList();
         
         return ResponseEntity.ok(turnos);
     }
