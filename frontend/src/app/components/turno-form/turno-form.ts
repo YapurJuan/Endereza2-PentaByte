@@ -23,13 +23,15 @@ import { TurnoDTO } from '../../models/Turno.model';
 })
 
 export class TurnoFormComponent implements OnInit {
-
+  //modal para elegir modificacion unica o semanal
+  mostrarModalModificacion: boolean = false;
   turnoForm!: FormGroup;
   minFecha: string = '';  // 👈 Guardará el momento actual para el input html
   
   // 🚀 VARIABLES NUEVAS PARA EL MODO EDICIÓN
   isEditMode: boolean = false;
   turnoIdInmadiato!: number;
+  groupIdActual: string | null = null;
 
   // Listas para los desplegables (*ngFor en el HTML)
   salas: any[] = [];
@@ -93,6 +95,7 @@ export class TurnoFormComponent implements OnInit {
         next: (turnoViejo) => {
           // Desarmamos el "LocalDateTime" (YYYY-MM-DDTHH:mm:ss) en fecha y hora
           const [fechaPart, horaPart] = turnoViejo.fechaHora.split('T');
+          this.groupIdActual = turnoViejo.groupId || null;
           const horaLimpia = horaPart.substring(0, 5); // saca los segundos (:00)
 
           // 🚀 Pintamos los datos viejos en los inputs
@@ -170,15 +173,7 @@ export class TurnoFormComponent implements OnInit {
   get actividadIdCtrl() { return this.turnoForm.get('actividadId'); }
   get encargadoIdCtrl() { return this.turnoForm.get('encargadoId'); }
 
-  // 4. Envío de datos corregido y limpio
-
-  onSubmit() {
-    if (this.turnoForm.invalid) {
-      this.toastr.warning('Por favor, completá todos los campos correctamente.');
-      this.turnoForm.markAllAsTouched();
-      return;
-    }
-
+  crearDTO(): TurnoDTO {
     const formValue = this.turnoForm.value;
 
     // Formateamos la fecha del <input type="datetime-local"> al formato ISO que Java espera ("YYYY-MM-DDTHH:mm:ss")
@@ -191,19 +186,33 @@ export class TurnoFormComponent implements OnInit {
       cupo: Number(formValue.cupo),
       salaId: Number(formValue.salaId),
       actividadId: Number(formValue.actividadId),
-      encargadoId: Number(formValue.encargadoId)
+      encargadoId: Number(formValue.encargadoId),
+      groupId: this.groupIdActual
     };
 
+    return turnoDTO;
+  }
+
+  // 4. Envío de datos corregido y limpio
+  onSubmit() {
+    if (this.turnoForm.invalid) {
+      this.toastr.warning('Por favor, completá todos los campos correctamente.');
+      this.turnoForm.markAllAsTouched();
+      return;
+    }
+
     if (this.isEditMode) {
-      // MODO EDICIÓN: Llamamos al PUT de tu servicio
-      this.turnoService.modificarTurno(this.turnoIdInmadiato, turnoDTO).subscribe({
-        next: () => {
-          this.toastr.success('Turno modificado con éxito', '¡Excelente!');
-          this.router.navigate(['/home']);
-        },
-        error: (err) => this.toastr.error('Error al modificar el turno')
-      });
+      // muestro el modal para ver que modificar llamo
+      if (this.groupIdActual === null) {
+        this.confirmarModificarSoloEste();  
+      } else {
+        this.mostrarModalModificacion = true;
+      }
+      
     } else {
+      const turnoDTO: TurnoDTO = this.crearDTO();
+
+      // hace el post porque no esta en edit mode
       this.turnoService.crearTurno(turnoDTO).subscribe({
         next: () => {
           this.toastr.success('Serie de turnos creada con éxito (1 año)');
@@ -227,5 +236,31 @@ export class TurnoFormComponent implements OnInit {
         }
       });
     }
+  }
+
+  confirmarModificarSoloEste(): void{
+    this.mostrarModalModificacion = false;
+    // MODO EDICIÓN: Llamamos al PUT de tu servicio
+    const turnoDTO: TurnoDTO = this.crearDTO();
+    this.turnoService.modificarTurno(this.turnoIdInmadiato, turnoDTO).subscribe({
+      next: () => {
+        this.toastr.success('Turno modificado con éxito', '¡Excelente!');
+        this.router.navigate(['/home']);
+      },
+      error: (err) => this.toastr.error('Error al modificar el turno')
+    });
+  }
+
+  confirmarModificarRecurrentes(): void {
+    this.mostrarModalModificacion = false;
+    const turnoDTO: TurnoDTO = this.crearDTO();
+    // Llamamos al método "modificarRecurrentes" del backend que calcula la diferencia de tiempo
+    this.turnoService.modificarRecurrentes(this.turnoIdInmadiato, turnoDTO).subscribe({
+      next: (res) => {
+        this.toastr.success('Toda la serie de turnos fue modificada con éxito');
+        this.router.navigate(['/panel-admin/administrar-turnos']);
+      },
+      error: (err) => this.toastr.error('Error al modificar la serie de turnos')
+    });
   }
 }

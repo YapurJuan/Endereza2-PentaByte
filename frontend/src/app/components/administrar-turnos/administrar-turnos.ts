@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { Observable } from 'rxjs';
 import { TurnoService } from '../../services/turno.service';
 import { ActividadService } from '../../services/actividad.service';
+import { Router } from '@angular/router';
+
 
 @Component({
   selector: 'app-administrar-turnos',
@@ -19,7 +21,8 @@ export class AdministrarTurnos implements OnInit {
   // 1. Constructor: Inyectamos los servicios de Penta Byte
   constructor(
     private turnoService: TurnoService, 
-    private actividadService: ActividadService
+    private actividadService: ActividadService,
+    private router: Router
   ) {}
 
   // 2. ngOnInit: Lo primero que se ejecuta al entrar a la pantalla
@@ -45,7 +48,7 @@ cargarTurnos(event: Event): void {
 
   // 5. Métodos de acción
   modificarTurno(turno: any): void {
-    console.log('Turno a modificar:', turno);
+    this.router.navigate(['/panel-admin/turnos/editar', turno.id])
   }
 
   eliminarTurno(idTurno: number): void {

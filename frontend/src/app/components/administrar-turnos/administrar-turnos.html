@@ -9,8 +9,8 @@
  <div class="mb-8 bg-gray-50 p-4 rounded-lg border border-gray-200">
   <label class="block text-sm font-semibold text-gray-700 mb-2">Filtrar por Actividad</label>
   
-  <select (change)="cargarTurnos($event)" class="...">
-          class="w-full md:w-1/2 border border-gray-300 rounded-lg shadow-sm py-2.5 px-3 focus:border-red-800 focus:ring focus:ring-red-200 transition-colors bg-white cursor-pointer">
+  <select (change)="cargarTurnos($event)" class="w-full md:w-1/2 border border-gray-300 rounded-lg shadow-sm py-2.5 px-3 focus:border-red-800 focus:ring focus:ring-red-200 transition-colors bg-white cursor-pointer">
+          
     
     <option value="" disabled selected>Elegí una actividad...</option>
     
@@ -31,12 +31,12 @@
         class="p-4 bg-white rounded-lg border border-gray-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       
       <div class="flex items-center gap-4">
-        <div class="bg-red-50 text-red-800 p-3 rounded-lg text-center min-w-[100px]">
+        <div class="bg-red-50 text-red-800 p-3 rounded-lg text-center min-w-[120px]">
           <span class="block text-xs font-bold uppercase tracking-wider">
-            {{ turno.fechaHora | date:'EEEE':'':'es-AR' }}
+            {{ (turno.fechaHora | date:'EEEE':'':'es-AR') || 'Horario' }}
           </span>
           <span class="block text-lg font-black">
-            {{ turno.fechaHora | date:'HH:mm' }}
+            {{ (turno.fechaHora | date:'HH:mm') || turno.fechaHora.toString().substring(11,16) }}
           </span>
         </div>
         
