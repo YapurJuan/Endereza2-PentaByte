@@ -28,11 +28,11 @@ export const routes: Routes = [
     canActivate: [adminGuard],
     children: [
       // Al entrar a /panel-admin, redirigimos automáticamente a la sub-ruta por defecto (ej: crear-actividad)
-      { path: '', redirectTo: 'crear-actividad', pathMatch: 'full' },
+      //{ path: '', redirectTo: 'crear-actividad', pathMatch: 'full' },
       
       // Declaramos las rutas hijas que coinciden con los routerLink de tu HTML
       { path: 'reservar', component: ReservaClienteComponent },
-      {path:'administrar-turnos',component:AdministrarTurnos},
+      { path:'administrar-turnos',component:AdministrarTurnos},
       { path: 'detalle-reserva/:id', component: DetalleReservaComponent }, 
       { path: 'crear-actividad', component: CrearActividad }, // <-- Reemplazá por tu CrearActividadComponent
       { path: 'crear-turno', component: HomeComponent },     // <-- Reemplazá por tu CrearTurnoComponent

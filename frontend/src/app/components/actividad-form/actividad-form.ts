@@ -4,11 +4,11 @@ import { ActividadService } from '../../services/actividad.service'; // Asegurat
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-actividad-form', //usar este formulario en otra página, vas a escribir <app-actividad-form></app-actividad-form>
-  imports: [ReactiveFormsModule, CommonModule, RouterLink],
+  imports: [ReactiveFormsModule, CommonModule],
   templateUrl: './actividad-form.html',
   styleUrl: './actividad-form.css',
 })
@@ -46,12 +46,12 @@ export class ActividadForm {
       // Llamamos al service y nos "suscribimos" a la respuesta del backend
       this.actividadService.crearActividad(nuevaActividad).subscribe({
         next: (response) => {
-          this.toastr.success('¡Actividad guardada con éxito!', 'Buenísimo');
+          this.toastr.success('¡Actividad guardada con éxito!', 'Creación Exitosa');
           this.actividadForm.reset(); // Limpia el formulario
           
           // Esperamos 1.5 segundos para que el usuario vea el mensaje antes de redirigir
           setTimeout(() => {
-            this.router.navigate(['/home']);
+            this.router.navigate(['/panel-admin']);
           }, 1500);
         },
         error: (err) => {
@@ -68,5 +68,10 @@ export class ActividadForm {
       
       return; 
     }
+  }
+
+  cancelarYVolver() {
+    this.actividadForm.reset();
+    this.router.navigate(['/panel-admin']);
   }
 }
