@@ -36,9 +36,9 @@ public class TurnoController {
     }
     
     @PutMapping("/{id}")
-    public ResponseEntity<Turno> modificar(@PathVariable Long id, @Valid @RequestBody TurnoDTO turno){
+    public ResponseEntity<TurnoDTO> modificar(@PathVariable Long id, @Valid @RequestBody TurnoDTO turno){
     	Turno modificado = turnoService.modificar(id, turno);
-    	return ResponseEntity.ok(modificado);
+    	return ResponseEntity.ok(TurnoDTO.fromEntity(modificado));
     }
 
     @PutMapping("/recurrentes/{id}")
@@ -69,5 +69,10 @@ public class TurnoController {
         List<Turno> turnos = turnoRepository.findByActividadIdAndFechaHoraAfterOrderByFechaHoraAsc(actividadId, ahora);
         
         return ResponseEntity.ok(turnos);
+    }
+    
+    @GetMapping("/{id}")
+    public ResponseEntity<TurnoDTO> obtenerTurnoPorId(@PathVariable Long id){
+    	return ResponseEntity.ok(turnoService.findTurnoById(id));
     }
 }

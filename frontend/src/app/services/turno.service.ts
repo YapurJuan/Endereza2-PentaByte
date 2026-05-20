@@ -14,8 +14,17 @@ export class TurnoService { //export permite que este archivo se pueda usar en o
     //inyecta HttpClient y lo guarda automaticamente en una variable http
     constructor(private http: HttpClient) { } 
 
-    // Método para crear la actividad (el POST)
+    // Método para crear el turno (el POST)
     crearTurno(turno: TurnoDTO): Observable<TurnoDTO> {
         return this.http.post<TurnoDTO>(this.apiUrl, turno);
+    }
+
+    // Método para modifcar un turno (el PUT)
+    modificarTurno(id: number,turno: TurnoDTO): Observable<TurnoDTO> {
+        return this.http.put<TurnoDTO>(`${this.apiUrl}/${id}`, turno);
+    }
+
+    findById(id: number): Observable<TurnoDTO> {
+        return this.http.get<TurnoDTO>(`${this.apiUrl}/${id}`);
     }
 }

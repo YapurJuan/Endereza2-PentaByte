@@ -1,6 +1,7 @@
 package pentabyte.endereza2.service;
 
 import java.util.List;
+import java.util.Optional;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.Duration;
@@ -263,5 +264,12 @@ public class TurnoService {
 		}
     	
     	turnoRepository.save(turno);
+    }
+
+    public TurnoDTO findTurnoById(Long id) {
+    	// 1. Buscamos el turno activo. Si no existe, disparamos la excepción personalizada del grupo
+        Turno encontrado = this.turnoRepository.findByIdAndActivoTrue(id)
+                .orElseThrow(() -> new TurnoNoEncontradoException("Turno no encontrado o inactivo con ID: " + id));
+        return TurnoDTO.fromEntity(encontrado);
     }
 }

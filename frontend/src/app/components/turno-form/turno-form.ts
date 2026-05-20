@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { TurnoService } from '../../services/turno.service';
 import { ReservaService } from '../../services/reserva.service'; 
 import { SalaService } from '../../services/sala.service'; 
@@ -26,12 +26,14 @@ export class TurnoFormComponent implements OnInit {
 
   turnoForm!: FormGroup;
   minFecha: string = '';  // 👈 Guardará el momento actual para el input html
+  
+  // 🚀 VARIABLES NUEVAS PARA EL MODO EDICIÓN
+  isEditMode: boolean = false;
+  turnoIdInmadiato!: number;
+
   // Listas para los desplegables (*ngFor en el HTML)
-
   salas: any[] = [];
-
   actividades: any[] = [];
-
   encargados: any[] = [];
 
   constructor(
@@ -41,7 +43,8 @@ export class TurnoFormComponent implements OnInit {
     private salaService: SalaService,
     private personaService: PersonaService,
     private toastr: ToastrService,
-    private router: Router
+    private router: Router,
+    private route: ActivatedRoute // 👈 Inyectamos la ruta activa
   ) {}
 
 
@@ -49,6 +52,8 @@ export class TurnoFormComponent implements OnInit {
     this.calcularFechaMinima();
     this.initForm();
     this.cargarDatosIniciales();
+    // 🚀 CHECKEAMOS SI ESTAMOS EDITANDO
+    this.comprobarModoEdicion();
   }
 
   // Define el límite inferior dinámico para el input datetime-local
@@ -66,7 +71,7 @@ export class TurnoFormComponent implements OnInit {
   private initForm() {
     this.turnoForm = this.fb.group({
       fecha: ['', [Validators.required, this.validarFinDeSemana]], // Validador de días
-    hora: ['', [Validators.required, this.validarRangoHorario]],  // Validador de horas
+      hora: ['', [Validators.required, this.validarRangoHorario]],  // Validador de horas
       cupo: [1, [Validators.required, Validators.min(1)]],
       salaId: ['', Validators.required],
       actividadId: ['', Validators.required],
@@ -74,35 +79,66 @@ export class TurnoFormComponent implements OnInit {
     });
   }
 
+  // 🛠️ FUNCIÓN CLAVE: Detecta el ID en la ruta
+  private comprobarModoEdicion() {
+    // Si tu ruta es /turnos/editar/:id, acá capturamos ese ":id"
+    const idParam = this.route.snapshot.paramMap.get('id');
+    
+    if (idParam) {
+      this.isEditMode = true;
+      this.turnoIdInmadiato = Number(idParam);
+
+      // Le pedimos a Java los datos de ese turno viejo para precargar el formulario
+      this.turnoService.findById(this.turnoIdInmadiato).subscribe({
+        next: (turnoViejo) => {
+          // Desarmamos el "LocalDateTime" (YYYY-MM-DDTHH:mm:ss) en fecha y hora
+          const [fechaPart, horaPart] = turnoViejo.fechaHora.split('T');
+          const horaLimpia = horaPart.substring(0, 5); // saca los segundos (:00)
+
+          // 🚀 Pintamos los datos viejos en los inputs
+          this.turnoForm.patchValue({
+            fecha: fechaPart,
+            hora: horaLimpia,
+            cupo: turnoViejo.cupo,
+            salaId: turnoViejo.salaId,
+            actividadId: turnoViejo.actividadId,
+            encargadoId: turnoViejo.encargadoId
+          });
+        },
+        error: (err) => this.toastr.error('No se pudo recuperar el turno a modificar')
+      });
+    }
+  }
+
   // 🛠️ Validador exclusivo para bloquear Sábados y Domingos
-private validarFinDeSemana(control: AbstractControl): ValidationErrors | null {
-  if (!control.value) return null;
-  
-  // Al instanciar "YYYY-MM-DD" directo puede desfasarse por la zona horaria, agregamos la corrección
-  const fechaSeleccionada = new Date(control.value + 'T00:00:00');
-  const diaSemana = fechaSeleccionada.getDay(); // 0 = Domingo, 6 = Sábado
-  
-  if (diaSemana === 0 || diaSemana === 6) {
-    return { finDeSemana: true };
+  private validarFinDeSemana(control: AbstractControl): ValidationErrors | null {
+    if (!control.value) return null;
+    
+    // Al instanciar "YYYY-MM-DD" directo puede desfasarse por la zona horaria, agregamos la corrección
+    const fechaSeleccionada = new Date(control.value + 'T00:00:00');
+    const diaSemana = fechaSeleccionada.getDay(); // 0 = Domingo, 6 = Sábado
+    
+    if (diaSemana === 0 || diaSemana === 6) {
+      return { finDeSemana: true };
+    }
+    return null;
   }
-  return null;
-}
 
-// 🛠️ Validador exclusivo para la hora (por si escriben a mano en el teclado)
-private validarRangoHorario(control: AbstractControl): ValidationErrors | null {
-  if (!control.value) return null;
+  // 🛠️ Validador exclusivo para la hora (por si escriben a mano en el teclado)
+  private validarRangoHorario(control: AbstractControl): ValidationErrors | null {
+    if (!control.value) return null;
 
-  const [horas, minutos] = control.value.split(':').map(Number);
-  const tiempoEnMinutos = (horas * 60) + minutos;
-  
-  const minPermitido = 8 * 60;  // 08:00
-  const maxPermitido = 19 * 60; // 19:00
+    const [horas, minutos] = control.value.split(':').map(Number);
+    const tiempoEnMinutos = (horas * 60) + minutos;
+    
+    const minPermitido = 8 * 60;  // 08:00
+    const maxPermitido = 19 * 60; // 19:00
 
-  if (tiempoEnMinutos < minPermitido || tiempoEnMinutos > maxPermitido) {
-    return { horarioInvalido: true };
+    if (tiempoEnMinutos < minPermitido || tiempoEnMinutos > maxPermitido) {
+      return { horarioInvalido: true };
+    }
+    return null;
   }
-  return null;
-}
 
   // 2. Cargamos las listas desde los servicios correspondientes
 
@@ -158,27 +194,38 @@ private validarRangoHorario(control: AbstractControl): ValidationErrors | null {
       encargadoId: Number(formValue.encargadoId)
     };
 
-    this.turnoService.crearTurno(turnoDTO).subscribe({
-      next: () => {
-        this.toastr.success('Serie de turnos creada con éxito (1 año)');
-        this.turnoForm.reset({ cupo: 1, salaId: '', actividadId: '', encargadoId: '' });
-        this.router.navigate(['/panel-admin']); // Te manda al home o a la grilla
-      },
+    if (this.isEditMode) {
+      // MODO EDICIÓN: Llamamos al PUT de tu servicio
+      this.turnoService.modificarTurno(this.turnoIdInmadiato, turnoDTO).subscribe({
+        next: () => {
+          this.toastr.success('Turno modificado con éxito', '¡Excelente!');
+          this.router.navigate(['/home']);
+        },
+        error: (err) => this.toastr.error('Error al modificar el turno')
+      });
+    } else {
+      this.turnoService.crearTurno(turnoDTO).subscribe({
+        next: () => {
+          this.toastr.success('Serie de turnos creada con éxito (1 año)');
+          this.turnoForm.reset({ cupo: 1, salaId: '', actividadId: '', encargadoId: '' });
+          this.router.navigate(['/panel-admin']); // Te manda al home o a la grilla
+        },
 
-      error: (err) => {
-        let msg = 'Error al crear la serie de turnos';
-        
-        if (err.status === 400 && typeof err.error === 'object') {
-          // Si es un error de validación de campos (mapa de errores)
-          const validationErrors = Object.values(err.error).join(', ');
-          msg = validationErrors || err.error?.message || msg;
-        } else if (err.error?.message) {
-          // Si es una excepción lógica (CupoInvalido, etc)
-          msg = err.error.message;
+        error: (err) => {
+          let msg = 'Error al crear la serie de turnos';
+          
+          if (err.status === 400 && typeof err.error === 'object') {
+            // Si es un error de validación de campos (mapa de errores)
+            const validationErrors = Object.values(err.error).join(', ');
+            msg = validationErrors || err.error?.message || msg;
+          } else if (err.error?.message) {
+            // Si es una excepción lógica (CupoInvalido, etc)
+            msg = err.error.message;
+          }
+
+          this.toastr.error(msg, 'Error de Validación');
         }
-
-        this.toastr.error(msg, 'Error de Validación');
-      }
-    });
+      });
+    }
   }
 }

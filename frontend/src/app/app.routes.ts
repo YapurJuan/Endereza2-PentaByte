@@ -33,7 +33,8 @@ export const routes: Routes = [
       { path: 'reservar', component: ReservaClienteComponent },
       { path: 'detalle-reserva/:id', component: DetalleReservaComponent }, 
       { path: 'crear-actividad', component: CrearActividad }, // <-- Reemplazá por tu CrearActividadComponent
-      { path: 'crear-turno', component: TurnoFormComponent },     // <-- Reemplazá por tu CrearTurnoComponent
+      { path: 'turnos/crear', component: TurnoFormComponent },          // Creación pura
+      { path: 'turnos/editar/:id', component: TurnoFormComponent },      // Edición pasándole el ID
       { path: 'administrar-actividad', component: AdministrarActividad }, // <-- Reemplazá por tu AdministrarActividadComponent
       { path: 'registrar-secretario', component: HomeComponent },  // <-- Reemplazá por tu RegistrarSecretarioComponent
       { path: 'registrar-encargado', component: HomeComponent },   // <-- Reemplazá por tu RegistrarEncargadoComponent
