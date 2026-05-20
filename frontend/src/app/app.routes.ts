@@ -5,6 +5,7 @@ import { LoginComponent } from './pages/login/login';
 import { loginGuard } from './guards/login-guard';
 import { PanelAdmin } from './pages/panel-admin/panel-admin';
 import { adminGuard } from './guards/admin-guard';
+import { noAdminGuard } from './guards/no-admin-guard';
 import { AdministrarActividad } from './components/administrar-actividad/administrar-actividad';
 import { OpcionesReservas } from './pages/opciones-reservas/opciones-reservas';
 import { RealizarSuscripcion } from './pages/realizar-suscripcion/realizar-suscripcion';
@@ -16,7 +17,7 @@ import { Component } from '@angular/core';
 
 import { AdministrarTurnos } from './components/administrar-turnos/administrar-turnos';
 export const routes: Routes = [
-  { path: 'home', component: HomeComponent },
+  { path: 'home', component: HomeComponent, canActivate: [noAdminGuard] },
   { path: 'registro', component: RegistroClienteComponent },
   { path: 'login', component: LoginComponent, canActivate: [loginGuard] },
   {path:'opciones-reservas',component:OpcionesReservas},
