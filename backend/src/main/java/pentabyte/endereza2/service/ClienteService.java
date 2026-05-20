@@ -83,13 +83,13 @@ public class ClienteService {
     private void validarPassword(String password) throws Exception {
         // Explicación del patrón:
         // (?=.*[A-Z])        -> Al menos una letra mayúscula
-        // (?=.*[0-9])        -> Al menos un número (Agregado para coincidir con front)
+        // (?=.*[0-9])        -> Al menos un número
         // (?=.*[@#$%^&+=!*]) -> Al menos un carácter especial
         // .{6,}              -> Longitud mínima de 6 caracteres
         String pattern = "^(?=.*[A-Z])(?=.*[0-9])(?=.*[@#$%^&+=!*]).{6,}$";
         
         if (!password.matches(pattern)) {
-            throw new Exception("La contraseña debe tener al menos 6 caracteres, incluir una mayúscula y un carácter especial.");
+            throw new Exception("La contraseña debe tener al menos 6 caracteres, incluir una mayúscula, un número y un carácter especial.");
         }
     }
 

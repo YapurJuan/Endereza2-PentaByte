@@ -15,7 +15,7 @@ export class ReservaService {
 
   // 1. Pide todas las actividades
   obtenerActividades(): Observable<any[]> {
-    return this.http.get<any[]>(`${this.baseUrl}/actividades`);
+    return this.http.get<any[]>(`${this.baseUrl}/actividades/lista-actividades`);
   }
 
   // 2. Pide los turnos filtrados

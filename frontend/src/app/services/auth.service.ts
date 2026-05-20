@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
+import { jwtDecode } from 'jwt-decode'; // <-- 1. Importamos el decodificador
 
 // 1. Las Interfaces (Nuestros DTOs del lado de Angular)
 export interface LoginRequest {
@@ -38,6 +39,28 @@ export class AuthService {
   }
 
   /**
+   * MÉTODO NUEVO: Decodifica el token para saber qué rol tiene el usuario logueado
+   */
+  getRolesUsuario(): string[] {
+    const token = localStorage.getItem('token_endereza2'); 
+    if (token) {
+      try {
+        const decodedToken: any = jwtDecode(token);
+        return decodedToken.roles || []; // <-- Ojo que diga "roles" en plural
+      } catch (error) {
+        console.error('Error al decodificar', error);
+        return [];
+      }
+    }
+    return [];
+  }
+
+  tieneRol(rolBuscado: string): boolean {
+    const roles = this.getRolesUsuario();
+    return roles.includes(rolBuscado);
+  }
+
+  /**
    * MÉTODO ÚTIL 1: Verifica si el usuario tiene un token guardado
    */
   estaLogueado(): boolean {
@@ -49,5 +72,29 @@ export class AuthService {
    */
   logout(): void {
     localStorage.removeItem('token_endereza2');
+  }
+
+  /**
+   * MÉTODO ÚTIL 3: Recupera el token guardado para enviarlo al backend
+   */
+  obtenerToken(): string | null {
+    return localStorage.getItem('token_endereza2');
+  }
+
+  /**
+   * MÉTODO ÚTIL 4: Extrae el rol del payload del JWT
+   */
+  obtenerRol(): string | null {
+    const token = this.obtenerToken();
+    if (!token) return null;
+
+    try {
+      // El token es: cabecera.payload.firma. El payload es el índice [1]
+      const base64Url = token.split('.')[1];
+      const payloadDecodificado = JSON.parse(window.atob(base64Url));
+      return payloadDecodificado.rol || null; // Retorna 'ROL_ADMIN', 'ROL_CLIENTE', etc.
+    } catch (error) {
+      return null;
+    }
   }
 }

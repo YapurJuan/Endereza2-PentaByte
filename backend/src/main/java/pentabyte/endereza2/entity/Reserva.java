@@ -23,13 +23,15 @@ public class Reserva {
 
     private Double costo;
     private Boolean asistencia;
-    private Boolean activa;
+    private Boolean activo;
+
     @PrePersist
     protected void antesDeGuardar() {
-    if (this.activa == null) {
-        this.activa = true;
+        if (this.activo == null) {
+            this.activo = true;
+        }
     }
-}
+
     @JsonIgnore
     @ManyToOne
     @JoinColumn(name = "cliente_id")

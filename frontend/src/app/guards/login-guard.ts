@@ -1,18 +1,23 @@
-import { CanActivateFn, Router } from '@angular/router';
 import { inject } from '@angular/core';
-import { AuthService } from '../services/auth.service'; // Ajustá la ruta si es necesario
+import { CanActivateFn, Router } from '@angular/router';
+import { AuthService } from '../services/auth.service';
 
-export const guestGuard: CanActivateFn = (route, state) => {
+export const loginGuard: CanActivateFn = (route, state) => {
   const authService = inject(AuthService);
   const router = inject(Router);
+  const roles = authService.getRolesUsuario();
 
-  // Si el usuario YA ESTÁ logueado...
-  if (authService.estaLogueado()) {
-    // Lo pateamos de vuelta al Home
-    router.navigate(['/home']);
-    return false; // Le cerramos la puerta del login
+  console.log('-> [LOGIN GUARD] Alguien intenta entrar al login. Roles actuales:', roles);
+
+  if (roles.length > 0) {
+    if (authService.tieneRol('ROL_ADMIN')) {
+      console.log('-> [LOGIN GUARD] Es Admin. Lo obligo a ir a /panel-admin');
+      router.navigate(['/panel-admin']);
+    } else {
+      console.log('-> [LOGIN GUARD] No es Admin. Va al home');
+      router.navigate(['/home']);
+    }
+    return false;
   }
-
-  // Si no está logueado, lo dejamos pasar al formulario
-  return true; 
+  return true;
 };

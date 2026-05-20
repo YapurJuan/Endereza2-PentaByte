@@ -16,7 +16,7 @@ public class Penalizacion {
 
     private LocalDateTime fechaInicio;
     private LocalDateTime fechaFin;
-    private Boolean activa;
+    private Boolean activo;
 
     @ManyToOne
     @JoinColumn(name = "cliente_id")

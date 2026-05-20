@@ -12,6 +12,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Getter
 @Setter
@@ -32,7 +33,6 @@ public class Persona implements UserDetails {
     private String password;
 
     @ManyToMany(fetch = FetchType.EAGER)
-    @JsonIgnore
     @JoinTable(
             name = "persona_roles",
             joinColumns = @JoinColumn(name = "persona_id"),
@@ -42,13 +42,15 @@ public class Persona implements UserDetails {
 
 
     //  METODOS DE SPRING SECURITY (UserDetails)
-
+    // ===================================================
     // Qué permisos o roles tiene este usuario
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return roles.stream()
+        // Agarramos la lista de roles reales de la base de datos y la transformamos 
+        // al formato que Spring Security entiende (SimpleGrantedAuthority)
+        return this.roles.stream()
                 .map(rol -> new SimpleGrantedAuthority(rol.getNombre()))
-                .toList();
+                .collect(Collectors.toList());
     }
 
     // Cual es la contrasenia
@@ -65,8 +67,8 @@ public class Persona implements UserDetails {
         return this.dni;
     }
 
-    //Controles de estado de la cuenta
-    //(Retornamos 'true' en todos para indicar que la cuenta está activa y no está bloqueada)
+    // Controles de estado de la cuenta
+    // (Retornamos 'true' en todos para indicar que la cuenta está activa y no está bloqueada)
     @Override
     public boolean isAccountNonExpired() {
         return true;

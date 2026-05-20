@@ -2,14 +2,14 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms'; // <--- ¡NUEVO IMPORT NECESARIO PARA LOS FILTROS!
 import { Router } from '@angular/router'; 
-import { ReservaService } from '../../services/Reserva.service'; 
+import { ReservaService } from '../../services/reserva.service'; 
 
 export interface ReservaListaDTO {
   id: number; 
   actividadNombre: string;
   fechaHora: string;
   estadoPago: string;
-  activa: boolean;
+  activo: boolean;
 }
 
 export interface ReservaDetalleDTO {
@@ -19,7 +19,7 @@ export interface ReservaDetalleDTO {
   fechaHora: string;
   estadoPago: string;
   qrData: string | null;
-  activa: boolean;
+  activo: boolean;
 }
 
 @Component({
@@ -39,7 +39,7 @@ export class HistorialReservasComponent implements OnInit {
 
   // --- VARIABLES DE LOS FILTROS ---
   filtroTexto: string = '';
-  filtroEstado: string = 'TODOS'; // TODOS, ACTIVA, CANCELADA
+  filtroEstado: string = 'TODOS'; // TODOS, ACTIVO, CANCELADA
   filtroPago: string = 'TODOS';   // TODOS, PAGO, NO_PAGO
   ordenFecha: string = 'DESC';    // DESC (Más recientes primero), ASC (Más antiguas primero)
 
@@ -73,10 +73,10 @@ export class HistorialReservasComponent implements OnInit {
       resultado = resultado.filter(r => r.actividadNombre.toLowerCase().includes(texto));
     }
 
-    // 2. Filtro por Estado de la Reserva (Activa / Cancelada)
+    // 2. Filtro por Estado de la Reserva (Activo / Cancelada)
     if (this.filtroEstado !== 'TODOS') {
-      const isActiva = this.filtroEstado === 'ACTIVA';
-      resultado = resultado.filter(r => r.activa === isActiva);
+      const isActivo = this.filtroEstado === 'ACTIVO';
+      resultado = resultado.filter(r => r.activo === isActivo);
     }
 
     // 3. Filtro por Estado de Pago

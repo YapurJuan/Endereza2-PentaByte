@@ -5,6 +5,9 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.authentication.AuthenticationProvider;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
@@ -12,11 +15,13 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import org.springframework.http.HttpMethod;
 
 import java.util.Arrays;
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity // Permite que @PreAuthorize funcione en los Services
 public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthFilter;
@@ -30,63 +35,54 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-            // 1. CONFIGURACIÓN DE CORS (La "Aduana")
-            .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+                // 1. ACTIVAMOS LA ADUANA (CORS) - ¡Esta es la línea que faltaba!
+                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
 
-            // 2. DESACTIVAR CSRF (Necesario para que funcionen los POST con JWT)
-            .csrf(csrf -> csrf.disable())
+                // 2. Desactivamos CSRF
+                .csrf(csrf -> csrf.disable())
 
-            // 3. REGLAS DE ACCESO (Quién pasa y quién no)
-            .authorizeHttpRequests(auth -> auth
-                // Permitir PREFLIGHT (OPTIONS) para todos los endpoints
-                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                // 3. EL MAPA DE PUERTAS UNIFICADO
+                .authorizeHttpRequests(auth -> auth
+                        //  Las rutas que no piden tokens:
+                        .requestMatchers("/api/clientes/registrarse").permitAll()
+                        .requestMatchers("/api/dev/mock-login").permitAll()
+                        .requestMatchers("/api/actividades/lista-actividades").permitAll()
+                        .requestMatchers("/api/turnos/disponibles/**").permitAll()
+                        .requestMatchers("/api/auth/**").permitAll()
+                        //Solo los administradores pueden hacer POST en las actividades
+                        .requestMatchers(HttpMethod.POST, "/api/actividades/**").hasAuthority("ROL_ADMIN")
+                        //  Permitir que los pacientes (anónimos) vean la lista de actividades
+                        .requestMatchers(HttpMethod.GET, "/api/actividades").permitAll()
+                        //Solo los administradores pueden hacer POST o PUT o DELETE en los turnos
+                        .requestMatchers(HttpMethod.POST, "/api/turnos/**").hasAuthority("ROL_ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/turnos/**").hasAuthority("ROL_ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/turnos/**").hasAuthority("ROL_ADMIN")
+                        //Pero quizás los pacientes necesitan hacer GET para ver los disponibles
+                        .requestMatchers(HttpMethod.GET, "/api/turnos/**").authenticated()
 
-                // Rutas que CUALQUIERA puede usar (Públicas - Sin Token)
-                .requestMatchers("/api/auth/login").permitAll()
-                .requestMatchers("/api/auth/check").authenticated() 
-                .requestMatchers("/api/dev/**").permitAll()
-                .requestMatchers("/api/clientes/**").permitAll()
-                .requestMatchers("/api/actividades", "/api/actividades/**").permitAll() 
-                .requestMatchers("/api/turnos/disponibles").permitAll()
-                
-                // Rutas que requieren LOGIN (Con Token)
-                .requestMatchers("/api/reservas/**").authenticated()
-                .requestMatchers("/api/turnos/**").authenticated()
+                        // Todo lo demás requiere Token
+                        .anyRequest().authenticated()
+                )
 
-                // El resto de la app queda protegida por defecto
-                .anyRequest().authenticated()
-            )
+                // 4. El modo "Ligero" para los JWT
+                .sessionManagement(session -> session
+                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+                )
 
-            // 4. GESTIÓN DE SESIÓN (Sin estado, usamos Tokens)
-            .sessionManagement(session -> session
-                .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-            )
-
-            // 5. FILTROS Y PROVEEDORES
-            .authenticationProvider(authenticationProvider)
-            .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+                // 5. Conectamos los motores
+                .authenticationProvider(authenticationProvider)
+                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }
 
-    // Bean para que Angular pueda hablar con Spring
+    // Bean para configurar qué orígenes permitimos (Angular)
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        
-        // Orígenes permitidos (4200 es el principal)
-        configuration.setAllowedOrigins(Arrays.asList(
-            "http://localhost:4200", 
-            "http://localhost:4020"
-        ));
-        
-        // Métodos permitidos
+        configuration.setAllowedOrigins(Arrays.asList("http://localhost:4200")); // Origen de tu Angular
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-        
-        // Cabeceras permitidas
-        configuration.setAllowedHeaders(Arrays.asList("*"));
-        
-        // Permitir credenciales (cookies, auth headers)
+        configuration.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type"));
         configuration.setAllowCredentials(true);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();

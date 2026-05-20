@@ -1,0 +1,33 @@
+<div class="p-6 bg-white rounded-xl shadow-sm border border-gray-100">
+  <h2 class="text-2xl font-bold mb-6 text-gray-800 flex items-center gap-2">
+    <i class="fa-solid fa-dumbbell text-red-800"></i> Nuestras Actividades
+  </h2>
+
+  <ul class="space-y-3">
+    <li *ngFor="let actividad of (actividades | async)" 
+        class="p-4 bg-gray-50 rounded-lg border border-gray-200 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all hover:shadow-md hover:bg-white">
+      
+      <div class="flex flex-col">
+        <span class="font-bold text-gray-800 text-lg">{{ actividad.nombre }}</span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        
+        <button (click)="modificarActividad(actividad)" 
+                class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 hover:text-red-900 transition-colors flex items-center gap-2"
+                title="Modificar actividad">
+          <i class="fa-solid fa-pen-to-square"></i>
+          <span class="hidden sm:inline">Modificar</span>
+        </button>
+
+        <button (click)="eliminarActividad(actividad.id)" 
+                class="px-4 py-2 text-sm font-medium text-red-700 bg-red-50 border border-red-200 rounded-lg hover:bg-red-600 hover:text-white transition-colors flex items-center gap-2"
+                title="Eliminar actividad">
+          <i class="fa-solid fa-trash-can"></i>
+          <span class="hidden sm:inline">Eliminar</span>
+        </button>
+        
+      </div>
+    </li>
+  </ul>
+</div>

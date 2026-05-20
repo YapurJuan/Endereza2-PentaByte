@@ -84,7 +84,7 @@ public class ReservaService {
         }
 
         // 4. Validar cupos
-        long cuposUsados = reservaRepository.countByTurnoIdAndActivaTrue(turnoid);
+        long cuposUsados = reservaRepository.countByTurnoIdAndActivoTrue(turnoid);
         if (cuposUsados >= turno.getCupo()) { 
             throw new RuntimeException("No hay cupos disponibles");
         }
@@ -102,7 +102,7 @@ public class ReservaService {
         reserva.setCliente(cliente);
         reserva.setCosto(actividadActual.getCosto());
         reserva.setAsistencia(false); 
-        reserva.setActiva(true);
+        reserva.setActivo(true);
 
         // 2. Lógica de créditos/reembolsos
         List<Reembolso> reembolsosDisponibles = reembolsoRepository.buscarCreditosDisponibles(cliente.getId());
@@ -153,7 +153,7 @@ public class ReservaService {
                 dto.setSalaNombre(reserva.getTurno().getSala().getNombre());
             }
         }
-        dto.setActiva(reserva.getActiva());
+        dto.setActivo(reserva.getActivo());
         // Lógica del código QR
         if (reserva.getEstadoPago() == EstadoPago.PAGO) {
             dto.setQrData("END2-RESERVA-" + reserva.getId());
@@ -238,11 +238,11 @@ public class ReservaService {
     }
 
     private void darDeBajaReserva(Cliente cliente, Reserva reserva) {
-        reserva.setActiva(false);
+        reserva.setActivo(false);
     }
 
     private void gestionarListaEsperaOCupo(Turno turno) {
-        long cuposUsados = reservaRepository.countByTurnoIdAndActivaTrue(turno.getId());
+        long cuposUsados = reservaRepository.countByTurnoIdAndActivoTrue(turno.getId());
 
         if (cuposUsados == turno.getCupo()) {
             
@@ -267,7 +267,7 @@ public class ReservaService {
         Turno turno = turnoRepository.findById(turnoId)
             .orElseThrow(() -> new EntityNotFoundException("El turno especificado no existe."));
 
-        long cuposUsados = reservaRepository.countByTurnoIdAndActivaTrue(turnoId);
+        long cuposUsados = reservaRepository.countByTurnoIdAndActivoTrue(turnoId);
         if (cuposUsados < turno.getCupo()) {
             throw new IllegalStateException("No es posible ingresar a la lista de espera. El turno cuenta con cupos disponibles para reservar.");
         }
@@ -316,7 +316,7 @@ public class ReservaService {
                 dto.setActividadNombre(reserva.getTurno().getActividad().getNombre());
                 dto.setEstadoPago(reserva.getEstadoPago());
                 dto.setId(reserva.getId()); 
-                dto.setActiva(reserva.getActiva());
+                dto.setActivo(reserva.getActivo());
             }
         }
         

@@ -11,6 +11,7 @@ import pentabyte.endereza2.dto.GenericResponseDTO;
 import pentabyte.endereza2.dto.ReservaRequestDTO;
 import pentabyte.endereza2.dto.ReservaDetalleDTO;
 import pentabyte.endereza2.service.ReservaService;
+import pentabyte.endereza2.repository.ReservaRepository;
 
 import java.util.List;
 
@@ -36,14 +37,15 @@ public class ReservaController {
     }
 
    // 2. Obtener detalle de reserva (PROTEGIDO CONTRA IDOR)
-    @GetMapping("/detalle/{id}")
+   @GetMapping("/detalle/{id}")
     public ResponseEntity<ReservaDetalleDTO> obtenerDetalle(
             @PathVariable Long id,
             @AuthenticationPrincipal UserDetails userDetails) {
-        
-        String dniUsuario = userDetails.getUsername(); 
-
-        ReservaDetalleDTO detalle = reservaService.obtenerDetalleReserva(id, dniUsuario);
+                
+        // Como usas un Global Exception Handler, el try-catch no es necesario.
+        // Si el servicio falla, la excepción volará hasta tu @ControllerAdvice.
+        String dni = userDetails.getUsername();
+        ReservaDetalleDTO detalle = reservaService.obtenerDetalleReserva(id, dni);
         
         return ResponseEntity.ok(detalle);
     }

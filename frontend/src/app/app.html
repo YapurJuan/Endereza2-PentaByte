@@ -1,9 +1,11 @@
+<!-- 1. El Navbar de tu compañero va arriba de todo -->
 <app-navbar></app-navbar>
 
-<main class="container-principal">
+<!-- 2. Contenedor principal donde Angular inyectará las páginas (Home, Registro, etc.) -->
+<main>
   <router-outlet></router-outlet>
 </main>
 
-<footer class="footer-penta">
-  <p>© 2026 Penta Byte - Gestión de Kinesiología</p>
-</footer>
+<!-- 3. El pie de página de Penta Byte queda abajo de todo -->
+
+<router-outlet></router-outlet>

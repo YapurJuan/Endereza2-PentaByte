@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize; // Import PreAuthorize
 import org.springframework.web.bind.annotation.*;
 import pentabyte.endereza2.entity.Actividad;
 import pentabyte.endereza2.service.ActividadService;
@@ -22,14 +23,30 @@ public class ActividadController {
         this.actividadService = actividadService;
     }
 
-    @GetMapping
+    // GET que pide Angular para llenar el selector
+    @GetMapping("/lista-actividades")
     public List<Actividad> getActividades() {
         return actividadService.listarTodas();
     }
 
     @PostMapping
+    @PreAuthorize("hasAuthority('ROL_ADMIN')")
     public ResponseEntity<Actividad> crear(@Valid @RequestBody Actividad actividad) {
         Actividad creada = actividadService.crearActividad(actividad);
         return new ResponseEntity<>(creada, HttpStatus.CREATED);
+    }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('ROL_ADMIN')")
+    public ResponseEntity<Actividad> actualizar(@PathVariable Long id, @Valid @RequestBody Actividad actividad) {
+        Actividad actualizada = actividadService.actualizarActividad(id, actividad);
+        return new ResponseEntity<>(actualizada, HttpStatus.OK);
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('ROL_ADMIN')")
+    public ResponseEntity<Void> eliminar(@PathVariable Long id) {
+        actividadService.eliminarActividad(id);
+        return ResponseEntity.noContent().build();
     }
 }

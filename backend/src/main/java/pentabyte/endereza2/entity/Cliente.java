@@ -33,7 +33,6 @@ public class Cliente {
 
     // Aquí está la relación. MySQL creará una columna llamada "persona_id"
     @OneToOne
-    @JsonIgnore
     @JoinColumn(name = "persona_id")
     private Persona persona;
 

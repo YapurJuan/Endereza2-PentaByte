@@ -8,6 +8,8 @@ import pentabyte.endereza2.enums.EstadoListaEspera;
 
 import java.util.*;
 
+import java.util.Optional;
+
 @Repository
 public interface ClienteRepository extends JpaRepository<Cliente, Long> {
 

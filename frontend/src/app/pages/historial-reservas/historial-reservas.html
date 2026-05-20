@@ -18,12 +18,12 @@
     
     <div class="tarjeta-reserva" 
          *ngFor="let reserva of misReservas"
-         [ngClass]="{'tarjeta-cancelada': !reserva.activa}">
+         [ngClass]="{'tarjeta-cancelada': !reserva.activo}">
       
       <div class="tarjeta-header">
         <div class="header-titulo">
           <h3 class="actividad-nombre">{{ reserva.actividadNombre }}</h3>
-          <span *ngIf="!reserva.activa" class="badge badge-cancelada">Cancelada</span>
+          <span *ngIf="!reserva.activo" class="badge badge-cancelada">Cancelada</span>
         </div>
         
         <span class="badge" 
@@ -43,7 +43,7 @@
       <div class="tarjeta-acciones">
         <button class="btn btn-detalle" (click)="abrirModalDetalle(reserva.id)">Ver Detalle</button>
         
-        <ng-container *ngIf="reserva.activa">
+        <ng-container *ngIf="reserva.activo">
           <button class="btn btn-pagar" *ngIf="reserva.estadoPago === 'NO_PAGO'" (click)="pagar(reserva.id)">
             Pagar
           </button>
@@ -104,8 +104,8 @@
       <p>
         <strong>Estado de la Reserva:</strong> 
         <span class="estado-texto" 
-              [ngClass]="reservaSeleccionada.activa ? 'estado-ok' : 'estado-error'">
-          {{ reservaSeleccionada.activa ? 'Activa' : 'Cancelada' }}
+              [ngClass]="reservaSeleccionada.activo ? 'estado-ok' : 'estado-error'">
+          {{ reservaSeleccionada.activo ? 'activo' : 'Cancelada' }}
         </span>
       </p>
     </div>
@@ -129,7 +129,7 @@
       <button class="btn btn-detalle" (click)="cerrarModalDetalle()">Cerrar</button>
       
       <button class="btn btn-pagar" 
-              *ngIf="reservaSeleccionada.activa && reservaSeleccionada.estadoPago === 'NO_PAGO'" 
+              *ngIf="reservaSeleccionada.activo && reservaSeleccionada.estadoPago === 'NO_PAGO'" 
               (click)="pagar(reservaSeleccionada.id); cerrarModalDetalle()">
         Ir a Pagar
       </button>

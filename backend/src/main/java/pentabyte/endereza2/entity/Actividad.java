@@ -1,6 +1,7 @@
 package pentabyte.endereza2.entity;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.Column;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -20,6 +21,7 @@ public class Actividad {
     @NotBlank(message = "El nombre no puede estar vacío")
     private String nombre;
     
+    @Column(columnDefinition = "TEXT")
     @NotBlank(message = "La descripción no puede estar vacía")
     private String descripcion;
     
@@ -30,4 +32,7 @@ public class Actividad {
     @NotNull(message = "El costo de suscripción es obligatorio")
     @PositiveOrZero(message = "El costo de suscripción no puede ser negativo")
     private Double costoSuscripcion;
+
+    @Column(nullable = false)
+    private boolean activo = true;
 }

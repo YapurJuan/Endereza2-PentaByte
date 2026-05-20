@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.*;
 
+import org.springframework.web.bind.annotation.CrossOrigin;
 import pentabyte.endereza2.service.ClienteService;
 import pentabyte.endereza2.entity.Cliente;
 import pentabyte.endereza2.repository.ClienteRepository;
@@ -28,10 +29,30 @@ public class ClienteController {
     private ClienteRepository clienteRepository;
 
     @PostMapping("/registrarse")
-    public ResponseEntity<GenericResponseDTO> registrarCliente(@RequestBody Cliente cliente) throws Exception {
-        // El servicio intenta hacer el registro
-        clienteService.registrarCliente(cliente);
+public ResponseEntity<Map<String, String>> registrarCliente(@RequestBody Cliente cliente) {
         
-        return ResponseEntity.status(HttpStatus.CREATED).body(GenericResponseDTO.success("Cliente registrado con éxito."));
+        // Creamos un Map que actuará como nuestro objeto JSON de respuesta
+        Map<String, String> respuesta = new HashMap<>();
+
+        try {
+            // El servicio intenta hacer el registro
+            clienteService.registrarCliente(cliente);
+            
+            // Si sale bien, armamos el JSON de éxito
+            respuesta.put("mensaje", "Cliente registrado con éxito.");
+            respuesta.put("estado", "OK");
+            
+            return ResponseEntity.status(HttpStatus.CREATED).body(respuesta);
+            
+        } catch (Exception e) {
+// Esto imprime la cascada de errores (Stacktrace) en la consola de tu Dell
+            e.printStackTrace(); 
+    
+    // Al usar e.toString(), si es un objeto nulo nos dirá "java.lang.NullPointerException" en vez de null
+            respuesta.put("error", e.toString()); 
+            respuesta.put("estado", "FALLO");
+    
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(respuesta);
+        }
     }    
 }

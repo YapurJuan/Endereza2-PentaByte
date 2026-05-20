@@ -22,27 +22,33 @@ import pentabyte.endereza2.entity.Persona;
 @RequestMapping("/api/dev")
 public class DevAuthController {
 
-    @Autowired
-    private JwtService jwtService;
-
-    @Autowired
-    private PersonaRepository personaRepository;
+    // Generamos una clave secreta temporal para firmar el token.
+    // (En producción, esta clave irá en el application.properties)
+    private final Key secretKey = Keys.secretKeyFor(SignatureAlgorithm.HS256);
 
     @PostMapping("/mock-login")
     public ResponseEntity<Map<String, String>> generarTokenSimulado() {
+        
+        // 1. Hardcodeamos los datos de un usuario que exista en tu BD
+        String emailSimulado = "sand@correo.com"; // Debe existir en tu BD para que luego los filtros no fallen
+        String rolSimulado = "ROL_CLIENTE";
+        
+        // 2. Establecemos el tiempo de vida del token (ej: 24 horas)
+        long tiempoExpiracion = 86400000;
 
-        // 1. Buscamos un usuario que exista en tu BD
-        String dniSimulado = "12345678"; 
-        Persona persona = personaRepository.findByDni(dniSimulado)
-                .orElseThrow(() -> new RuntimeException("Usuario de prueba no encontrado en la BD. Por favor, registrá uno con DNI 12345678."));
+        // 3. Construimos el JWT real
+        String token = Jwts.builder()
+                .setSubject(emailSimulado) // El "dueño" del token
+                .claim("rol", rolSimulado) // Información extra útil para el front
+                .setIssuedAt(new Date()) // Fecha de creación
+                .setExpiration(new Date(System.currentTimeMillis() + tiempoExpiracion)) // Fecha de muerte
+                .signWith(secretKey) // Firmamos criptográficamente
+                .compact();
 
-        // 2. Usamos el servicio oficial de JWT
-        String token = jwtService.generarToken(persona);
-
-        // 3. Armamos la respuesta
+        // 4. Armamos la respuesta en formato JSON
         Map<String, String> response = new HashMap<>();
         response.put("token", token);
-        response.put("mensaje", "Token de desarrollo REAL generado para " + persona.getNombre());
+        response.put("mensaje", "Token de desarrollo generado exitosamente para Penta Byte.");
 
         return ResponseEntity.ok(response);
     }

@@ -1,6 +1,12 @@
 package pentabyte.endereza2.exception;
 
 import pentabyte.endereza2.dto.GenericResponseDTO;
+import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -12,24 +18,56 @@ import java.util.Map;
 @ControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(ActividadExistenteException.class)
-    public ResponseEntity<GenericResponseDTO> handleActividadExistente(ActividadExistenteException ex) {
-        return new ResponseEntity<>(GenericResponseDTO.error(ex.getMessage()), HttpStatus.CONFLICT);
+    // Si lanzas 'ActividadYaExisteException', este método la captura
+	@ExceptionHandler(ActividadExistenteException.class)
+	public ResponseEntity<Map<String, String>> handleActividadExistente(ActividadExistenteException ex) {
+	    Map<String, String> error = new HashMap<>();
+	    error.put("message", ex.getMessage()); // Metemos el mensaje dentro de la clave "message"
+	    return new ResponseEntity<>(error, HttpStatus.CONFLICT);
+	}
+
+    @ExceptionHandler(EncargadoOcupadoException.class)
+    public ResponseEntity<String> handleEncargadoOcupado(EncargadoOcupadoException ex) {
+        // Devuelves el mensaje de tu excepción y un código 409 (Conflict)
+        return new ResponseEntity<>(ex.getMessage(), HttpStatus.CONFLICT);
     }
-    
-    @ExceptionHandler(CostoSuscripcionInvalidoException.class)
-    public ResponseEntity<GenericResponseDTO> handleCostoSuscripcionInvalido(CostoSuscripcionInvalidoException ex) {
-        return new ResponseEntity<>(GenericResponseDTO.error(ex.getMessage()), HttpStatus.BAD_REQUEST);
+	
+	@ExceptionHandler(SalaOcupadaException.class)
+    public ResponseEntity<String> handleSalaOcupada(SalaOcupadaException ex) {
+        // Devuelves el mensaje de tu excepción y un código 409 (Conflict)
+        return new ResponseEntity<>(ex.getMessage(), HttpStatus.CONFLICT);
+    }
+	
+	@ExceptionHandler(CupoInvalidoException.class)
+    public ResponseEntity<String> handleCupoInvalido(CupoInvalidoException ex) {
+        // Devuelves el mensaje de tu excepción y un código 409 (Conflict)
+        return new ResponseEntity<>(ex.getMessage(), HttpStatus.CONFLICT);
     }
 
-    @ExceptionHandler(RuntimeException.class)
-    public ResponseEntity<GenericResponseDTO> handleRuntimeException(RuntimeException ex) {
-        return new ResponseEntity<>(GenericResponseDTO.error(ex.getMessage()), HttpStatus.BAD_REQUEST);
-    }
+    // Si lanzas 'CostoSuscripcionInvalidoException', este método la captura
+	@ExceptionHandler(CostoSuscripcionInvalidoException.class)
+	public ResponseEntity<Map<String, String>> handleCostoSuscripcionInvalido(CostoSuscripcionInvalidoException ex) {
+	    Map<String, String> error = new HashMap<>();
+	    error.put("message", ex.getMessage());
+	    return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
+	}
+	
+	@ExceptionHandler(TurnoNoEncontradoException.class)
+    public ResponseEntity<Object> manejarTurnoNoEncontrado(TurnoNoEncontradoException ex) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("timestamp", LocalDateTime.now());
+        body.put("status", HttpStatus.NOT_FOUND.value());
+        body.put("error", "Not Found");
+        body.put("message", ex.getMessage());
 
-    @ExceptionHandler(Exception.class)
-    public ResponseEntity<GenericResponseDTO> handleGeneralException(Exception ex) {
-        return new ResponseEntity<>(GenericResponseDTO.error("Error interno del servidor: " + ex.getMessage()), HttpStatus.INTERNAL_SERVER_ERROR);
+        return new ResponseEntity<>(body, HttpStatus.NOT_FOUND); // Retorna un 404 real
+	}
+	
+	@ExceptionHandler(ActividadNoEncontradaException.class)
+    public ResponseEntity<Map<String, String>> handleActividadNoEncontrada(ActividadNoEncontradaException ex) {
+        Map<String, String> error = new HashMap<>();
+        error.put("message", ex.getMessage());
+        return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
     }
     
     @ExceptionHandler(MethodArgumentNotValidException.class)
