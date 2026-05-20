@@ -192,7 +192,7 @@ public class TurnoService {
     
     @Transactional
     @PreAuthorize("hasAuthority('ROL_ADMIN')")
-    public Turno crearTurno(TurnoDTO turnoBase) {
+    public TurnoDTO crearTurno(TurnoDTO turnoBase) {
     	//el turno llega solo con los ids entonces busco los objetos completos y los seteo
     	Sala salaReal = salaRepository.findById(turnoBase.getSalaId())
     			.orElseThrow(() -> new RuntimeException("Sala no encontrada"));
@@ -238,11 +238,11 @@ public class TurnoService {
             fechaActual = fechaActual.plusWeeks(1);
     	}
     	
-    	return primerTurnoCreado;
+    	return turnoBase;
     }
     
     private void validarYGuardar(Turno turno) {
-    	List<Turno> busqueda = turnoRepository.findByFechaHora(turno.getFechaHora());
+    	List<Turno> busqueda = turnoRepository.findByFechaHoraAndActivoTrue(turno.getFechaHora());
     	
     	if(!busqueda.isEmpty()) {
     		if(busqueda.stream().anyMatch(t -> !t.getId().equals(turno.getId()) && 

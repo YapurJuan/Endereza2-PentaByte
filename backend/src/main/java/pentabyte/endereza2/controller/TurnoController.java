@@ -30,8 +30,8 @@ public class TurnoController {
     }
     
     @PostMapping
-    public ResponseEntity<Turno> crear(@Valid @RequestBody TurnoDTO turno){
-    	Turno creado = turnoService.crearTurno(turno);
+    public ResponseEntity<TurnoDTO> crear(@Valid @RequestBody TurnoDTO turno){
+    	TurnoDTO creado = turnoService.crearTurno(turno);
     	return new ResponseEntity<>(creado, HttpStatus.CREATED);
     }
     

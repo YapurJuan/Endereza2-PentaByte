@@ -13,7 +13,7 @@ import java.util.List;
 
 @Repository
 public interface TurnoRepository extends JpaRepository<Turno,Long> {
-	public List<Turno> findByFechaHora(LocalDateTime fechaHora);
+	public List<Turno> findByFechaHoraAndActivoTrue(LocalDateTime fechaHora);
 
    List<Turno> findByActividadIdAndFechaHoraAfterOrderByFechaHoraAsc(Long actividadId, LocalDateTime fechaActual);
 

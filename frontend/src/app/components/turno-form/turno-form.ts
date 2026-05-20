@@ -67,8 +67,10 @@ export class TurnoFormComponent implements OnInit {
 
   cargarDatosIniciales() {
     this.reservaService.obtenerActividades().subscribe({
-      next: (data) => this.actividades = data,
-      error: (err) => console.error('Error al cargar actividades', err)
+      next: (data) => {
+        this.actividades = data; // Guardamos lo que responde Java
+      },
+      error: (err) => console.error('Error al cargar actividades desde Java:', err)
     });
 
     this.salaService.listarSalas().subscribe({
@@ -121,8 +123,17 @@ export class TurnoFormComponent implements OnInit {
       },
 
       error: (err) => {
-        // Captura las excepciones de tu backend (SalaOcupadaException, etc.)
-        const msg = err.error?.message || 'Error al crear la serie de turnos';
+        let msg = 'Error al crear la serie de turnos';
+        
+        if (err.status === 400 && typeof err.error === 'object') {
+          // Si es un error de validación de campos (mapa de errores)
+          const validationErrors = Object.values(err.error).join(', ');
+          msg = validationErrors || err.error?.message || msg;
+        } else if (err.error?.message) {
+          // Si es una excepción lógica (CupoInvalido, etc)
+          msg = err.error.message;
+        }
+
         this.toastr.error(msg, 'Error de Validación');
       }
     });
