@@ -103,7 +103,7 @@ public class TurnoService {
         LocalDateTime fechaOriginal = turnoBase.getFechaHora();
 
         // 2. Buscamos directamente por el groupId. Ya no dependemos de filtros manuales de sala, hora o día
-        List<Turno> ocurrencias = turnoRepository.findByGroupIdAndActivoTrueAndFechaHoraAfterOrderByFechaHoraAsc(
+         List<Turno> ocurrencias = turnoRepository.findByGroupIdAndActivoTrueAndFechaHoraAfterOrderByFechaHoraAsc(
                 turnoBase.getGroupId(), fechaOriginal.minusSeconds(1));
 
         // 3. Cargamos las nuevas entidades

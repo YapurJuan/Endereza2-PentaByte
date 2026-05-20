@@ -27,4 +27,11 @@ export class TurnoService { //export permite que este archivo se pueda usar en o
     findById(id: number): Observable<TurnoDTO> {
         return this.http.get<TurnoDTO>(`${this.apiUrl}/${id}`);
     }
+
+    listarTurnosPorActividad(idActividad: number): Observable<any[]> {
+        // 3. Usamos el this.http.get para disparar la petición externa
+        // Esto va a armar: http://localhost:8080/api/turnos/disponibles/1
+        return this.http.get<any[]>(`${this.apiUrl}/disponibles/${idActividad}`);
+    }
+
 }

@@ -11,7 +11,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.CrossOrigin;
-
 import pentabyte.endereza2.service.ClienteService;
 import pentabyte.endereza2.entity.Cliente;
 import pentabyte.endereza2.repository.ClienteRepository;
@@ -27,7 +26,7 @@ public class ClienteController {
     private ClienteRepository clienteRepository;
 
     @PostMapping("/registrarse")
-public ResponseEntity<Map<String, String>> registrarCliente(@RequestBody Cliente cliente) {
+    public ResponseEntity<Map<String, String>> registrarCliente(@RequestBody Cliente cliente) {
         
         // Creamos un Map que actuará como nuestro objeto JSON de respuesta
         Map<String, String> respuesta = new HashMap<>();

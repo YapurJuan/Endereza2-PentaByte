@@ -59,7 +59,6 @@ public class TurnoController {
         turnoService.eliminarOcurrencia(id);
     }
     
-    //Busco los turnos por actividad posteriores a mi fecha actual
     @GetMapping("/disponibles")
     public ResponseEntity<List<Turno>> obtenerTurnosDisponibles(@RequestParam Long actividadId) {
         // 1. Capturamos el momento exacto en el servidor
@@ -76,3 +75,4 @@ public class TurnoController {
     	return ResponseEntity.ok(turnoService.findTurnoById(id));
     }
 }
+

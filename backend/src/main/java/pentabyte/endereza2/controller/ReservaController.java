@@ -5,6 +5,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import pentabyte.endereza2.dto.ReservaDetalleDTO;
 import pentabyte.endereza2.service.ReservaService;
+import pentabyte.endereza2.repository.ReservaRepository;
 
 @RestController
 @RequestMapping("/api/reservas")
@@ -37,7 +38,18 @@ public class ReservaController {
             return ResponseEntity.badRequest().body("{\"error\": \"" + e.getMessage() + "\"}");
         }
     }
-    
+
+   /* @GetMapping("/listaReservas/{idCliente}")
+    public ResponseEntiy<?> listaReservas(@PathVariable Long idCliente){
+        try {
+         List<Reserva> reservasCliente = this.reservaService.getReservas(id);
+        return ResponseEntityt.ok(reservasCliente);
+        }
+        catch(Exception e){
+            return ResponseEntity.badRequest().body("error", e.getMessage() );
+        }
+    }
+    */
 }
 
 // Clase para el JSON de creación

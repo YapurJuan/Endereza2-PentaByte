@@ -14,6 +14,8 @@ import { CrearActividad } from './pages/crear-actividad/crear-actividad';
 import { authCrearActividadGuard } from './guards/auth-crear-actividad.guard';
 import { Component } from '@angular/core';
 import { TurnoFormComponent } from './components/turno-form/turno-form';
+import { AdministrarTurnos } from './components/administrar-turnos/administrar-turnos';
+
 export const routes: Routes = [
   { path: 'home', component: HomeComponent },
   { path: 'registro', component: RegistroClienteComponent },
@@ -31,6 +33,7 @@ export const routes: Routes = [
       
       // Declaramos las rutas hijas que coinciden con los routerLink de tu HTML
       { path: 'reservar', component: ReservaClienteComponent },
+      {path:'administrar-turnos',component:AdministrarTurnos},
       { path: 'detalle-reserva/:id', component: DetalleReservaComponent }, 
       { path: 'crear-actividad', component: CrearActividad }, // <-- Reemplazá por tu CrearActividadComponent
       { path: 'turnos/crear', component: TurnoFormComponent },          // Creación pura

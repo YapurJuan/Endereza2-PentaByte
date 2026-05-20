@@ -43,6 +43,8 @@ public class SecurityConfig {
                         //  Las rutas que no piden tokens:
                         .requestMatchers("/api/clientes/registrarse").permitAll()
                         .requestMatchers("/api/dev/mock-login").permitAll()
+                        .requestMatchers("/api/actividades/lista-actividades").permitAll()
+                        .requestMatchers("/api/turnos/disponibles/**").permitAll()
                         .requestMatchers("/api/auth/**").permitAll()
                         //Solo los administradores pueden hacer POST en las actividades
                         .requestMatchers(HttpMethod.POST, "/api/actividades/**").hasAuthority("ROL_ADMIN")
