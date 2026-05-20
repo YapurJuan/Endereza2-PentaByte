@@ -5,6 +5,8 @@ import lombok.*;
 
 import java.time.LocalDateTime;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 @Getter
 @Setter
 @Entity
@@ -17,6 +19,7 @@ public class Turno {
     private Integer cupo;
     private LocalDateTime fechaHora;
     
+    @JsonIgnore
     @ManyToOne
     @JoinColumn(name = "actividad_id")
     private Actividad actividad;

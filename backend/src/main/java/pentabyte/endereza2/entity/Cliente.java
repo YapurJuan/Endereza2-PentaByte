@@ -1,5 +1,7 @@
 package pentabyte.endereza2.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -31,6 +33,7 @@ public class Cliente {
 
     // Aquí está la relación. MySQL creará una columna llamada "persona_id"
     @OneToOne
+    @JsonIgnore
     @JoinColumn(name = "persona_id")
     private Persona persona;
 

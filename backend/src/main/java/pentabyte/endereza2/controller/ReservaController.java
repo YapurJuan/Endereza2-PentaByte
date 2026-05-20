@@ -12,6 +12,8 @@ import pentabyte.endereza2.dto.ReservaRequestDTO;
 import pentabyte.endereza2.dto.ReservaDetalleDTO;
 import pentabyte.endereza2.service.ReservaService;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/reservas")
 public class ReservaController {
@@ -21,46 +23,66 @@ public class ReservaController {
 
     // 1. Crear reservaCliente
     @PostMapping("/realizarReservaCliente")
-    public ResponseEntity<?> crearReserva(
+    public ResponseEntity<GenericResponseDTO> crearReserva(
             @RequestBody ReservaRequestDTO request,
             @AuthenticationPrincipal UserDetails userDetails) {
 
-        // saco el DNI (o email) del token
         String identificador = userDetails.getUsername(); 
         
-        // Le paso el identificador al service
-        String resultado = reservaService.reservaCliente(request.getTurnoId(), identificador);
+        // El servicio ya devuelve el DTO estructurado
+        GenericResponseDTO respuesta = reservaService.reservaCliente(request.getTurnoId(), identificador);
         
-        return ResponseEntity.ok(GenericResponseDTO.success(resultado));
+        return ResponseEntity.ok(respuesta);
     }
 
    // 2. Obtener detalle de reserva (PROTEGIDO CONTRA IDOR)
     @GetMapping("/detalle/{id}")
-    public ResponseEntity<?> obtenerDetalle(
+    public ResponseEntity<ReservaDetalleDTO> obtenerDetalle(
             @PathVariable Long id,
             @AuthenticationPrincipal UserDetails userDetails) {
         
-        // Sacamos el DNI del usuario que hace la petición
         String dniUsuario = userDetails.getUsername(); 
 
-        // Le pasamos el ID y el DNI al servicio para que verifique si es el dueño
         ReservaDetalleDTO detalle = reservaService.obtenerDetalleReserva(id, dniUsuario);
         
         return ResponseEntity.ok(detalle);
     }
+
     // 3. Cancelar reserva
     @PostMapping("/cancelar")
-    public ResponseEntity<?> cancelarReserva(
+    public ResponseEntity<GenericResponseDTO> cancelarReserva(
             @RequestBody CancelacionRequestDTO request,
             @AuthenticationPrincipal UserDetails userDetails) {
 
-        // Extraemos el DNI del usuario autenticado de la misma forma
         String identificador = userDetails.getUsername();
 
-        // Le pasamos el DTO con los datos de la cancelación y el DNI al service
-        String resultado = reservaService.cancelarReserva(request, identificador);
+        GenericResponseDTO respuesta = reservaService.cancelarReserva(request, identificador);
 
-        // Devolvemos el mensaje de éxito (con crédito o penalización) al frontend
-        return ResponseEntity.ok(GenericResponseDTO.success(resultado));
+        return ResponseEntity.ok(respuesta);
+    }
+
+    // 4. Ingresar a Lista de Espera (Corregido)
+    @PostMapping("/ingresarListaEspera")
+    public ResponseEntity<GenericResponseDTO> ingresarListaEspera(
+            @RequestBody ReservaRequestDTO request, // Cambiado para reusar el DTO que trae el turnoId
+            @AuthenticationPrincipal UserDetails userDetails) {
+
+        String identificador = userDetails.getUsername(); // Obtenemos el DNI por seguridad
+
+        // Llamamos al método correcto del servicio
+        GenericResponseDTO respuesta = reservaService.ingresarListaEspera(request.getTurnoId(), identificador);
+
+        return ResponseEntity.ok(respuesta);
+    }
+
+    @GetMapping("/mis-reservas")
+    public ResponseEntity<List<ReservaDetalleDTO>> obtenerMisReservas(
+            @AuthenticationPrincipal UserDetails userDetails) {
+        
+        String dniUsuario = userDetails.getUsername();
+
+        List<ReservaDetalleDTO> misReservas = reservaService.obtenerMisReservas(dniUsuario);
+
+        return ResponseEntity.ok(misReservas);
     }
 }

@@ -4,6 +4,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 import pentabyte.endereza2.entity.Reserva;
+import java.util.*;
 
 @Repository
 public interface ReservaRepository extends JpaRepository<Reserva,Long> {
@@ -17,6 +18,9 @@ public interface ReservaRepository extends JpaRepository<Reserva,Long> {
     // 3. El método viejo que tenías con la query manual (por si lo usás en otra parte)
     @Query("SELECT CASE WHEN COUNT(r) > 0 THEN true ELSE false END FROM Reserva r WHERE r.turno.id = :turnoId AND r.cliente.id = :clienteId")
     boolean existsByTurnoIdAndClienteId(Long turnoId, Long clienteId);
+
+    List<Reserva> findByClienteId(Long clienteId);
+
 
     
 }

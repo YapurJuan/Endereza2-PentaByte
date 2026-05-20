@@ -7,6 +7,8 @@ import pentabyte.endereza2.enums.EstadoPago;
 import java.util.HashSet;
 import java.util.Set;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 @Getter
 @Setter
 @Entity
@@ -28,7 +30,7 @@ public class Reserva {
         this.activa = true;
     }
 }
-
+    @JsonIgnore
     @ManyToOne
     @JoinColumn(name = "cliente_id")
     private Cliente cliente;
