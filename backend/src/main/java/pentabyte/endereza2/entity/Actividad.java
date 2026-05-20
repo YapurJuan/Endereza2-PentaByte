@@ -7,6 +7,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.validation.constraints.*;
 import lombok.Data;
+import java.math.BigDecimal;
 
 @Data
 @Entity
@@ -25,9 +26,9 @@ public class Actividad {
     
     @NotNull(message = "El costo es obligatorio")
     @Positive(message = "El costo debe ser un número positivo")
-    private Double costo;
+    private BigDecimal costo;
     
     @NotNull(message = "El costo de suscripción es obligatorio")
     @PositiveOrZero(message = "El costo de suscripción no puede ser negativo")
-    private Double costoSuscripcion;
+    private BigDecimal costoSuscripcion;
 }

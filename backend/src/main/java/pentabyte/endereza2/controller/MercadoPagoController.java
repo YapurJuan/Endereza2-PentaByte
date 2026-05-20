@@ -1,37 +1,273 @@
 package pentabyte.endereza2.controller;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.mercadopago.resources.payment.Payment;
 
 import pentabyte.endereza2.dto.PagoResponseDTO;
-import pentabyte.endereza2.dto.PagoRequestDTO;
-import pentabyte.endereza2.dto.DetalleCobroDTO;
-import pentabyte.endereza2.entity.Actividad;
+import pentabyte.endereza2.entity.Reserva;
+import pentabyte.endereza2.entity.Suscripcion;
+import pentabyte.endereza2.enums.EstadoPago;
+import pentabyte.endereza2.repository.PagoRepository;
+import pentabyte.endereza2.repository.ReservaRepository;
+import pentabyte.endereza2.repository.SuscripcionRepository;
 import pentabyte.endereza2.service.MercadoPagoService;
-import pentabyte.endereza2.service.CalculadoraPagosService;
 
 @RestController
 @RequestMapping("/api/pagos")
 @CrossOrigin(origins = "http://localhost:4200") // Para que Angular no rebote por CORS
 public class MercadoPagoController {
 	private final MercadoPagoService mercadoPagoService;
-    private final CalculadoraPagosService calculadoraPagosService;
+    private final ReservaRepository reservaRepository; // Agregamos el repositorio de reservas
+    private final SuscripcionRepository suscripcionRepository;
+    private final PagoRepository pagoRepository;
     
-    @Autowired
-    public MercadoPagoController(MercadoPagoService mercadoPagoService, CalculadoraPagosService calculadoraPagosService) {
+    public MercadoPagoController(MercadoPagoService mercadoPagoService, ReservaRepository reservaRepository, SuscripcionRepository suscripcionRepository, PagoRepository pagoRepository) {
         this.mercadoPagoService = mercadoPagoService;
-        this.calculadoraPagosService = calculadoraPagosService;
+        this.reservaRepository = reservaRepository;
+        this.suscripcionRepository = suscripcionRepository;
+        this.pagoRepository = pagoRepository;
     }
-    @PostMapping("/crear-preferencia/{idActividad}")
-    public ResponseEntity<PagoResponseDTO> crearPreferencia(@RequestBody PagoRequestDTO pedido) {
+    @PostMapping("/generar-link/{idReserva}")
+    public ResponseEntity<?> generarLinkPagoReserva(@PathVariable Long idReserva) {
 
-    	DetalleCobroDTO detalleCalculado = calculadoraPagosService.calcularMonto(pedido);
+        Optional<Reserva> reservaOpt = reservaRepository.findById(idReserva);
+        if (reservaOpt.isEmpty()) {
+            return ResponseEntity.badRequest().body("Reserva no encontrada");
+        }
+        Reserva reserva = reservaOpt.get();
 
-        //  Le pedimos al servicio de Mercado Pago que genere la preferencia (ID y Link)
-        PagoResponseDTO respuesta = mercadoPagoService.crearPreferenciaPago(detalleCalculado);
+        // Siempre cobramos exactamente lo que falta para llegar a PAGO
+        BigDecimal montoACobrar = reserva.getMontoRestante(); 
+        if (montoACobrar.compareTo(BigDecimal.ZERO) <= 0) {
+            return ResponseEntity.badRequest().body("Esta reserva ya está pagada al 100%.");
+        }
 
-        //  Devolvemos el DTO con estado 200 OK
+        String tituloCobro = "Reserva #" + reserva.getId() + " - " + reserva.getTurno().getActividad().getNombre();
+
+        // Mandamos el prefijo "RES-"
+        PagoResponseDTO respuesta = mercadoPagoService.crearPreferenciaPago(
+                tituloCobro, 
+                montoACobrar, 
+                "RES-" + reserva.getId() 
+        );
+
         return ResponseEntity.ok(respuesta);
+    }
+ // =========================================================================
+    // ENDPOINT PARA GENERAR LINK DE PACK DE CLASES (Múltiples Reservas)
+    // =========================================================================
+    @PostMapping("/generar-link-pack")
+    public ResponseEntity<?> generarLinkPagoPack(
+            @RequestBody List<Long> idsReservas,
+            @RequestParam(defaultValue = "false") boolean esSena) {
+
+        List<Reserva> reservasPack = reservaRepository.findAllById(idsReservas);
+
+        if (reservasPack.isEmpty()) {
+            return ResponseEntity.badRequest().body("No se encontraron las reservas indicadas.");
+        }
+
+        // 1. Simplificamos: Como es la creación inicial, todas están en NO_PAGO
+        BigDecimal costoTotal = reservasPack.stream()
+                .filter(r -> r.getEstadoPago() == EstadoPago.NO_PAGO) 
+                .map(Reserva::getMontoRestante) // O getCosto(), el que prefieras
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        if (costoTotal.compareTo(BigDecimal.ZERO) <= 0) {
+            return ResponseEntity.badRequest().body("Este pack ya no tiene saldo a pagar.");
+        }
+
+        BigDecimal montoACobrar = costoTotal;
+        String tituloCobro = "Pack de " + reservasPack.size() + " clases";
+
+        if (esSena) {
+            // 2. Seguridad matemática: Redondeamos hacia arriba para evitar crasheos si hay centavos impares
+            montoACobrar = costoTotal.divide(new BigDecimal("2"), java.math.RoundingMode.HALF_UP);
+            tituloCobro = "SEÑA - " + tituloCobro;
+        }
+
+        String refIds = reservasPack.stream()
+                .map(r -> String.valueOf(r.getId()))
+                .collect(Collectors.joining("-"));
+
+        PagoResponseDTO respuesta = mercadoPagoService.crearPreferenciaPago(
+                tituloCobro, 
+                montoACobrar, 
+                "PACK-" + refIds 
+        );
+
+        return ResponseEntity.ok(respuesta);
+    }
+    // =========================================================================
+    // 2. ENDPOINT PARA GENERAR LINK DE LA SUSCRIPCIÓN MENSUAL
+    // =========================================================================
+    @PostMapping("/generar-link-suscripcion/{idSuscripcion}")
+    public ResponseEntity<?> generarLinkPagoSuscripcion(
+            @PathVariable Long idSuscripcion,
+            @RequestParam(defaultValue = "false") boolean esSena) { 
+            
+        Suscripcion suscripcion = suscripcionRepository.findById(idSuscripcion).orElseThrow();
+        List<Reserva> reservasHijas = reservaRepository.findBySuscripcionId(suscripcion.getId());
+
+        // 1. Simplificamos el filtro (solo NO_PAGO porque están recién creadas)
+        BigDecimal costoTotal = reservasHijas.stream()
+                .filter(r -> r.getEstadoPago() == EstadoPago.NO_PAGO) 
+                .map(Reserva::getMontoRestante) 
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        if (costoTotal.compareTo(BigDecimal.ZERO) <= 0) {
+            return ResponseEntity.badRequest().body("Esta suscripción ya no tiene saldo a pagar.");
+        }
+
+        // --- LÓGICA DE SEÑA ---
+        BigDecimal montoACobrar = costoTotal;
+        String tituloCobro = "Suscripción Mensual #" + suscripcion.getId() + " - " + suscripcion.getCliente().getPersona().getNombre();
+        
+        if (esSena) {
+            // 2. Seguridad matemática: Redondeamos para evitar el ArithmeticException
+            montoACobrar = costoTotal.divide(new BigDecimal("2"), java.math.RoundingMode.HALF_UP);
+            tituloCobro = "SEÑA - " + tituloCobro;
+        }
+
+        PagoResponseDTO respuesta = mercadoPagoService.crearPreferenciaPago(
+                tituloCobro, 
+                montoACobrar, 
+                "SUS-" + suscripcion.getId() 
+        );
+        
+        return ResponseEntity.ok(respuesta);
+    }
+    @PostMapping("/webhook")
+    public ResponseEntity<?> recibirNotificacionMercadoPago(@RequestBody Map<String, Object> notificacion) {
+        try {
+            String tipo = (String) notificacion.get("type");
+            
+            if ("payment".equals(tipo)) {
+                Map<String, Object> data = (Map<String, Object>) notificacion.get("data");
+                Long idPayment = Long.valueOf((String) data.get("id"));
+
+                Payment pagoMP = mercadoPagoService.obtenerDetallePago(idPayment);
+
+                if ("approved".equals(pagoMP.getStatus())) {
+                    String referencia = pagoMP.getExternalReference();
+                    
+                    // ¡CLAVE! Traemos cuánta plata real entró en este pago
+                    BigDecimal dineroIngresado = pagoMP.getTransactionAmount(); 
+                    
+                    if (referencia != null && referencia.startsWith("RES-")) {
+                        // ==========================================
+                        // 1. CASO RESERVA INDIVIDUAL (Suelto o Deuda)
+                        // ==========================================
+                        Long idReserva = Long.valueOf(referencia.split("-")[1]);
+                        Reserva reserva = reservaRepository.findById(idReserva).orElseThrow();
+                        
+                        // Creamos el pago y se lo asignamos
+                        pentabyte.endereza2.entity.Pago nuevoPago = new pentabyte.endereza2.entity.Pago();
+                        nuevoPago.setMonto(dineroIngresado);
+                        pagoRepository.save(nuevoPago); // Guardamos en BD primero
+                        reserva.getPagos().add(nuevoPago);
+                        
+                        // Evaluamos si alcanzó para pagar todo o si quedó seña
+                        if (reserva.getMontoRestante().compareTo(BigDecimal.ZERO) <= 0) {
+                            reserva.setEstadoPago(EstadoPago.PAGO);
+                        } else {
+                            reserva.setEstadoPago(EstadoPago.SENIADO); 
+                        }
+                        
+                        reservaRepository.save(reserva);
+                        System.out.println("Reserva " + idReserva + " procesada. Quedó en: " + reserva.getEstadoPago());
+
+                    } else if (referencia != null && referencia.startsWith("PACK-")) {
+                        // ==========================================
+                        // 2. CASO PACK (Múltiples clases)
+                        // ==========================================
+                        String[] partes = referencia.split("-");
+                        List<Long> idsReservas = new ArrayList<>();
+                        for (int i = 1; i < partes.length; i++) {
+                            idsReservas.add(Long.valueOf(partes[i]));
+                        }
+                        
+                        List<Reserva> reservasPack = reservaRepository.findAllById(idsReservas);
+                        aplicarEfectoCascada(reservasPack, dineroIngresado); // Repartimos la plata
+                        System.out.println("Pack cobrado. Plata distribuida entre reservas: " + idsReservas);
+
+                    } else if (referencia != null && referencia.startsWith("SUS-")) {
+                        // ==========================================
+                        // 3. CASO SUSCRIPCIÓN
+                        // ==========================================
+                        Long idSuscripcion = Long.valueOf(referencia.split("-")[1]);
+                        List<Reserva> reservasHijas = reservaRepository.findBySuscripcionId(idSuscripcion);
+                        Suscripcion suscripcion = suscripcionRepository.findById(idSuscripcion).orElseThrow();
+                        // Ya no tocamos al "Padre" (Suscripción), solo repartimos entre los hijos
+                        aplicarEfectoCascada(reservasHijas, dineroIngresado);
+                        boolean todasPagas = reservasHijas.stream()
+                                .allMatch(r -> r.getEstadoPago() == EstadoPago.PAGO);
+                        
+                        if (todasPagas) {
+                            suscripcion.setEstadoPago(EstadoPago.PAGO);
+                        } else {
+                            suscripcion.setEstadoPago(EstadoPago.SENIADO);
+                        }
+                        
+                        suscripcionRepository.save(suscripcion);
+                        System.out.println("Suscripción " + idSuscripcion + " cobrada. Plata distribuida.");
+                    }
+                }
+            }
+            return ResponseEntity.ok().build();
+
+        } catch (Exception e) {
+            System.err.println("Error procesando Webhook: " + e.getMessage());
+            return ResponseEntity.ok().build();
+        }
+    }
+
+    // =================================================================================
+    // MÉTODO AUXILIAR: EL "EFECTO CASCADA" (Reparte el dinero hasta quedarse sin saldo)
+    // =================================================================================
+    private void aplicarEfectoCascada(List<Reserva> reservas, BigDecimal dineroDisponible) {
+        for (Reserva reserva : reservas) {
+            if (dineroDisponible.compareTo(BigDecimal.ZERO) <= 0) {
+                break; // Se nos acabó el presupuesto que entró por Mercado Pago
+            }
+            
+            BigDecimal deudaReserva = reserva.getMontoRestante();
+            
+            if (deudaReserva.compareTo(BigDecimal.ZERO) > 0) {
+                // Pagamos la deuda entera, o lo que nos quede de saldo (lo que sea menor)
+                BigDecimal aPagar = dineroDisponible.min(deudaReserva);
+                
+                pentabyte.endereza2.entity.Pago nuevoPago = new pentabyte.endereza2.entity.Pago();
+                nuevoPago.setMonto(aPagar);
+                pagoRepository.save(nuevoPago); // Asumimos que tenés este repositorio
+                
+                reserva.getPagos().add(nuevoPago);
+                dineroDisponible = dineroDisponible.subtract(aPagar); // Descontamos de la billetera virtual
+                
+                // Actualizamos el estado de esta reserva particular
+                if (reserva.getMontoRestante().compareTo(BigDecimal.ZERO) <= 0) {
+                    reserva.setEstadoPago(EstadoPago.PAGO);
+                } else {
+                    reserva.setEstadoPago(EstadoPago.SENIADO);
+                }
+            }
+        }
+        // Guardamos todo el lote de reservas actualizadas
+        reservaRepository.saveAll(reservas);
     }
 }

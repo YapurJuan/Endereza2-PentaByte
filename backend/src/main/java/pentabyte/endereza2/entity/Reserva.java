@@ -6,6 +6,8 @@ import pentabyte.endereza2.enums.EstadoPago;
 
 import java.util.HashSet;
 import java.util.Set;
+import java.util.stream.*;
+import java.math.BigDecimal;
 
 @Data
 @Entity
@@ -18,7 +20,7 @@ public class Reserva {
     @Enumerated(EnumType.STRING)
     private EstadoPago estadoPago; // "Pago", "NoPago", "Señado"
 
-    private Double costo;
+    private BigDecimal costo;
     private Boolean asistencia;
 
     @ManyToOne
@@ -41,4 +43,19 @@ public class Reserva {
     @JoinColumn(name = "suscripcion_id", nullable = true)
     // nullable = true representa el (0,1): la reserva puede no tener suscripción
     private Suscripcion suscripcion;
+    
+    public BigDecimal getMontoPagado() {
+        if (this.pagos == null || this.pagos.isEmpty()) {
+            return BigDecimal.ZERO;
+        }
+        return this.pagos.stream()
+                         .map(Pago::getMonto)
+                         .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+    public BigDecimal getMontoRestante() {
+        if (this.costo == null) {
+            return BigDecimal.ZERO;
+        }
+        return this.costo.subtract(getMontoPagado());
+    }
 }

@@ -6,6 +6,7 @@ import lombok.Data;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
+import java.math.BigDecimal;
 
 @Data
 @Entity
@@ -16,7 +17,7 @@ public class Pago {
     private Long id;
 
     private LocalDateTime fechaHora;
-    private Double monto;
+    private BigDecimal monto;
 
     @ManyToOne
     @JoinColumn(name = "cliente_id")

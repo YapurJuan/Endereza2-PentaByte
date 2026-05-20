@@ -14,6 +14,7 @@ public class ListaEspera {
     private Long id;
 
     private LocalDateTime fechaHora;
+    private boolean prioridadAlta;
 
     @ManyToOne
     @JoinColumn(name = "cliente_id")
@@ -22,4 +23,8 @@ public class ListaEspera {
     @ManyToOne
     @JoinColumn(name = "turno_id")
     private Turno turno;
+    @PrePersist
+    protected void onCreate() {
+        this.fechaHora = LocalDateTime.now(); // Te automatiza setear la fecha/hora actual
+    }
 }

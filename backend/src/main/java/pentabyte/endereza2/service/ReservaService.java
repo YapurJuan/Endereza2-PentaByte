@@ -1,24 +1,30 @@
 package pentabyte.endereza2.service;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import pentabyte.endereza2.repository.ReservaRepository;
-import pentabyte.endereza2.repository.TurnoRepository;
-import pentabyte.endereza2.repository.ClienteRepository;
-import pentabyte.endereza2.repository.ReembolsoRepository;
-
-import pentabyte.endereza2.entity.Turno;
 import pentabyte.endereza2.dto.ReservaDetalleDTO;
 import pentabyte.endereza2.entity.Actividad;
-import pentabyte.endereza2.entity.Reserva;
-import pentabyte.endereza2.entity.Cliente; 
+import pentabyte.endereza2.entity.Cliente;
+import pentabyte.endereza2.entity.Penalizacion;
 import pentabyte.endereza2.entity.Reembolso;
-import pentabyte.endereza2.enums.EstadoPago; 
+import pentabyte.endereza2.entity.Reserva;
+import pentabyte.endereza2.entity.Turno;
+import pentabyte.endereza2.enums.EstadoPago;
+import pentabyte.endereza2.repository.ClienteRepository;
+import pentabyte.endereza2.repository.PenalizacionRepository;
+import pentabyte.endereza2.repository.ReembolsoRepository;
+import pentabyte.endereza2.repository.ReservaRepository;
+import pentabyte.endereza2.repository.SuscripcionRepository;
+import pentabyte.endereza2.repository.TurnoRepository;
 
-import java.util.List;
-import java.util.Optional;
 
 @Service
 public class ReservaService {
@@ -34,6 +40,15 @@ public class ReservaService {
 
     @Autowired
     private ReembolsoRepository reembolsoRepository;
+    private final PenalizacionRepository penalizacionRepository;
+    private final SuscripcionRepository suscripcionRepository;
+    
+    public ReservaService(ReservaRepository reservaRepository, ClienteRepository clienteRepository, PenalizacionRepository penalizacionRepository, SuscripcionRepository suscripcionRepository) { 
+    		this.reservaRepository = reservaRepository;
+    		this.clienteRepository = clienteRepository;
+    		this.penalizacionRepository = penalizacionRepository;
+    		this.suscripcionRepository = suscripcionRepository;
+    }
 
     @Transactional
     public String reservaCliente(Long turnoid, Long clienteId) {
@@ -50,7 +65,7 @@ public class ReservaService {
        }
         // 2. Validar si hay cupos disponibles para este turn
         long cuposUsados = reservaRepository.countByTurnoId(turnoid);
-        if (cuposUsados > turno.getCupo()) { 
+        if (cuposUsados >= turno.getCupo()) { 
             throw new RuntimeException("No hay cupos disponibles");
         }
 
@@ -62,7 +77,7 @@ public class ReservaService {
         Reserva reserva = new Reserva();
         reserva.setTurno(turno);
         reserva.setCliente(cliente);
-
+        reserva.setCosto(actividadActual.getCosto());
         // 5. Obtener los créditos del cliente que no han sido utilizadas
         List<Reembolso> reembolsosDisponibles = reembolsoRepository.buscarCreditosDisponibles(clienteId);
 
@@ -86,8 +101,76 @@ public class ReservaService {
             reservaRepository.save(reserva);
             return "Reserva registrada con éxito. Pendiente de pago.";
         }
+        
     } 
+    @Transactional
+    public String reservaPackCliente(List<Long> turnosIds, Long clienteId) {
+        if (turnosIds == null || turnosIds.size() < 2) {
+            throw new RuntimeException("Un pack debe contener al menos 2 turnos");
+        }
 
+        Cliente cliente = clienteRepository.findById(clienteId)
+                .orElseThrow(() -> new RuntimeException("Cliente no encontrado"));
+
+        // 1. Validar cupos de todos los turnos antes de hacer nada
+        List<Turno> turnosAAsignar = new ArrayList<>();
+        for (Long id : turnosIds) {
+            Turno t = turnoRepository.findById(id)
+                    .orElseThrow(() -> new RuntimeException("Turno no encontrado: " + id));
+            
+            long cuposUsados = reservaRepository.countByTurnoId(id);
+            if (cuposUsados >= t.getCupo()) {
+                throw new RuntimeException("El turno " + t.getId() + " ya no tiene cupos disponibles.");
+            }
+            turnosAAsignar.add(t);
+        }
+
+        // 2. Revisar si el cliente tiene una penalización ACTIVA
+        boolean tienePenalizacionActiva = penalizacionRepository.existsByClienteIdAndActivaTrue(clienteId);
+
+        // 3. Calcular el porcentaje de descuento
+        double porcentajeDescuento = 0.0;
+        
+        if (tienePenalizacionActiva) {
+            // Regla: Si está penalizado, no hay beneficio de descuento
+            porcentajeDescuento = 0.0;
+            
+            // ¡Regla de negocio! "para dejar de estar activa tenes que reservar un pack y ahi se cambia el estado"
+            // Buscamos la penalización activa y la marcamos como usada/inactiva
+            Penalizacion p = penalizacionRepository.findByClienteIdAndActivaTrue(clienteId);
+            p.setActiva(false);
+            p.setFechaFin(LocalDateTime.now());
+            penalizacionRepository.save(p);
+        } else {
+            // Si no está penalizado, aplicamos los beneficios del pack
+            if (turnosAAsignar.size() == 2) {
+                porcentajeDescuento = 0.10; // 10%
+            } else if (turnosAAsignar.size() >= 3) {
+                porcentajeDescuento = 0.20; // 20%
+            }
+        }
+
+        // 4. Crear las reservas individuales aplicando el precio prorrateado
+        for (Turno turno : turnosAAsignar) {
+BigDecimal precioBaseActividad = turno.getActividad().getCosto(); 
+            
+            // Conversión del descuento a BigDecimal y multiplicación correcta
+            BigDecimal multiplicador = BigDecimal.valueOf(1.0 - porcentajeDescuento);
+            BigDecimal precioConDescuento = precioBaseActividad.multiply(multiplicador);
+
+            Reserva reserva = new Reserva();
+            reserva.setTurno(turno);
+            reserva.setCliente(cliente);
+            reserva.setCosto(precioConDescuento); // <-- Cada reserva nace con SU precio rebajado guardado
+            reserva.setEstadoPago(EstadoPago.NO_PAGO); // Nacen sin pagar para ir a Mercado Pago juntas
+            
+            reservaRepository.save(reserva);
+        }
+
+        return "Pack de " + turnosAAsignar.size() + " clases reservado con éxito.";
+    }
+    
+    
     public ReservaDetalleDTO obtenerDetallePorId(Long id) {
     // 1. Buscamos la reserva. Si no existe, lanzamos error.
     Reserva reserva = reservaRepository.findById(id)
@@ -121,8 +204,6 @@ public class ReservaService {
     }
 
     return dto;
-}
-
-
-
+    }
+    
 }
