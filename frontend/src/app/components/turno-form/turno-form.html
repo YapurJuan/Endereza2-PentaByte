@@ -5,14 +5,33 @@
     </h2>
 
     <form [formGroup]="turnoForm" (ngSubmit)="onSubmit()" class="space-y-4">
-      <div>
-        <label for="fechaHora" class="block text-sm font-medium text-gray-700 mb-1">Fecha y Hora de Inicio</label>
-        <input type="datetime-local" id="fechaHora"
-            formControlName="fechaHora"
-            class="w-full p-3 border rounded-md bg-gray-50 text-gray-800 focus:outline-none focus:ring-2 
-                   border-gray-400 focus:border-[#e30613] focus:ring-[#e30613]/70">
-        <div *ngIf="fechaHoraCtrl?.invalid && (fechaHoraCtrl?.dirty || fechaHoraCtrl?.touched)" class="text-red-500 text-xs mt-1">
-          <span *ngIf="turnoForm.get('fechaHora')?.errors?.['required']">* La fecha y hora son obligatorias.</span>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label for="fecha" class="block text-sm font-medium text-gray-700 mb-1">Fecha de Inicio</label>
+          <input type="date" id="fecha"
+                [min]="minFecha"
+                formControlName="fecha"
+                class="w-full p-3 border rounded-md bg-gray-50 text-gray-800 focus:outline-none focus:ring-2 
+                        border-gray-400 focus:border-[#e30613] focus:ring-[#e30613]/70">
+          
+          <div *ngIf="fechaCtrl?.invalid && (fechaCtrl?.dirty || fechaCtrl?.touched)" class="text-red-500 text-xs mt-1">
+            <span class="block" *ngIf="fechaCtrl?.errors?.['required']">* La fecha es obligatoria.</span>
+            <span class="block" *ngIf="fechaCtrl?.errors?.['finDeSemana']">* Solo se pueden programar turnos de Lunes a Viernes.</span>
+          </div>
+        </div>
+
+        <div>
+          <label for="hora" class="block text-sm font-medium text-gray-700 mb-1">Hora de Inicio</label>
+          <input type="time" id="hora"
+                min="08:00" max="19:00"
+                formControlName="hora"
+                class="w-full p-3 border rounded-md bg-gray-50 text-gray-800 focus:outline-none focus:ring-2 
+                        border-gray-400 focus:border-[#e30613] focus:ring-[#e30613]/70">
+          
+          <div *ngIf="horaCtrl?.invalid && (horaCtrl?.dirty || horaCtrl?.touched)" class="text-red-500 text-xs mt-1">
+            <span class="block" *ngIf="horaCtrl?.errors?.['required']">* La hora es obligatoria.</span>
+            <span class="block" *ngIf="horaCtrl?.errors?.['horarioInvalido']">* El horario de Endereza2 es de 08:00 a 19:00 hs.</span>
+          </div>
         </div>
       </div>
 
