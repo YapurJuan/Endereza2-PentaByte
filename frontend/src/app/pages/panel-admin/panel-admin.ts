@@ -15,7 +15,7 @@ export class PanelAdmin {
 
   constructor(
     private authService: AuthService,
-    private router: Router
+    public router: Router
   ) {}
 
   cerrarSesion() {
