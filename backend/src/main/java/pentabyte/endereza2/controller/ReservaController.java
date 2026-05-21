@@ -1,12 +1,9 @@
 package pentabyte.endereza2.controller;
-<<<<<<< HEAD
 import org.springframework.security.access.prepost.PreAuthorize;
-=======
 
 import java.util.List;
 import java.util.Map;
 
->>>>>>> 10294896f96cb4d2caa774b810ee9b3e86d58d1f
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -24,15 +21,11 @@ import pentabyte.endereza2.dto.GenericResponseDTO;
 import pentabyte.endereza2.dto.ReservaDetalleDTO;
 import pentabyte.endereza2.dto.ReservaRequestDTO;
 import pentabyte.endereza2.service.ReservaService;
-<<<<<<< HEAD
 import pentabyte.endereza2.repository.ReservaRepository;
 import java.util.List;
 import java.util.Map;
 import pentabyte.endereza2.entity.Reserva;
 import pentabyte.endereza2.dto.ReservaPendiente;
-=======
-
->>>>>>> 10294896f96cb4d2caa774b810ee9b3e86d58d1f
 @RestController
 @RequestMapping("/api/reservas")
 public class ReservaController {
@@ -99,7 +92,6 @@ public class ReservaController {
         }
     }
 
-<<<<<<< HEAD
     @PreAuthorize("hasAnyAuthority('ROL_SECRETARIO', 'ROL_ADMIN')")
     @GetMapping("/listaReservas/{dni}")
     public ResponseEntity<?> listaReservas(@PathVariable  String dni) {
@@ -111,8 +103,7 @@ public class ReservaController {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
     }
-    
-=======
+
     // ====================================================================================
     // 3. Cancelar Reserva
     // ====================================================================================
@@ -165,7 +156,6 @@ public class ReservaController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("mensaje", e.getMessage()));
         }
     }
->>>>>>> 10294896f96cb4d2caa774b810ee9b3e86d58d1f
 }
 
 // ====================================================================================

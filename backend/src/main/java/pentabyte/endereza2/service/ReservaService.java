@@ -26,27 +26,23 @@ import pentabyte.endereza2.entity.Reembolso;
 import pentabyte.endereza2.enums.EstadoPago; 
 import pentabyte.endereza2.repository.PersonaRepository;
 import pentabyte.endereza2.dto.ReservaPendiente;
-import java.util.List;
-import java.util.Optional;
 import pentabyte.endereza2.entity.Cancelacion;
-import pentabyte.endereza2.entity.Cliente;
 import pentabyte.endereza2.entity.ListaEspera;
 import pentabyte.endereza2.entity.Penalizacion;
-import pentabyte.endereza2.entity.Reembolso;
-import pentabyte.endereza2.entity.Reserva;
 import pentabyte.endereza2.entity.Turno;
 import pentabyte.endereza2.enums.EstadoListaEspera;
-import pentabyte.endereza2.enums.EstadoPago;
 import pentabyte.endereza2.enums.TipoReembolso;
 import pentabyte.endereza2.repository.CancelacionRepository;
 import pentabyte.endereza2.repository.ClienteRepository;
 import pentabyte.endereza2.repository.ListaEsperaRepository;
 import pentabyte.endereza2.repository.PenalizacionRepository;
-import pentabyte.endereza2.repository.PersonaRepository;
 import pentabyte.endereza2.repository.ReembolsoRepository;
 import pentabyte.endereza2.repository.ReservaRepository;
 import pentabyte.endereza2.repository.SuscripcionRepository;
 import pentabyte.endereza2.repository.TurnoRepository;
+
+
+
 
 @Service
 public class ReservaService {
@@ -70,8 +66,6 @@ public class ReservaService {
     private CancelacionRepository cancelacionRepository;
     @Autowired
     private ListaEsperaRepository listaEsperaRepository;
-    @Autowired
-    private PersonaRepository personaRepository;
 
     // =================================================================================
     // 1. CREACIÓN DE RESERVA INDIVIDUAL (Fusionado: Seguridad + MercadoPago)
@@ -169,11 +163,11 @@ public class ReservaService {
             turnosAAsignar.add(t);
         }
 
-        boolean tienePenalizacionActiva = penalizacionRepository.existsByClienteIdAndActivaTrue(cliente.getId());
+        boolean tienePenalizacionActiva = penalizacionRepository.existsByClienteIdAndActivoTrue(cliente.getId());
         double porcentajeDescuento = 0.0;
         
         if (tienePenalizacionActiva) {
-            Penalizacion p = penalizacionRepository.findByClienteIdAndActivaTrue(cliente.getId());
+            Penalizacion p = penalizacionRepository.findByClienteIdAndActivoTrue(cliente.getId());
             p.setActivo(false);
             p.setFechaFin(LocalDateTime.now());
             penalizacionRepository.save(p);

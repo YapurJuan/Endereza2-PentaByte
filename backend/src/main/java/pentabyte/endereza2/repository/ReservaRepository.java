@@ -22,7 +22,6 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
 
     boolean existsByActivoTrueAndTurnoIdAndClienteId(Long turnoId, Long clienteId);
 
-    List<Reserva> findByClienteId(Long clienteId);
 
     //JOIN FETCH precarga las relaciones conflictivas
     @Query("SELECT DISTINCT r FROM Reserva r " +
