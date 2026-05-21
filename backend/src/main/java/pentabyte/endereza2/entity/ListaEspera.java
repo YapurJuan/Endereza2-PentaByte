@@ -14,7 +14,9 @@ public class ListaEspera {
     private Long id;
 
     private LocalDateTime fechaHora;
-    private boolean prioridadAlta;
+    @ManyToOne
+    @JoinColumn(name = "suscripcion_id", nullable = true)
+    private Suscripcion suscripcion;
 
     @ManyToOne
     @JoinColumn(name = "cliente_id")
@@ -27,4 +29,9 @@ public class ListaEspera {
     protected void onCreate() {
         this.fechaHora = LocalDateTime.now(); // Te automatiza setear la fecha/hora actual
     }
+ // Método "helper" opcional pero súper útil para mantener tu código limpio
+    public boolean tienePrioridadAlta() {
+        return this.suscripcion != null;
+    }
 }
+

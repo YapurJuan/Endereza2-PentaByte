@@ -15,12 +15,16 @@ import java.util.List;
 public interface TurnoRepository extends JpaRepository<Turno,Long> {
 	public List<Turno> findByFechaHora(LocalDateTime fechaHora);
 
-   List<Turno> findByActividadIdAndFechaHoraAfterOrderByFechaHoraAsc(Long actividadId, LocalDateTime fechaActual);
-   List<Turno> findByActividadIdAndFechaHoraBetween(Long actividadId, LocalDateTime inicio, LocalDateTime fin);
-   List<Turno> findByFechaHoraBetween(LocalDateTime inicio, LocalDateTime fin);
+	List<Turno> findByActividadIdAndActivoTrueAndFechaHoraAfterOrderByFechaHoraAsc(Long actividadId, LocalDateTime fechaActual);
+   List<Turno> findByActividadIdAndFechaHoraBetweenAndActivoTrue(Long actividadId, LocalDateTime inicio, LocalDateTime fin);
+   List<Turno> findByFechaHoraBetweenAndActivoTrue(LocalDateTime inicio, LocalDateTime fin);
     // Buscar por grupo de recurrencia trayendo solo los activos
-    List<Turno> findByGroupIdAndActivoTrueAndFechaHoraAfterOrderByFechaHoraAsc(String groupId, LocalDateTime fecha);
+   List<Turno> findByGroupIdAndActivoTrueAndFechaHoraAfterOrderByFechaHoraAsc(String groupId, LocalDateTime fecha);
 
    boolean existsBySalaIdAndFechaHoraAndIdNot(Long salaId, LocalDateTime fechaHora, Long id);
+// 1. Busca los turnos habituales (mismo grupo) que estén activos en el mes
+   List<Turno> findByGroupIdAndActivoTrueAndFechaHoraBetween(String groupId, LocalDateTime inicio, LocalDateTime fin);
 
+   // 2. Busca los turnos para sugerir alternativas (misma actividad) activos en el mes
+   List<Turno> findByActividadIdAndActivoTrueAndFechaHoraBetween(Long actividadId, LocalDateTime inicio, LocalDateTime fin);
 }

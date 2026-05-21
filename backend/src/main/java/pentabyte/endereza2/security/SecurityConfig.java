@@ -54,7 +54,11 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.DELETE, "/api/turnos/**").hasAuthority("ROL_ADMIN")
                         //Pero quizás los pacientes necesitan hacer GET para ver los disponibles
                         .requestMatchers(HttpMethod.GET, "/api/turnos/**").authenticated()
+                     // 🔓 EL WEBHOOK SIEMPRE ABIERTO (Para que Mercado Pago pueda entrar)
+                        .requestMatchers("/api/pagos/webhook").permitAll() 
 
+                        // 🔒 EL RESTO PROTEGIDO (Para que el usuario necesite su Token)
+                        .requestMatchers("/api/pagos/**").authenticated()
                         // Todo lo demás requiere Token
                         .anyRequest().authenticated()
                 )

@@ -22,7 +22,9 @@ public class Pago {
     @ManyToOne
     @JoinColumn(name = "cliente_id")
     private Cliente cliente;
-
+    @ManyToOne
+    @JoinColumn(name = "suscripcion_id", nullable = true)
+    private Suscripcion suscripcion;
     @ManyToMany(mappedBy = "pagos")
     private Set<Reserva> reservas = new HashSet<>();
 }

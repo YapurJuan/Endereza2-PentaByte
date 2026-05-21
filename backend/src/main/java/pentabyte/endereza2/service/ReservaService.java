@@ -3,7 +3,9 @@ package pentabyte.endereza2.service;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,22 +53,29 @@ public class ReservaService {
     }
 
     @Transactional
-    public String reservaCliente(Long turnoid, Long clienteId) {
-        // 1. Buscar el turno y su actividad
+    public Map<String, Object> reservaCliente(Long turnoid, Long clienteId) {
+        // 1. Buscar el turno y validar borrado lógico
         Turno turno = turnoRepository.findById(turnoid)
                 .orElseThrow(() -> new RuntimeException("Turno no encontrado"));
+                
+        if (!turno.getActivo() || !turno.getActividad().isActivo()) {
+            throw new RuntimeException("Este turno o actividad ya no se encuentra disponible.");
+        }
         
         Actividad actividadActual = turno.getActividad();
 
-         //1.2 Validad si ya tengo una reserva para este turno
+        // 1.2 Validar si ya tengo una reserva para este turno
+        // OJO: Asegurate de que este método en el Repositorio valide "AndActivoTrue" 
+        // o que tengas el @SQLRestriction en la entidad Reserva.
         boolean yaReservado = reservaRepository.existsByTurnoIdAndClienteId(turnoid, clienteId);
         if (yaReservado) {
-            throw new RuntimeException("Ya tienes una reserva para este turno");
-       }
-        // 2. Validar si hay cupos disponibles para este turn
-        long cuposUsados = reservaRepository.countByTurnoId(turnoid);
+            throw new RuntimeException("Ya tenés una reserva activa para este turno.");
+        }
+
+        // 2. Validar si hay cupos disponibles
+        long cuposUsados = reservaRepository.countByTurnoIdAndActivoTrue(turnoid);
         if (cuposUsados >= turno.getCupo()) { 
-            throw new RuntimeException("No hay cupos disponibles");
+            throw new RuntimeException("No hay cupos disponibles para este turno.");
         }
 
         // 3. Buscar al cliente
@@ -78,33 +87,39 @@ public class ReservaService {
         reserva.setTurno(turno);
         reserva.setCliente(cliente);
         reserva.setCosto(actividadActual.getCosto());
-        // 5. Obtener los créditos del cliente que no han sido utilizadas
-        List<Reembolso> reembolsosDisponibles = reembolsoRepository.buscarCreditosDisponibles(clienteId);
+        
+        Map<String, Object> respuesta = new HashMap<>();
 
+        // 5. Lógica de Reembolsos
+        List<Reembolso> reembolsosDisponibles = reembolsoRepository.buscarCreditosDisponibles(clienteId);
         Optional<Reembolso> creditoValido = reembolsosDisponibles.stream()
             .filter(r -> r.getReserva() != null && 
                          r.getReserva().getTurno().getActividad().getId().equals(actividadActual.getId()))
             .findFirst();
 
         if (creditoValido.isPresent()) {
-
             Reembolso r = creditoValido.get();
             r.setUtilizado(true); 
             reembolsoRepository.save(r);
             
             reserva.setEstadoPago(EstadoPago.PAGO);
             reservaRepository.save(reserva);
-            return "Reserva registrada y pagada con crédito (Actividad: " + actividadActual.getNombre() + ")";
+            
+            respuesta.put("mensaje", "Reserva registrada y pagada con crédito a favor.");
         } else {
-
             reserva.setEstadoPago(EstadoPago.NO_PAGO);
             reservaRepository.save(reserva);
-            return "Reserva registrada con éxito. Pendiente de pago.";
+            
+            respuesta.put("mensaje", "Reserva registrada con éxito. Pendiente de pago.");
         }
         
-    } 
+        // ¡DEVOLVEMOS EL ID AL FRONTEND!
+        respuesta.put("reservaId", reserva.getId());
+        return respuesta;
+    }
+     
     @Transactional
-    public String reservaPackCliente(List<Long> turnosIds, Long clienteId) {
+    public Map<String, Object> reservaPackCliente(List<Long> turnosIds, Long clienteId) {
         if (turnosIds == null || turnosIds.size() < 2) {
             throw new RuntimeException("Un pack debe contener al menos 2 turnos");
         }
@@ -112,13 +127,17 @@ public class ReservaService {
         Cliente cliente = clienteRepository.findById(clienteId)
                 .orElseThrow(() -> new RuntimeException("Cliente no encontrado"));
 
-        // 1. Validar cupos de todos los turnos antes de hacer nada
+        // 1. Validar cupos y estado lógico de todos los turnos antes de hacer nada
         List<Turno> turnosAAsignar = new ArrayList<>();
         for (Long id : turnosIds) {
             Turno t = turnoRepository.findById(id)
                     .orElseThrow(() -> new RuntimeException("Turno no encontrado: " + id));
             
-            long cuposUsados = reservaRepository.countByTurnoId(id);
+            if (!t.getActivo() || !t.getActividad().isActivo()) {
+                throw new RuntimeException("El turno " + t.getId() + " ya no se encuentra disponible.");
+            }
+            
+            long cuposUsados = reservaRepository.countByTurnoIdAndActivoTrue(id);
             if (cuposUsados >= t.getCupo()) {
                 throw new RuntimeException("El turno " + t.getId() + " ya no tiene cupos disponibles.");
             }
@@ -132,17 +151,12 @@ public class ReservaService {
         double porcentajeDescuento = 0.0;
         
         if (tienePenalizacionActiva) {
-            // Regla: Si está penalizado, no hay beneficio de descuento
             porcentajeDescuento = 0.0;
-            
-            // ¡Regla de negocio! "para dejar de estar activa tenes que reservar un pack y ahi se cambia el estado"
-            // Buscamos la penalización activa y la marcamos como usada/inactiva
             Penalizacion p = penalizacionRepository.findByClienteIdAndActivaTrue(clienteId);
             p.setActiva(false);
             p.setFechaFin(LocalDateTime.now());
             penalizacionRepository.save(p);
         } else {
-            // Si no está penalizado, aplicamos los beneficios del pack
             if (turnosAAsignar.size() == 2) {
                 porcentajeDescuento = 0.10; // 10%
             } else if (turnosAAsignar.size() >= 3) {
@@ -150,60 +164,71 @@ public class ReservaService {
             }
         }
 
-        // 4. Crear las reservas individuales aplicando el precio prorrateado
+        // 4. Crear las reservas y RECOLECTAR SUS IDs
+        List<Long> idsReservasCreadas = new ArrayList<>();
+        BigDecimal multiplicador = BigDecimal.valueOf(1.0 - porcentajeDescuento);
+
         for (Turno turno : turnosAAsignar) {
-BigDecimal precioBaseActividad = turno.getActividad().getCosto(); 
-            
-            // Conversión del descuento a BigDecimal y multiplicación correcta
-            BigDecimal multiplicador = BigDecimal.valueOf(1.0 - porcentajeDescuento);
+            BigDecimal precioBaseActividad = turno.getActividad().getCosto(); 
             BigDecimal precioConDescuento = precioBaseActividad.multiply(multiplicador);
 
             Reserva reserva = new Reserva();
             reserva.setTurno(turno);
             reserva.setCliente(cliente);
-            reserva.setCosto(precioConDescuento); // <-- Cada reserva nace con SU precio rebajado guardado
-            reserva.setEstadoPago(EstadoPago.NO_PAGO); // Nacen sin pagar para ir a Mercado Pago juntas
+            reserva.setCosto(precioConDescuento); 
+            reserva.setEstadoPago(EstadoPago.NO_PAGO); 
             
-            reservaRepository.save(reserva);
+            reserva = reservaRepository.save(reserva);
+            
+            // Guardamos el ID recién generado por la base de datos
+            idsReservasCreadas.add(reserva.getId());
+            
+
         }
 
-        return "Pack de " + turnosAAsignar.size() + " clases reservado con éxito.";
+        // 5. Armar la respuesta para Angular
+        Map<String, Object> respuesta = new HashMap<>();
+        respuesta.put("mensaje", "Pack de " + turnosAAsignar.size() + " clases reservado con éxito.");
+        respuesta.put("reservaIds", idsReservasCreadas); // ¡EL FRONTEND AHORA TIENE LOS IDs!
+
+        return respuesta;
     }
-    
     
     public ReservaDetalleDTO obtenerDetallePorId(Long id) {
-    // 1. Buscamos la reserva. Si no existe, lanzamos error.
-    Reserva reserva = reservaRepository.findById(id)
-            .orElseThrow(() -> new RuntimeException("Reserva no encontrada con ID: " + id));
+        // 1. Buscamos la reserva
+        Reserva reserva = reservaRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Reserva no encontrada con ID: " + id));
 
-    // 2. Creamos el DTO y empezamos a pasarle los datos
-    ReservaDetalleDTO dto = new ReservaDetalleDTO();
-    dto.setId(reserva.getId());
-    dto.setEstadoPago(reserva.getEstadoPago());
-
-    // 3. Obtenemos datos del turno, actividad y sala (con chequeo de nulos por seguridad)
-    if (reserva.getTurno() != null) {
-        dto.setFechaHora(reserva.getTurno().getFechaHora());
-        
-        if (reserva.getTurno().getActividad() != null) {
-            dto.setActividadNombre(reserva.getTurno().getActividad().getNombre());
+        // Validación de borrado lógico
+        if (!reserva.isActivo()) {
+            throw new RuntimeException("Esta reserva ha sido cancelada.");
         }
-        
-        if (reserva.getTurno().getSala() != null) {
-            dto.setSalaNombre(reserva.getTurno().getSala().getNombre());
+
+        // 2. Creamos el DTO y empezamos a pasarle los datos
+        ReservaDetalleDTO dto = new ReservaDetalleDTO();
+        dto.setId(reserva.getId());
+        dto.setEstadoPago(reserva.getEstadoPago());
+
+        // 3. Obtenemos datos del turno, actividad y sala 
+        if (reserva.getTurno() != null) {
+            dto.setFechaHora(reserva.getTurno().getFechaHora());
+            
+            if (reserva.getTurno().getActividad() != null) {
+                dto.setActividadNombre(reserva.getTurno().getActividad().getNombre());
+            }
+            
+            if (reserva.getTurno().getSala() != null) {
+                dto.setSalaNombre(reserva.getTurno().getSala().getNombre());
+            }
         }
-    }
 
-    // 4. Lógica de los Criterios de Aceptación
-    // Escenario 1: Si está PAGO, mandamos el dato para el QR
-    if (reserva.getEstadoPago() == EstadoPago.PAGO) {
-        dto.setQrData("END2-RESERVA-" + reserva.getId());
-    } else {
-        // Escenario 2: Si no está pago, mandamos null
-        dto.setQrData(null);
-    }
+        // 4. Lógica de los Criterios de Aceptación
+        if (reserva.getEstadoPago() == EstadoPago.PAGO) {
+            dto.setQrData("END2-RESERVA-" + reserva.getId());
+        } else {
+            dto.setQrData(null);
+        }
 
-    return dto;
+        return dto;
     }
-    
 }

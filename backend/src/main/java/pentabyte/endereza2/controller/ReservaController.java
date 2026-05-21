@@ -29,10 +29,14 @@ public class ReservaController {
     public ResponseEntity<?> crearReserva(@RequestBody ReservaRequest request) {
         try {
             Long clienteIdLogueado = 1L; 
-            String resultado = reservaService.reservaCliente(request.getTurnoId(), clienteIdLogueado);
-            return ResponseEntity.ok("{\"mensaje\": \"" + resultado + "\"}");
+            // Ahora recibimos el Map directo desde el service
+            Map<String, Object> resultado = reservaService.reservaCliente(request.getTurnoId(), clienteIdLogueado);
+            
+            // Spring Boot transforma este Map en un JSON hermoso automáticamente
+            return ResponseEntity.ok(resultado);
         } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body("{\"error\": \"" + e.getMessage() + "\"}");
+            // Mandamos el error también en formato JSON para que Angular lo lea fácil
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
     }
 
@@ -44,17 +48,17 @@ public class ReservaController {
             ReservaDetalleDTO detalle = reservaService.obtenerDetallePorId(id);
             return ResponseEntity.ok(detalle);
         } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body("{\"error\": \"" + e.getMessage() + "\"}");
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
     }
     @PostMapping("/pack")
     public ResponseEntity<?> reservarPack(@RequestBody ReservaPackRequest request) {
         try {
-            Long clienteIdLogueado = 1L; // Mantenemos tu misma lógica de sesión
-            String resultado = reservaService.reservaPackCliente(request.getTurnosIds(), clienteIdLogueado);
+            Long clienteIdLogueado = 1L; 
+            // Recibimos el Map con el mensaje y la lista de IDs
+            Map<String, Object> resultado = reservaService.reservaPackCliente(request.getTurnosIds(), clienteIdLogueado);
             
-            // Usamos Map.of que es más seguro que concatenar Strings para armar JSONs
-            return ResponseEntity.ok(Map.of("mensaje", resultado));
+            return ResponseEntity.ok(resultado);
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }

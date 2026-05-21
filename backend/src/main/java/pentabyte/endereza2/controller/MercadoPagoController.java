@@ -50,16 +50,22 @@ public class MercadoPagoController {
             return ResponseEntity.badRequest().body("Reserva no encontrada");
         }
         Reserva reserva = reservaOpt.get();
-
-        // Siempre cobramos exactamente lo que falta para llegar a PAGO
+        
+        // HILANDO FINO: Validaciones de borrado lógico
+        if (reserva.getTurno() == null || !reserva.getTurno().getActivo()) {
+            return ResponseEntity.badRequest().body("El turno asociado a esta reserva fue cancelado.");
+        }
+        if (!reserva.getTurno().getActividad().isActivo()) {
+            return ResponseEntity.badRequest().body("La actividad de esta reserva ya no está disponible.");
+        }
+        
         BigDecimal montoACobrar = reserva.getMontoRestante(); 
         if (montoACobrar.compareTo(BigDecimal.ZERO) <= 0) {
-            return ResponseEntity.badRequest().body("Esta reserva ya está pagada al 100%.");
+            return ResponseEntity.badRequest().body("Esta reserva ya está pagada al 100% (o pertenece a una suscripción).");
         }
 
         String tituloCobro = "Reserva #" + reserva.getId() + " - " + reserva.getTurno().getActividad().getNombre();
 
-        // Mandamos el prefijo "RES-"
         PagoResponseDTO respuesta = mercadoPagoService.crearPreferenciaPago(
                 tituloCobro, 
                 montoACobrar, 
@@ -78,14 +84,24 @@ public class MercadoPagoController {
 
         List<Reserva> reservasPack = reservaRepository.findAllById(idsReservas);
 
-        if (reservasPack.isEmpty()) {
-            return ResponseEntity.badRequest().body("No se encontraron las reservas indicadas.");
+        // =========================================================================
+        // HILANDO FINO: Filtramos las reservas que hayan sido dadas de baja 
+        // o cuyos turnos/actividades hayan sido cancelados por el administrador.
+        // =========================================================================
+        List<Reserva> reservasValidas = reservasPack.stream()
+                // .filter(Reserva::isActivo) // <-- Descomentalo si NO usaste @SQLRestriction en Reserva
+                .filter(r -> r.getTurno() != null && r.getTurno().getActivo())
+                .filter(r -> r.getTurno().getActividad() != null && r.getTurno().getActividad().isActivo())
+                .toList();
+
+        if (reservasValidas.isEmpty()) {
+            return ResponseEntity.badRequest().body("Las reservas indicadas fueron canceladas o los turnos ya no están disponibles.");
         }
 
-        // 1. Simplificamos: Como es la creación inicial, todas están en NO_PAGO
-        BigDecimal costoTotal = reservasPack.stream()
+        // 1. Usamos la lista LIMPIA (reservasValidas) para sumar la plata
+        BigDecimal costoTotal = reservasValidas.stream()
                 .filter(r -> r.getEstadoPago() == EstadoPago.NO_PAGO) 
-                .map(Reserva::getMontoRestante) // O getCosto(), el que prefieras
+                .map(Reserva::getMontoRestante) 
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         if (costoTotal.compareTo(BigDecimal.ZERO) <= 0) {
@@ -93,15 +109,17 @@ public class MercadoPagoController {
         }
 
         BigDecimal montoACobrar = costoTotal;
-        String tituloCobro = "Pack de " + reservasPack.size() + " clases";
+        // 2. Actualizamos el título para que refleje la cantidad real de clases a cobrar
+        String tituloCobro = "Pack de " + reservasValidas.size() + " clases";
 
         if (esSena) {
-            // 2. Seguridad matemática: Redondeamos hacia arriba para evitar crasheos si hay centavos impares
+            // Seguridad matemática: Redondeamos hacia arriba
             montoACobrar = costoTotal.divide(new BigDecimal("2"), java.math.RoundingMode.HALF_UP);
             tituloCobro = "SEÑA - " + tituloCobro;
         }
 
-        String refIds = reservasPack.stream()
+        // 3. Mandamos a Mercado Pago SOLO los IDs de las reservas válidas
+        String refIds = reservasValidas.stream()
                 .map(r -> String.valueOf(r.getId()))
                 .collect(Collectors.joining("-"));
 
@@ -122,25 +140,23 @@ public class MercadoPagoController {
             @RequestParam(defaultValue = "false") boolean esSena) { 
             
         Suscripcion suscripcion = suscripcionRepository.findById(idSuscripcion).orElseThrow();
-        List<Reserva> reservasHijas = reservaRepository.findBySuscripcionId(suscripcion.getId());
-
-        // 1. Simplificamos el filtro (solo NO_PAGO porque están recién creadas)
-        BigDecimal costoTotal = reservasHijas.stream()
-                .filter(r -> r.getEstadoPago() == EstadoPago.NO_PAGO) 
-                .map(Reserva::getMontoRestante) 
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-        if (costoTotal.compareTo(BigDecimal.ZERO) <= 0) {
-            return ResponseEntity.badRequest().body("Esta suscripción ya no tiene saldo a pagar.");
+        
+        // HILANDO FINO: Verificamos el borrado lógico
+        if (!suscripcion.isActivo()) {
+            return ResponseEntity.badRequest().body("Esta suscripción fue dada de baja.");
         }
 
-        // --- LÓGICA DE SEÑA ---
-        BigDecimal montoACobrar = costoTotal;
+        // ¡MAGIA! Ya no iteramos sobre las reservas. La suscripción sabe su deuda.
+        BigDecimal montoACobrar = suscripcion.getMontoRestante();
+
+        if (montoACobrar.compareTo(BigDecimal.ZERO) <= 0) {
+            return ResponseEntity.badRequest().body("Esta suscripción ya está pagada al 100%.");
+        }
+
         String tituloCobro = "Suscripción Mensual #" + suscripcion.getId() + " - " + suscripcion.getCliente().getPersona().getNombre();
         
         if (esSena) {
-            // 2. Seguridad matemática: Redondeamos para evitar el ArithmeticException
-            montoACobrar = costoTotal.divide(new BigDecimal("2"), java.math.RoundingMode.HALF_UP);
+            montoACobrar = montoACobrar.divide(new BigDecimal("2"), java.math.RoundingMode.HALF_UP);
             tituloCobro = "SEÑA - " + tituloCobro;
         }
 
@@ -208,24 +224,28 @@ public class MercadoPagoController {
 
                     } else if (referencia != null && referencia.startsWith("SUS-")) {
                         // ==========================================
-                        // 3. CASO SUSCRIPCIÓN
+                    	// 3. CASO SUSCRIPCIÓN (¡Refactorizado!)
                         // ==========================================
                         Long idSuscripcion = Long.valueOf(referencia.split("-")[1]);
-                        List<Reserva> reservasHijas = reservaRepository.findBySuscripcionId(idSuscripcion);
                         Suscripcion suscripcion = suscripcionRepository.findById(idSuscripcion).orElseThrow();
-                        // Ya no tocamos al "Padre" (Suscripción), solo repartimos entre los hijos
-                        aplicarEfectoCascada(reservasHijas, dineroIngresado);
-                        boolean todasPagas = reservasHijas.stream()
-                                .allMatch(r -> r.getEstadoPago() == EstadoPago.PAGO);
                         
-                        if (todasPagas) {
+                        // 1. Creamos el pago asociado directamente al padre
+                        pentabyte.endereza2.entity.Pago nuevoPago = new pentabyte.endereza2.entity.Pago();
+                        nuevoPago.setMonto(dineroIngresado);
+                        nuevoPago.setSuscripcion(suscripcion); // <-- Nueva relación
+                        pagoRepository.save(nuevoPago); 
+                        
+                        suscripcion.getPagos().add(nuevoPago);
+                        
+                        // 2. Evaluamos el estado usando el saldo restante
+                        if (suscripcion.getMontoRestante().compareTo(BigDecimal.ZERO) <= 0) {
                             suscripcion.setEstadoPago(EstadoPago.PAGO);
                         } else {
                             suscripcion.setEstadoPago(EstadoPago.SENIADO);
                         }
                         
                         suscripcionRepository.save(suscripcion);
-                        System.out.println("Suscripción " + idSuscripcion + " cobrada. Plata distribuida.");
+                        System.out.println("Suscripción " + idSuscripcion + " cobrada. Estado actual: " + suscripcion.getEstadoPago());
                     }
                 }
             }

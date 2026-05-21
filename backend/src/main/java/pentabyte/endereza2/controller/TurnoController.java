@@ -66,7 +66,7 @@ public class TurnoController {
         LocalDateTime ahora = LocalDateTime.now();
         
         // 2. Buscamos los turnos posteriores a mi fecha actual 
-        List<Turno> turnos = turnoRepository.findByActividadIdAndFechaHoraAfterOrderByFechaHoraAsc(actividadId, ahora);
+        List<Turno> turnos = turnoRepository.findByActividadIdAndActivoTrueAndFechaHoraAfterOrderByFechaHoraAsc(actividadId, ahora);
         
         return ResponseEntity.ok(turnos);
     }

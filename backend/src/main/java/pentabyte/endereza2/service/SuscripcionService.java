@@ -8,9 +8,10 @@ import java.time.YearMonth;
 import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
+import java.util.Set;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -60,130 +61,148 @@ public class SuscripcionService {
         LocalDateTime inicioMes = mesDestino.atDay(1).atStartOfDay();
         LocalDateTime finMes = mesDestino.atEndOfMonth().atTime(23, 59, 59);
         
-        List<Turno> todosLosTurnosDelMes = turnoRepository.findByFechaHoraBetween(inicioMes, finMes);
-        List<Turno> turnosMismaActividad = todosLosTurnosDelMes.stream()
-                .filter(t -> t.getActividad().getId().equals(turnoBase.getActividad().getId()))
-                .toList();
+        // ¡MAGIA PURA! Traemos solo los habituales usando el group_id
+        List<Turno> habituales = turnoRepository.findByGroupIdAndActivoTrueAndFechaHoraBetween(
+                turnoBase.getGroupId(), inicioMes, finMes);
         
         SuscripcionDraftDTO draft = new SuscripcionDraftDTO();
         draft.setMesNombre(mesDestino.getMonth().name());
         draft.setMesNumero(mesDestino.getMonthValue());
-        draft.setCostoClaseSuscripcion(BigDecimal.valueOf(turnoBase.getActividad().getCostoSuscripcion().doubleValue()));
+        draft.setCostoClaseSuscripcion(turnoBase.getActividad().getCostoSuscripcion());
         
+        // Calculamos las fechas ideales exactas
         List<LocalDate> fechasIdeales = new ArrayList<>();
         LocalDate diaAux = mesDestino.atDay(1);
-        
-     // Buscamos el primer día del mes que coincida con el día de la semana del turno base
         while (diaAux.getDayOfWeek() != turnoBase.getFechaHora().getDayOfWeek()) {
             diaAux = diaAux.plusDays(1);
         }
-        // Sumamos todas las fechas de ese día en el mes
         while (diaAux.getMonth() == mesDestino.getMonth()) {
             fechasIdeales.add(diaAux);
             diaAux = diaAux.plusWeeks(1);
         }
 
-        // REGLA 3: Clasificamos (Habituales encontrados vs. Ausencias)
-        List<Turno> habituales = new ArrayList<>();
+        // Detectamos ausencias (feriados, cancelaciones del profe)
         List<LocalDate> fechasAusentes = new ArrayList<>();
-        
         for (LocalDate fechaIdeal : fechasIdeales) {
-            Optional<Turno> turnoEncontrado = turnosMismaActividad.stream()
-                    .filter(t -> t.getFechaHora().toLocalDate().equals(fechaIdeal))
-                    .filter(t -> t.getFechaHora().toLocalTime().equals(turnoBase.getFechaHora().toLocalTime()))
-                    .findFirst();
-                    
-            if (turnoEncontrado.isPresent()) {
-                habituales.add(turnoEncontrado.get());
-            } else {
+            boolean existe = habituales.stream()
+                    .anyMatch(t -> t.getFechaHora().toLocalDate().equals(fechaIdeal));
+            if (!existe) {
                 fechasAusentes.add(fechaIdeal);
             }
         }
         
-        // Guardamos los habituales que sí existen
-        draft.setTurnosDisponibles(habituales.stream().filter(t -> t.getCupo() > 0).map(TurnoDosDTO::new).toList());
-        draft.setTurnosSinCupo(habituales.stream().filter(t -> t.getCupo() <= 0).map(TurnoDosDTO::new).toList());
+        draft.setTurnosDisponibles(habituales.stream()
+                .filter(t -> reservaRepository.countByTurnoIdAndActivoTrue(t.getId()) < t.getCupo())
+                .map(TurnoDosDTO::new).toList());
+
+        draft.setTurnosSinCupo(habituales.stream()
+                .filter(t -> reservaRepository.countByTurnoIdAndActivoTrue(t.getId()) >= t.getCupo())
+                .map(TurnoDosDTO::new).toList());
         
-        // REGLA 4: Si hay ausencias, buscamos alternativas en la MISMA SEMANA
+        // Buscamos alternativas SOLO para las semanas donde hay ausencias
         List<Turno> alternativas = new ArrayList<>();
-        List<String> avisos = new ArrayList<>();
-        
-        for (LocalDate fechaAusente : fechasAusentes) {
-            // Determinamos el Lunes y el Domingo de la semana de la ausencia
-            LocalDate inicioSemana = fechaAusente.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
-            LocalDate finSemana = fechaAusente.with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY));
+        if (!fechasAusentes.isEmpty()) {
+            // Necesitamos traer los de la misma actividad para ofrecer reemplazos
+            List<Turno> turnosMismaActividad = turnoRepository.findByActividadIdAndActivoTrueAndFechaHoraBetween(
+                    turnoBase.getActividad().getId(), inicioMes, finMes);
             
-            List<Turno> altsParaEstaSemana = turnosMismaActividad.stream()
-                    .filter(t -> t.getCupo() > 0)
-                    // Que caigan dentro de esa semana
-                    .filter(t -> !t.getFechaHora().toLocalDate().isBefore(inicioSemana) && !t.getFechaHora().toLocalDate().isAfter(finSemana))
-                    // Que no sean los habituales que ya listamos
-                    .filter(t -> !habituales.contains(t)) 
-                    .toList();
-                    
-            alternativas.addAll(altsParaEstaSemana);
-            
-            avisos.add("El día " + fechaAusente + " no hay clase programada. Se sugieren alternativas en esa misma semana.");
+            for (LocalDate fechaAusente : fechasAusentes) {
+                LocalDate inicioSemana = fechaAusente.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+                LocalDate finSemana = fechaAusente.with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY));
+                
+                List<Turno> altsParaEstaSemana = turnosMismaActividad.stream()
+                        .filter(t -> reservaRepository.countByTurnoIdAndActivoTrue(t.getId()) < t.getCupo()) // <-- El cambio está acá
+                        .filter(t -> !t.getFechaHora().toLocalDate().isBefore(inicioSemana) && !t.getFechaHora().toLocalDate().isAfter(finSemana))
+                        .filter(t -> !habituales.contains(t)) 
+                        .toList();
+                        
+                alternativas.addAll(altsParaEstaSemana);
+            }
         }
         
-        // Limpiamos duplicados en las alternativas por si dos ausencias caen en semanas superpuestas
         draft.setOpcionesAlternativas(alternativas.stream().distinct().map(TurnoDosDTO::new).toList());
-        
-        // Opcional: Podrías agregar un campo en tu SuscripcionDraftDTO para mandar los mensajes al frontend
-        // draft.setMensajesInformativos(avisos);
-        
         return draft;
     }
 
+    // ====================================================================================
+    // 2. CONFIRMADOR DE SUSCRIPCIÓN (Lógica estricta y Costo $0)
+    // ====================================================================================
     @Transactional
     public Map<String, Object> confirmarSuscripcionMensual(ConfirmarSuscripcionDTO orden) {
-        Cliente cliente = clienteRepository.findById(1L).orElseThrow();
+        Cliente cliente = clienteRepository.findById(1L).orElseThrow(); // Asumo que 1L es temporal por tu sesión
         
+        // 1. Extraemos el turno base de la orden (puede ser el primero a reservar o a esperar)
+        Long idTurnoReferencia = orden.getTurnosAReservarIds().isEmpty() ? 
+                                 orden.getTurnosListaEsperaIds().get(0) : 
+                                 orden.getTurnosAReservarIds().get(0);
+                                 
+        Turno turnoBase = turnoRepository.findById(idTurnoReferencia).orElseThrow();
+        BigDecimal costoMensual = turnoBase.getActividad().getCostoSuscripcion();
+
+        // 2. Creamos la Suscripción y le cargamos el COSTO TOTAL
         Suscripcion suscripcion = new Suscripcion();
         suscripcion.setCliente(cliente);
-        suscripcion.setFechaInicio(LocalDateTime.now()); // Guardamos el instante de creación
+        suscripcion.setTurno(turnoBase); // Opcional, pero bueno para saber de qué es la suscripción
+        suscripcion.setFechaInicio(LocalDateTime.now()); 
+        suscripcion.setCosto(costoMensual); // EL PADRE LLEVA LA DEUDA
         suscripcion.setEstadoPago(EstadoPago.NO_PAGO);
         suscripcionRepository.save(suscripcion);
         
-        int reservadas = 0;
-        int enEspera = 0;
+        // 3. VALIDACIÓN ESTRICTA: Control de 1 acción por semana (Evita acaparamiento)
+        Set<LocalDate> semanasOcupadas = new HashSet<>();
 
+        // Procesamos RESERVAS (Habituales o Alternativas, es lo mismo)
         for (Long turnoId : orden.getTurnosAReservarIds()) {
             Turno t = turnoRepository.findById(turnoId).orElseThrow();
-            if (t.getCupo() <= 0) {
-                throw new RuntimeException("El turno con ID " + t.getId() + " ya no tiene cupos.");
+            
+            // Validamos que no intente ocupar más de un turno en la misma semana
+            LocalDate lunesDeEstaSemana = t.getFechaHora().toLocalDate().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+            if (!semanasOcupadas.add(lunesDeEstaSemana)) {
+                throw new RuntimeException("Error: Estás intentando tomar más de un turno para la semana del " + lunesDeEstaSemana);
+            }
+            
+            long cuposUsados = reservaRepository.countByTurnoIdAndActivoTrue(t.getId());
+            if (cuposUsados >= t.getCupo()) {
+                throw new RuntimeException("El turno con ID " + t.getId() + " ya no tiene cupos disponibles.");
             }
             
             Reserva reserva = new Reserva();
             reserva.setTurno(t);
             reserva.setCliente(cliente);
             reserva.setSuscripcion(suscripcion);
-            reserva.setCosto(t.getActividad().getCostoSuscripcion());
-            reserva.setEstadoPago(EstadoPago.NO_PAGO);
+            
+            // MAGIA: Las reservas hijas valen 0
+            reserva.setCosto(BigDecimal.ZERO);
+            reserva.setEstadoPago(EstadoPago.PAGO); // Como valen 0, nacen "pagas" operativamente
             
             suscripcion.getReservas().add(reserva);
-            
             reservaRepository.save(reserva);
             
-            t.setCupo(t.getCupo() - 1);
-            turnoRepository.save(t);
-            reservadas++;
+           
         }
         
+        // Procesamos LISTA DE ESPERA
         for (Long turnoId : orden.getTurnosListaEsperaIds()) {
             Turno t = turnoRepository.findById(turnoId).orElseThrow();
+            
+            // Validamos que no se anote en lista de espera si ya eligió una alternativa para esta semana
+            LocalDate lunesDeEstaSemana = t.getFechaHora().toLocalDate().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+            if (!semanasOcupadas.add(lunesDeEstaSemana)) {
+                throw new RuntimeException("Error: No podés entrar en lista de espera si ya elegiste un turno (o alternativa) para la semana del " + lunesDeEstaSemana);
+            }
             
             ListaEspera espera = new ListaEspera();
             espera.setTurno(t);
             espera.setCliente(cliente);
-            espera.setPrioridadAlta(true);
+            // La magia de la relación que descubriste
+            espera.setSuscripcion(suscripcion); 
+            
             listaEsperaRepository.save(espera);
-            enEspera++;
         }
         
         Map<String, Object> respuesta = new HashMap<>();
         respuesta.put("mensaje", "Suscripción creada con éxito.");
-        respuesta.put("suscripcionId", suscripcion.getId()); // ¡Acá está la clave para Angular!
+        respuesta.put("suscripcionId", suscripcion.getId()); 
         
         return respuesta;
     }

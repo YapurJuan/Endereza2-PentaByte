@@ -11,18 +11,20 @@ import pentabyte.endereza2.entity.Reserva;
 
 @Repository
 public interface ReservaRepository extends JpaRepository<Reserva,Long> {
-    long countByTurnoId(Long turnoId);
+    long countByTurnoIdAndActivoTrue(Long turnoId);
     
-    List<Reserva> findBySuscripcionId(Long suscripcionId);
+    List<Reserva> findBySuscripcionIdAndActivoTrue(Long suscripcionId);
 
     //JOIN FETCH precarga las relaciones conflictivas
     @Query("SELECT DISTINCT r FROM Reserva r " +
            "LEFT JOIN FETCH r.pagos " +
            "JOIN FETCH r.cliente c " +
            "JOIN FETCH c.persona " +
-           "WHERE r.turno.id = :turnoId")
+           "WHERE r.turno.id = :turnoId AND r.activo = true")
     List<Reserva> findByTurnoId(@Param("turnoId") Long turnoId);
     
-    @Query("SELECT CASE WHEN COUNT(r) > 0 THEN true ELSE false END FROM Reserva r WHERE r.turno.id = :turnoId AND r.cliente.id = :clienteId")
+    @Query("SELECT CASE WHEN COUNT(r) > 0 THEN true ELSE false END FROM Reserva r WHERE r.turno.id = :turnoId AND r.cliente.id = :clienteId AND r.activo = true")
     boolean existsByTurnoIdAndClienteId(Long turnoId, Long clienteId);
+    
+    long countByTurnoId(Long turnoId);
 }
