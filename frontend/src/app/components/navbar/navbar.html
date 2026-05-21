@@ -26,7 +26,7 @@
       @else if (esSecretario) {
         <div class="flex items-center gap-1 md:gap-3">
           
-          <a routerLink="/registrar-pagos-reservas"
+          <a routerLink="/registrar-pagos"
              class="text-gray-600 hover:text-red-800 hover:bg-red-50 font-semibold px-3 py-2 rounded-xl transition-all text-sm md:text-base flex items-center gap-2 group">
             <i class="fa-solid fa-credit-card text-gray-400 group-hover:text-red-800 transition-colors"></i>
             <span class="hidden sm:inline">Registrar Pago</span>
@@ -53,7 +53,7 @@
         <div class="flex items-center gap-3 md:gap-5">
           
           @if (esCliente) {
-            <button routerLink="/reservar-turno" 
+            <button routerLink="/opciones-reservas" 
                     class="border border-red-800 text-red-800 hover:bg-red-50 font-medium px-5 py-2 rounded-full transition-colors text-sm flex items-center gap-2">
               <i class="fa-regular fa-calendar-plus"></i>
               <span>Reservar turno</span>

@@ -33,7 +33,7 @@ export class ReservaService {
     return this.http.get<ReservaDetalle>(`${this.baseUrl}/reservas/detalle/${id}`);
   }
 
-obtenerPendientesPorDni(dni: string): Observable<any[]> {
+  obtenerPendientesPorDni(dni: string): Observable<any[]> {
     // 🛠️ Corrección: Sacamos el "dni=" y dejamos la variable limpia
     return this.http.get<any[]>(`${this.baseUrl}/reservas/listaReservas/${dni}`);
   }
@@ -44,14 +44,16 @@ obtenerPendientesPorDni(dni: string): Observable<any[]> {
     // 🛠️ Corrección 2: Sacamos el "idReserva="
     // 🛠️ Corrección 3: Agregamos el `{}` al final como body del POST
     return this.http.post<any>(`${this.baseUrl}/pagos/reserva/${idReserva}`, {});
-  // 5. Metodo para cancelar mi reserva
+  }
+    // 5. Metodo para cancelar mi reserva
   cancelarReserva(reservaId: number, tipoCompensacion: string): Observable<any> {
     const requestBody = {
       reservaId: reservaId,
       tipoCompensacion: tipoCompensacion // Puede ser 'CREDITO' o 'DINERO'
-    };
+    }
     return this.http.post<any>(`${this.baseUrl}/reservas/cancelar`, requestBody);
   }
+  
   // 6. Obtener el historial de mis reservas
   obtenerMisReservas(): Observable<any[]> {
     return this.http.get<any[]>(`${this.baseUrl}/reservas/mis-reservas`);

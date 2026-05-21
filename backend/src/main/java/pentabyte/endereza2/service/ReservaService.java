@@ -65,14 +65,12 @@ public class ReservaService {
     private CancelacionRepository cancelacionRepository;
     @Autowired
     private ListaEsperaRepository listaEsperaRepository;
-    @Autowired
-    private PersonaRepository personaRepository;
 
     // =================================================================================
     // 1. CREACIÓN DE RESERVA INDIVIDUAL (Fusionado: Seguridad + MercadoPago)
     // =================================================================================
     @Transactional
-    public Map<String, Object> reservaCliente(Long turnoid, String dni) { 
+    public Map<String, Object> reservaCliente(Long turnoid, String dni) {
         Turno turno = turnoRepository.findById(turnoid)
                 .orElseThrow(() -> new RuntimeException("Turno no encontrado"));
 
@@ -82,8 +80,8 @@ public class ReservaService {
 
         Cliente cliente = clienteRepository.findByPersonaDni(dni)
                 .orElseThrow(() -> new RuntimeException("No se encontró un cliente vinculado al DNI: " + dni));
-        
-        Long clienteId = cliente.getId(); 
+
+        Long clienteId = cliente.getId();
 
         boolean yaReservado = reservaRepository.existsByTurnoIdAndClienteId(turnoid, clienteId);
         if (yaReservado) {
@@ -91,12 +89,12 @@ public class ReservaService {
         }
 
         long cuposUsados = reservaRepository.countByTurnoIdAndActivoTrue(turnoid);
-        if (cuposUsados >= turno.getCupo()) { 
+        if (cuposUsados >= turno.getCupo()) {
             throw new RuntimeException("No hay cupos disponibles para este turno.");
         }
 
-       return crearReservaYCobrar(turno, cliente);
-    } 
+        return crearReservaYCobrar(turno, cliente);
+    }
 
     private Map<String, Object> crearReservaYCobrar(Turno turno, Cliente cliente) {
         Actividad actividadActual = turno.getActividad();
@@ -105,37 +103,37 @@ public class ReservaService {
         reserva.setTurno(turno);
         reserva.setCliente(cliente);
         reserva.setCosto(actividadActual.getCosto());
-        reserva.setAsistencia(false); 
+        reserva.setAsistencia(false);
         reserva.setActivo(true);
 
         Map<String, Object> respuesta = new HashMap<>();
         List<Reembolso> reembolsosDisponibles = reembolsoRepository.buscarCreditosDisponibles(cliente.getId());
-        
+
         Optional<Reembolso> creditoValido = reembolsosDisponibles.stream()
-            .filter(r -> r.getReserva() != null && 
-                         r.getReserva().getTurno().getActividad().getId().equals(actividadActual.getId()))
-            .findFirst();
+                .filter(r -> r.getReserva() != null &&
+                        r.getReserva().getTurno().getActividad().getId().equals(actividadActual.getId()))
+                .findFirst();
 
         if (creditoValido.isPresent()) {
             Reembolso r = creditoValido.get();
-            r.setUtilizado(true); 
+            r.setUtilizado(true);
             reembolsoRepository.save(r);
-            
+
             reserva.setEstadoPago(EstadoPago.PAGO);
             reservaRepository.save(reserva);
-            
+
             respuesta.put("mensaje", "Reserva registrada y pagada con crédito a favor.");
         } else {
             reserva.setEstadoPago(EstadoPago.NO_PAGO);
             reservaRepository.save(reserva);
-            
+
             respuesta.put("mensaje", "Reserva registrada con éxito. Pendiente de pago.");
         }
-        
+
         respuesta.put("reservaId", reserva.getId());
         return respuesta;
     }
-     
+
     // =================================================================================
     // 2. CREACIÓN DE PACK (Actualizado a DNI)
     // =================================================================================
@@ -152,11 +150,11 @@ public class ReservaService {
         for (Long id : turnosIds) {
             Turno t = turnoRepository.findById(id)
                     .orElseThrow(() -> new RuntimeException("Turno no encontrado: " + id));
-            
+
             if (!t.getActivo() || !t.getActividad().isActivo()) {
                 throw new RuntimeException("El turno " + t.getId() + " ya no se encuentra disponible.");
             }
-            
+
             long cuposUsados = reservaRepository.countByTurnoIdAndActivoTrue(id);
             if (cuposUsados >= t.getCupo()) {
                 throw new RuntimeException("El turno " + t.getId() + " ya no tiene cupos disponibles.");
@@ -166,7 +164,7 @@ public class ReservaService {
 
         boolean tienePenalizacionActiva = penalizacionRepository.existsByClienteIdAndActivoTrue(cliente.getId());
         double porcentajeDescuento = 0.0;
-        
+
         if (tienePenalizacionActiva) {
             Penalizacion p = penalizacionRepository.findByClienteIdAndActivoTrue(cliente.getId());
             p.setActivo(false);
@@ -174,9 +172,9 @@ public class ReservaService {
             penalizacionRepository.save(p);
         } else {
             if (turnosAAsignar.size() == 2) {
-                porcentajeDescuento = 0.10; 
+                porcentajeDescuento = 0.10;
             } else if (turnosAAsignar.size() >= 3) {
-                porcentajeDescuento = 0.20; 
+                porcentajeDescuento = 0.20;
             }
         }
 
@@ -184,28 +182,28 @@ public class ReservaService {
         BigDecimal multiplicador = BigDecimal.valueOf(1.0 - porcentajeDescuento);
 
         for (Turno turno : turnosAAsignar) {
-            BigDecimal precioBaseActividad = turno.getActividad().getCosto(); 
+            BigDecimal precioBaseActividad = turno.getActividad().getCosto();
             BigDecimal precioConDescuento = precioBaseActividad.multiply(multiplicador);
 
             Reserva reserva = new Reserva();
             reserva.setTurno(turno);
             reserva.setCliente(cliente);
-            reserva.setCosto(precioConDescuento); 
-            reserva.setEstadoPago(EstadoPago.NO_PAGO); 
+            reserva.setCosto(precioConDescuento);
+            reserva.setEstadoPago(EstadoPago.NO_PAGO);
             reserva.setActivo(true);
             reserva.setAsistencia(false);
-            
+
             reserva = reservaRepository.save(reserva);
             idsReservasCreadas.add(reserva.getId());
         }
 
         Map<String, Object> respuesta = new HashMap<>();
         respuesta.put("mensaje", "Pack de " + turnosAAsignar.size() + " clases reservado con éxito.");
-        respuesta.put("reservaIds", idsReservasCreadas); 
+        respuesta.put("reservaIds", idsReservasCreadas);
 
         return respuesta;
     }
-    
+
     // =================================================================================
     // 3. OBTENER DETALLE (El de tu compañero, es más seguro)
     // =================================================================================
@@ -232,7 +230,7 @@ public class ReservaService {
             }
         }
         dto.setActivo(reserva.isActivo());
-        
+
         if (reserva.getEstadoPago() == EstadoPago.PAGO) {
             dto.setQrData("END2-RESERVA-" + reserva.getId());
         } else {
@@ -249,9 +247,9 @@ public class ReservaService {
     public GenericResponseDTO cancelarReserva(CancelacionRequestDTO request, String dni) {
         Cliente cliente = clienteRepository.findByPersonaDni(dni)
                 .orElseThrow(() -> new RuntimeException("Cliente no encontrado"));
-                
+
         Reserva reserva = reservaRepository.findById(request.getReservaId())
-                .orElseThrow(() -> new RuntimeException("Reserva no encontrada")); 
+                .orElseThrow(() -> new RuntimeException("Reserva no encontrada"));
 
         boolean estaPago = EstadoPago.PAGO == reserva.getEstadoPago();
         darDeBajaReserva(cliente, reserva);
@@ -265,7 +263,7 @@ public class ReservaService {
         cancelacion.setCliente(cliente);
         cancelacion.setReserva(reserva);
         cancelacion.setUtilizada(false);
-        
+
         boolean esCredito = request.getTipoCompensacion() == TipoReembolso.CREDITO;
         cancelacion.setCredito(esCredito);
 
@@ -275,13 +273,13 @@ public class ReservaService {
         if (conAnticipacion && estaPago) {
             Reembolso reembolso = new Reembolso();
             reembolso.setReserva(reserva);
-            reembolso.setUtilizado(false);   
-            
+            reembolso.setUtilizado(false);
+
             if (TipoReembolso.CREDITO == tipo) {
-                reembolso.setTipoReembolso(TipoReembolso.CREDITO); 
+                reembolso.setTipoReembolso(TipoReembolso.CREDITO);
                 mensajeRespuesta = "Cancelación registrada con éxito. Se te ha otorgado un Crédito disponible para la misma actividad.";
             } else if (TipoReembolso.DINERO == tipo) {
-                reembolso.setTipoReembolso(TipoReembolso.DINERO); 
+                reembolso.setTipoReembolso(TipoReembolso.DINERO);
                 mensajeRespuesta = "Cancelación registrada con éxito. Tu solicitud de reembolso monetario quedó pendiente de aprobación.";
             } else {
                 reembolso.setTipoReembolso(TipoReembolso.SIN_REEMBOLSO);
@@ -303,47 +301,9 @@ public class ReservaService {
                 mensajeRespuesta = "Cancelación registrada fuera de término.";
             }
         }
-         
+
         cancelacionRepository.save(cancelacion);
         return GenericResponseDTO.success(mensajeRespuesta);
-    }
-
-    return dto;
-}
-
-        public List<ReservaPendiente> getReservas(String dni) throws Exception {
-        // 1. Buscamos a la persona y validamos
-            Persona persona = personaRepository.findByDni(dni).orElse(null);        
-            if (persona == null) {
-            throw new Exception("No existe una persona con ese DNI");
-        }
-
-        // 2. Buscamos al cliente y validamos
-        Cliente cliente = clienteRepository.findByPersona(persona);
-        if (cliente == null) {
-            throw new Exception("La persona existe pero no está registrada como cliente");
-        }
-
-        // 3. Buscamos las reservas (Corregido el error de tipeo AreservaRepository)
-        List<Reserva> reservas = reservaRepository.findByClienteAndEstadoPago(cliente, EstadoPago.NO_PAGO);
-        
-        if (reservas.isEmpty()) {
-            throw new Exception("El cliente no tiene reservas pendientes de pago");
-        }
-
-        // 4. Transformamos la lista de Entidades a DTOs para evitar el bucle infinito
-        return reservas.stream().map(reserva -> {
-            ReservaPendiente dto = new ReservaPendiente();
-            dto.setId(reserva.getId());
-            dto.setMonto(reserva.getCosto());
-            
-            // Navegamos por los objetos para sacar solo el texto de la actividad y la fecha
-            // (Ajustá los getters según cómo se llamen en tus clases Turno y Actividad)
-            dto.setActividad(reserva.getTurno().getActividad().getNombre());
-            dto.setFecha(reserva.getTurno().getFechaHora());
-            
-            return dto;
-        }).toList(); // .toList() funciona perfecto en Java 17
     }
 
     private void darDeBajaReserva(Cliente cliente, Reserva reserva) {
@@ -373,7 +333,7 @@ public class ReservaService {
     @Transactional
     public GenericResponseDTO ingresarListaEspera(Long turnoId, String dni) {
         Turno turno = turnoRepository.findById(turnoId)
-            .orElseThrow(() -> new EntityNotFoundException("El turno especificado no existe."));
+                .orElseThrow(() -> new EntityNotFoundException("El turno especificado no existe."));
 
         long cuposUsados = reservaRepository.countByTurnoIdAndActivoTrue(turnoId);
         if (cuposUsados < turno.getCupo()) {
@@ -381,12 +341,12 @@ public class ReservaService {
         }
 
         Cliente cliente = clienteRepository.findByPersonaDni(dni)
-            .orElseThrow(() -> new EntityNotFoundException("El usuario especificado no existe."));
+                .orElseThrow(() -> new EntityNotFoundException("El usuario especificado no existe."));
 
         boolean yaAsignadoOEnEspera = listaEsperaRepository.existsByClienteAndTurnoAndEstadoIn(
-            cliente, 
-            turno,   
-            List.of(EstadoListaEspera.PENDIENTE, EstadoListaEspera.ASIGNADO)
+                cliente,
+                turno,
+                List.of(EstadoListaEspera.PENDIENTE, EstadoListaEspera.ASIGNADO)
         );
 
         if (yaAsignadoOEnEspera) {
@@ -417,11 +377,46 @@ public class ReservaService {
                 if (reserva.getTurno().getActividad() != null) {
                     dto.setActividadNombre(reserva.getTurno().getActividad().getNombre());
                     dto.setEstadoPago(reserva.getEstadoPago());
-                    dto.setId(reserva.getId()); 
+                    dto.setId(reserva.getId());
                     dto.setActivo(reserva.isActivo());
                 }
             }
             return dto;
         }).collect(Collectors.toList());
+    }
+
+    public List<ReservaPendiente> getReservas(String dni) throws Exception {
+        // 1. Buscamos a la persona y validamos
+        Persona persona = personaRepository.findByDni(dni).orElse(null);
+        if (persona == null) {
+            throw new Exception("No existe una persona con ese DNI");
+        }
+
+        // 2. Buscamos al cliente y validamos
+        Cliente cliente = clienteRepository.findByPersona(persona);
+        if (cliente == null) {
+            throw new Exception("La persona existe pero no está registrada como cliente");
+        }
+
+        // 3. Buscamos las reservas (Corregido el error de tipeo AreservaRepository)
+        List<Reserva> reservas = reservaRepository.findByClienteAndEstadoPago(cliente, EstadoPago.NO_PAGO);
+
+        if (reservas.isEmpty()) {
+            throw new Exception("El cliente no tiene reservas pendientes de pago");
+        }
+
+        // 4. Transformamos la lista de Entidades a DTOs para evitar el bucle infinito
+        return reservas.stream().map(reserva -> {
+            ReservaPendiente dto = new ReservaPendiente();
+            dto.setId(reserva.getId());
+            dto.setMonto(reserva.getCosto());
+
+            // Navegamos por los objetos para sacar solo el texto de la actividad y la fecha
+            // (Ajustá los getters según cómo se llamen en tus clases Turno y Actividad)
+            dto.setActividad(reserva.getTurno().getActividad().getNombre());
+            dto.setFecha(reserva.getTurno().getFechaHora());
+
+            return dto;
+        }).toList(); // .toList() funciona perfecto en Java 17
     }
 }

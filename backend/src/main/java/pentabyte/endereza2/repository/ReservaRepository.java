@@ -30,11 +30,9 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
            "WHERE r.turno.id = :turnoId AND r.activo = true")
     List<Reserva> findByTurnoId(@Param("turnoId") Long turnoId);
     
-    @Query("SELECT CASE WHEN COUNT(r) > 0 THEN true ELSE false END FROM Reserva r WHERE r.turno.id = :turnoId AND r.cliente.id = :clienteId AND r.activo = true")
+
     boolean existsByTurnoIdAndClienteId(Long turnoId, Long clienteId);
 
-    // El método que charlamos recién para la lista
-    List<Reserva> findByClienteId(Long clienteId);
 
     List<Reserva> findByClienteAndEstadoPago(Cliente cliente,EstadoPago estadoPago);
 

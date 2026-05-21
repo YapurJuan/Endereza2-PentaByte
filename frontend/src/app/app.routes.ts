@@ -9,10 +9,7 @@ import { RealizarSuscripcion } from './pages/realizar-suscripcion/realizar-suscr
 import { ReservaClienteComponent } from './pages/reserva-cliente/reserva-cliente';
 import { HistorialReservasComponent } from './pages/historial-reservas/historial-reservas';
 import { CrearActividad } from './pages/crear-actividad/crear-actividad';
-import { authCrearActividadGuard } from './guards/auth-crear-actividad.guard';
 import { RegistrarPagosReservas } from './pages/registrar-pagos-reservas/registrar-pagos-reservas';
-import { Component } from '@angular/core';
-import { TurnoFormComponent } from './components/turno-form/turno-form';
 import { AdministrarTurnos } from './components/administrar-turnos/administrar-turnos';
 import { TurnoFormComponent } from './components/turno-form/turno-form';
 import { Component } from '@angular/core';
@@ -26,7 +23,7 @@ import { noAdminGuard } from './guards/no-admin-guard'; // Lo conservamos por si
 
 export const routes: Routes = [
   // 1. Rutas de navegación general
-  { path: 'home', component: HomeComponent },
+  { path: 'home', component: HomeComponent, canActivate: [noAdminGuard] },
   { path: 'registro', component: RegistroClienteComponent, canActivate: [loginGuard] },
   { path: 'login', component: LoginComponent, canActivate: [loginGuard] },
 
@@ -35,6 +32,8 @@ export const routes: Routes = [
   { path: 'realizar-suscripcion', component: RealizarSuscripcion, canActivate: [authGuard] },
   { path: 'reservar', component: ReservaClienteComponent, canActivate: [authGuard] },
   { path: 'historial-reservas', component: HistorialReservasComponent, canActivate: [authGuard] },
+  { path: 'registrar-pagos', component: RegistrarPagosReservas, canActivate: [authGuard] },
+  
 
   // 3. Panel de Administrador (Protegido con adminGuard)
   {
@@ -42,8 +41,6 @@ export const routes: Routes = [
     component: PanelAdmin,
     canActivate: [adminGuard],
     children: [
-      // Al entrar a /panel-admin, redirigimos automáticamente a la sub-ruta por defecto
-      { path: '', redirectTo: 'crear-actividad', pathMatch: 'full' },
       
       // Conservamos las rutas hijas avanzadas que venían de HEAD (main)
       { path: 'administrar-turnos', component: AdministrarTurnos },
