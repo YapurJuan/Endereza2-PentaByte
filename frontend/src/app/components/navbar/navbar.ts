@@ -14,13 +14,14 @@ export class NavbarComponent {
   
   isDropdownOpen: boolean = false;
 
-
   constructor(
     private authService: AuthService,
     public router: Router
   ) {}
 
   /**
+   * Cambiamos la variable fija por una función que le pregunta 
+   * a tu servicio si el token existe en el navegador.
    * Verifica si hay un token válido en el navegador
    */
   get logged(): boolean {

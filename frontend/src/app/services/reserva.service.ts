@@ -1,14 +1,14 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { ReservaDetalle } from '../models/reserva-detalle'; // 1. Corregí la ruta según tu carpeta
+import { ReservaDetalle } from '../models/reserva-detalle'; 
 
 @Injectable({
   providedIn: 'root'
 })
 export class ReservaService {
   
-  // Mantenemos tu baseUrl
+  
   private baseUrl = 'http://localhost:8080/api';
 
   constructor(private http: HttpClient) { }
@@ -28,9 +28,21 @@ export class ReservaService {
     return this.http.post(`${this.baseUrl}/reservas/realizarReservaCliente`, reservaData);
   }
 
-  // 4. Nuevo método para el detalle y QR
-  obtenerDetalle(id: number): Observable<ReservaDetalle> {
-    // Usamos baseUrl (con minúscula) para ser consistentes con tus otros métodos
+  // 4. Metodo para el detalle y QR
+  obtenerDetalleReserva(id: number): Observable<ReservaDetalle> {
     return this.http.get<ReservaDetalle>(`${this.baseUrl}/reservas/detalle/${id}`);
+  }
+
+  // 5. Metodo para cancelar mi reserva
+  cancelarReserva(reservaId: number, tipoCompensacion: string): Observable<any> {
+    const requestBody = {
+      reservaId: reservaId,
+      tipoCompensacion: tipoCompensacion // Puede ser 'CREDITO' o 'DINERO'
+    };
+    return this.http.post<any>(`${this.baseUrl}/reservas/cancelar`, requestBody);
+  }
+  // 6. Obtener el historial de mis reservas
+  obtenerMisReservas(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.baseUrl}/reservas/mis-reservas`);
   }
 }

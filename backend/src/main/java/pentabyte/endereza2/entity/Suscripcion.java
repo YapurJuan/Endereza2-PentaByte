@@ -1,5 +1,6 @@
 package pentabyte.endereza2.entity;
 
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -17,10 +18,14 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
-import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 import pentabyte.endereza2.enums.EstadoPago;
 
-@Data
+
+@Getter
+@Setter
+
 @Entity
 public class Suscripcion {
 

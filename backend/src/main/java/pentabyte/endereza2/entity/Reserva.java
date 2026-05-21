@@ -1,7 +1,7 @@
 package pentabyte.endereza2.entity;
 
 import jakarta.persistence.*;
-import lombok.Data;
+import lombok.*;
 import pentabyte.endereza2.enums.EstadoPago;
 
 import java.util.HashSet;
@@ -9,7 +9,10 @@ import java.util.Set;
 import java.util.stream.*;
 import java.math.BigDecimal;
 
-@Data
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
+@Getter
+@Setter
 @Entity
 public class Reserva {
 
@@ -18,11 +21,14 @@ public class Reserva {
     private Long id;
 
     @Enumerated(EnumType.STRING)
-    private EstadoPago estadoPago; // "Pago", "NoPago", "Señado"
+    private EstadoPago estadoPago;
 
     private BigDecimal costo;
     private Boolean asistencia;
 
+
+
+    @JsonIgnore
     @ManyToOne
     @JoinColumn(name = "cliente_id")
     private Cliente cliente;
@@ -43,6 +49,7 @@ public class Reserva {
     @JoinColumn(name = "suscripcion_id", nullable = true)
     // nullable = true representa el (0,1): la reserva puede no tener suscripción
     private Suscripcion suscripcion;
+
     
     public BigDecimal getMontoPagado() {
         if (this.pagos == null || this.pagos.isEmpty()) {

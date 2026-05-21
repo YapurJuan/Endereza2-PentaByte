@@ -1,14 +1,18 @@
 package pentabyte.endereza2.entity;
 
 import jakarta.persistence.*;
-import lombok.Data;
-
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
+
 import java.math.BigDecimal;
 
-@Data
+import lombok.*;
+
+
+
+@Getter
+@Setter
 @Entity
 public class Pago {
 
