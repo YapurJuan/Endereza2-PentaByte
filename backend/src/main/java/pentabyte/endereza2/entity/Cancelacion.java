@@ -1,11 +1,11 @@
 package pentabyte.endereza2.entity;
 
 import jakarta.persistence.*;
-import lombok.Data;
-
+import lombok.*;
 import java.time.LocalDateTime;
 
-@Data
+@Getter
+@Setter
 @Entity
 public class Cancelacion {
 

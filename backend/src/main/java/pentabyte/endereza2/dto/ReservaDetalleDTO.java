@@ -12,4 +12,5 @@ public class ReservaDetalleDTO {
     private String salaNombre;
     private EstadoPago estadoPago;
     private String qrData;
+    private Boolean activo;
 }

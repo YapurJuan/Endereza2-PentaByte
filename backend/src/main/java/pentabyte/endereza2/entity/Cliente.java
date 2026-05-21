@@ -1,5 +1,7 @@
 package pentabyte.endereza2.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -23,7 +25,7 @@ public class Cliente {
 
     private Integer edad;
     private String obraSocial;
-    private String historiaClinica;
+    private String historialClinico;
 
     // Cantidad de infracciones para penalizar
     @Enumerated(EnumType.ORDINAL)

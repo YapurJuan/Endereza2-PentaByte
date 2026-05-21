@@ -10,14 +10,17 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
 import org.springframework.web.bind.annotation.CrossOrigin;
 import pentabyte.endereza2.service.ClienteService;
 import pentabyte.endereza2.entity.Cliente;
 import pentabyte.endereza2.repository.ClienteRepository;
 
 
+import pentabyte.endereza2.dto.GenericResponseDTO;
+
 @RestController
-@CrossOrigin(origins = "http://localhost:4200")
 @RequestMapping("/api/clientes")
 public class ClienteController {
     @Autowired

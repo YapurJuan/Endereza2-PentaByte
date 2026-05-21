@@ -13,6 +13,11 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import pentabyte.endereza2.security.JwtService;
+import pentabyte.endereza2.repository.PersonaRepository;
+import pentabyte.endereza2.entity.Persona;
+
 @RestController
 @RequestMapping("/api/dev")
 public class DevAuthController {

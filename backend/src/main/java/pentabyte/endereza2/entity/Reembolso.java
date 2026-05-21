@@ -1,9 +1,12 @@
 package pentabyte.endereza2.entity;
 import jakarta.persistence.*;
-import lombok.Data;
 import pentabyte.endereza2.enums.TipoReembolso;
 
-@Data
+import lombok.*;
+
+
+@Getter
+@Setter
 @Entity // indica a SpringBoot que debe crear una tabla en la BDD
 public class Reembolso {
     

@@ -1,13 +1,16 @@
 package pentabyte.endereza2.entity;
 
 import jakarta.persistence.*;
-import lombok.Data;
+import lombok.*;
 import pentabyte.endereza2.enums.EstadoPago;
 
 import java.util.HashSet;
 import java.util.Set;
 
-@Data
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
+@Getter
+@Setter
 @Entity
 public class Reserva {
 
@@ -16,11 +19,20 @@ public class Reserva {
     private Long id;
 
     @Enumerated(EnumType.STRING)
-    private EstadoPago estadoPago; // "Pago", "NoPago", "Señado"
+    private EstadoPago estadoPago;
 
     private Double costo;
     private Boolean asistencia;
+    private Boolean activo;
 
+    @PrePersist
+    protected void antesDeGuardar() {
+        if (this.activo == null) {
+            this.activo = true;
+        }
+    }
+
+    @JsonIgnore
     @ManyToOne
     @JoinColumn(name = "cliente_id")
     private Cliente cliente;
@@ -41,7 +53,4 @@ public class Reserva {
     @JoinColumn(name = "suscripcion_id", nullable = true)
     // nullable = true representa el (0,1): la reserva puede no tener suscripción
     private Suscripcion suscripcion;
-
-    @Column(nullable = false)
-    private boolean activo = true;
 }

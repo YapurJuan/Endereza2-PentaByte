@@ -10,12 +10,12 @@ import pentabyte.endereza2.entity.Actividad;
 import pentabyte.endereza2.service.ActividadService;
 import pentabyte.endereza2.dto.ActividadDTO;
 
+
 import java.util.List;
 import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/actividades")
-@CrossOrigin(origins = "http://localhost:4200") // Permite que Angular se conecte sin problemas de CORS
 public class ActividadController {
 
     private final ActividadService actividadService;
