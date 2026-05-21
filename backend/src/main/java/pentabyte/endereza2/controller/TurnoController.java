@@ -54,9 +54,9 @@ public class TurnoController {
     }
     
     @DeleteMapping("/{id}")
-    @ResponseStatus(HttpStatus.NO_CONTENT) // Devuelve un 204 si todo sale bien
-    public void eliminarOcurrencia(@PathVariable Long id) {
+    public ResponseEntity<Map<String, String>> eliminarOcurrencia(@PathVariable Long id) {
         turnoService.eliminarOcurrencia(id);
+        return ResponseEntity.ok(Map.of("mensaje", "Turno eliminado con éxito."));
     }
     
     // Cambiamos a @RequestParam para que coincida con ReservaService y sea más estándar para filtros
@@ -66,7 +66,7 @@ public class TurnoController {
         LocalDateTime ahora = LocalDateTime.now();
         
         // 2. Buscamos los turnos posteriores a mi fecha actual 
-        List<TurnoDTO> turnos = turnoRepository.findByActividadIdAndFechaHoraAfterOrderByFechaHoraAsc(actividadId, ahora)
+        List<TurnoDTO> turnos = turnoRepository.findByActividadIdAndActivoTrueAndFechaHoraAfterOrderByFechaHoraAsc(actividadId, ahora)
         						.stream().map(t -> TurnoDTO.fromEntity(t)).toList();
         
         return ResponseEntity.ok(turnos);
@@ -77,4 +77,3 @@ public class TurnoController {
     	return ResponseEntity.ok(turnoService.findTurnoById(id));
     }
 }
-

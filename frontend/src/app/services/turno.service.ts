@@ -29,6 +29,16 @@ export class TurnoService { //export permite que este archivo se pueda usar en o
         return this.http.put<TurnoDTO>(`${this.apiUrl}/recurrentes/${id}`, turno);
     }
 
+    // Método para eliminar un turno (el DELETE)
+    eliminarTurno(id: number): Observable<any> {
+        return this.http.delete<any>(`${this.apiUrl}/${id}`);
+    }
+
+    // Método para eliminar todos los turnos a partir del seleccionado (el DELETE)
+    eliminarRecurrentes(id: number): Observable<any> {
+        return this.http.delete<any>(`${this.apiUrl}/recurrentes/${id}`);
+    }
+
     findById(id: number): Observable<TurnoDTO> {
         return this.http.get<TurnoDTO>(`${this.apiUrl}/${id}`);
     }

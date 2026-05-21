@@ -18,7 +18,7 @@ public interface TurnoRepository extends JpaRepository<Turno,Long> {
 	
 	public List<Turno> findByFechaHoraAndActivoTrue(LocalDateTime fechaHora);
 
-   List<Turno> findByActividadIdAndFechaHoraAfterOrderByFechaHoraAsc(Long actividadId, LocalDateTime fechaActual);
+   List<Turno> findByActividadIdAndActivoTrueAndFechaHoraAfterOrderByFechaHoraAsc(Long actividadId, LocalDateTime fechaActual);
    // 🛠️ AGREGÁ ESTA LÍNEA PARA PRUEBAS: Trae los 4 turnos de una
    List<Turno> findByGroupIdAndActivoTrueAndFechaHoraAfterOrderByFechaHoraAsc(String groupId, LocalDateTime fechaActual);
 
