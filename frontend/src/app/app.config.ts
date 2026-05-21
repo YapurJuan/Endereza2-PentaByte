@@ -7,6 +7,12 @@ import { provideAnimations } from '@angular/platform-browser/animations';
 import { provideNativeDateAdapter } from '@angular/material/core';
 import { provideToastr } from 'ngx-toastr';
 
+// 🚀 REGISTRO DEL IDIOMA PARA ARGENTINA
+import { registerLocaleData } from '@angular/common';
+import localeEsAr from '@angular/common/locales/es-AR';
+import { LOCALE_ID } from '@angular/core';
+registerLocaleData(localeEsAr, 'es-AR');
+
 export const appConfig: ApplicationConfig = {
   providers: [
     // 1. Obligamos a Angular a estabilizar la zona de renderizado del navegador primero
@@ -29,5 +35,8 @@ export const appConfig: ApplicationConfig = {
       preventDuplicates: true,
     }),
     provideBrowserGlobalErrorListeners(),
+
+    // 🚀 LE AVISAMOS A ANGULAR QUE TRABAJE EN ESPAÑOL DE ARGENTINA:
+    { provide: LOCALE_ID, useValue: 'es-AR' }
   ]
 };

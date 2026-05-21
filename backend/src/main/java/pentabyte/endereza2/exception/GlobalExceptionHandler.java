@@ -24,21 +24,24 @@ public class GlobalExceptionHandler {
 	}
 
     @ExceptionHandler(EncargadoOcupadoException.class)
-    public ResponseEntity<String> handleEncargadoOcupado(EncargadoOcupadoException ex) {
-        // Devuelves el mensaje de tu excepción y un código 409 (Conflict)
-        return new ResponseEntity<>(ex.getMessage(), HttpStatus.CONFLICT);
+    public ResponseEntity<Map<String, String>> handleEncargadoOcupado(EncargadoOcupadoException ex) {
+        Map<String, String> error = new HashMap<>();
+        error.put("message", ex.getMessage());
+        return new ResponseEntity<>(error, HttpStatus.CONFLICT);
     }
 	
 	@ExceptionHandler(SalaOcupadaException.class)
-    public ResponseEntity<String> handleSalaOcupada(SalaOcupadaException ex) {
-        // Devuelves el mensaje de tu excepción y un código 409 (Conflict)
-        return new ResponseEntity<>(ex.getMessage(), HttpStatus.CONFLICT);
+    public ResponseEntity<Map<String, String>> handleSalaOcupada(SalaOcupadaException ex) {
+        Map<String, String> error = new HashMap<>();
+        error.put("message", ex.getMessage());
+        return new ResponseEntity<>(error, HttpStatus.CONFLICT);
     }
 	
 	@ExceptionHandler(CupoInvalidoException.class)
-    public ResponseEntity<String> handleCupoInvalido(CupoInvalidoException ex) {
-        // Devuelves el mensaje de tu excepción y un código 409 (Conflict)
-        return new ResponseEntity<>(ex.getMessage(), HttpStatus.CONFLICT);
+    public ResponseEntity<Map<String, String>> handleCupoInvalido(CupoInvalidoException ex) {
+        Map<String, String> error = new HashMap<>();
+        error.put("message", ex.getMessage());
+        return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
     }
 
     // Si lanzas 'CostoSuscripcionInvalidoException', este método la captura

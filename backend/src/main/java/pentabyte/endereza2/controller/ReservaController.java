@@ -41,6 +41,7 @@ public class ReservaController {
             return ResponseEntity.badRequest().body("{\"error\": \"" + e.getMessage() + "\"}");
         }
     }
+
     @PreAuthorize("hasAnyAuthority('ROL_SECRETARIO', 'ROL_ADMIN')")
     @GetMapping("/listaReservas/{dni}")
     public ResponseEntity<?> listaReservas(@PathVariable  String dni) {

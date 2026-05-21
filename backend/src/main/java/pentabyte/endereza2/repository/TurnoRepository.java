@@ -8,14 +8,17 @@ import pentabyte.endereza2.entity.Turno;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 
 
 @Repository
 public interface TurnoRepository extends JpaRepository<Turno,Long> {
-	public List<Turno> findByFechaHora(LocalDateTime fechaHora);
+	public Optional<Turno> findByIdAndActivoTrue(Long id);
+	
+	public List<Turno> findByFechaHoraAndActivoTrue(LocalDateTime fechaHora);
 
-   List<Turno> findByActividadIdAndFechaHoraAfterOrderByFechaHoraAsc(Long actividadId, LocalDateTime fechaActual);
+   List<Turno> findByActividadIdAndActivoTrueAndFechaHoraAfterOrderByFechaHoraAsc(Long actividadId, LocalDateTime fechaActual);
    // 🛠️ AGREGÁ ESTA LÍNEA PARA PRUEBAS: Trae los 4 turnos de una
    List<Turno> findByGroupIdAndActivoTrueAndFechaHoraAfterOrderByFechaHoraAsc(String groupId, LocalDateTime fechaActual);
 

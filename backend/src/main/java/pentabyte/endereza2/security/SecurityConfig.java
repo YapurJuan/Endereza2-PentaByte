@@ -41,37 +41,35 @@ public class SecurityConfig {
 
                 // 3. EL MAPA DE PUERTAS UNIFICADO
                 .authorizeHttpRequests(auth -> auth
-        //  Las rutas que no piden tokens:
-        .requestMatchers("/api/clientes/registrarse").permitAll()
-        .requestMatchers("/api/actividades/getDetallesActividad").permitAll()
-        .requestMatchers("/api/dev/mock-login").permitAll()
-        .requestMatchers("/api/actividades/lista-actividades").permitAll()
-        .requestMatchers("/api/turnos/disponibles/**").permitAll()
-        .requestMatchers("/api/auth/**").permitAll()
+                        //  Las rutas que no piden tokens:
+                        .requestMatchers("/api/actividades/getDetallesActividad").permitAll()
+                        .requestMatchers("/api/clientes/registrarse").permitAll()
+                        .requestMatchers("/api/dev/mock-login").permitAll()
+                        .requestMatchers("/api/actividades/lista-actividades").permitAll()
+                        .requestMatchers("/api/turnos/disponibles/**").permitAll()
+                        .requestMatchers("/api/auth/**").permitAll()
+                        //Solo los administradores pueden hacer POST en las actividades
+                        .requestMatchers(HttpMethod.POST, "/api/actividades/**").hasAuthority("ROL_ADMIN")
+                        // Permitir que vean la lista de actividades (base y subrutas)
+                        .requestMatchers(HttpMethod.GET, "/api/actividades", "/api/actividades/**").permitAll()
 
-        // NUEVA REGLA
-        .requestMatchers(HttpMethod.GET, "/api/actividades/getDetallesActividad").permitAll()
-        //Solo los administradores pueden hacer POST en las actividades
-        .requestMatchers(HttpMethod.POST, "/api/actividades/**").hasAuthority("ROL_ADMIN")
+                        //Solo los administradores pueden hacer POST o PUT o DELETE en los turnos
+                        .requestMatchers(HttpMethod.POST, "/api/turnos", "/api/turnos/**").hasAuthority("ROL_ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/turnos", "/api/turnos/**").hasAuthority("ROL_ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/turnos", "/api/turnos/**").hasAuthority("ROL_ADMIN")
+                        //Pero quizás los pacientes necesitan hacer GET para ver los disponibles
+                        .requestMatchers(HttpMethod.GET, "/api/turnos/**").authenticated()
+                        //Endpoint secretario
+                        .requestMatchers(HttpMethod.GET, "/api/reservas/listaReservas/**").hasAnyAuthority("ROL_SECRETARIO", "ROL_ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/pagos/reserva/**").hasAnyAuthority("ROL_SECRETARIO", "ROL_ADMIN")
+                        // Reglas para personas (encargados)
+                        .requestMatchers(HttpMethod.GET, "/api/personas", "/api/personas/**").authenticated()
 
-        //  Permitir que los pacientes (anónimos) vean la lista de actividades
-        .requestMatchers(HttpMethod.GET, "/api/actividades").permitAll()
-
-        //Solo los administradores pueden hacer POST o PUT o DELETE en los turnos
-        .requestMatchers(HttpMethod.POST, "/api/turnos/**").hasAuthority("ROL_ADMIN")
-        .requestMatchers(HttpMethod.PUT, "/api/turnos/**").hasAuthority("ROL_ADMIN")
-        .requestMatchers(HttpMethod.DELETE, "/api/turnos/**").hasAuthority("ROL_ADMIN")
-
-        //RUTAS DE LOS SECRETARIOS
-        .requestMatchers("/api/pagos/**").hasAnyAuthority("ROL_SECRETARIO", "ROL_ADMIN")
-        .requestMatchers("/api/reservas/**").hasAnyAuthority("ROL_SECRETARIO", "ROL_ADMIN")
-
-        //Pero quizás los pacientes necesitan hacer GET para ver los disponibles
-        .requestMatchers(HttpMethod.GET, "/api/turnos/**").authenticated()
-
-        // Todo lo demás requiere Token
-        .anyRequest().authenticated()
-)
+                        // Aseguramos que tanto /api/salas como /api/salas/ sub-rutas funcionen
+                        .requestMatchers(HttpMethod.GET, "/api/salas", "/api/salas/**").authenticated()
+                        // Todo lo demás requiere Token
+                        .anyRequest().authenticated()
+                )
 
                 // 4. El modo "Ligero" para los JWT
                 .sessionManagement(session -> session

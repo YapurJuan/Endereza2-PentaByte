@@ -1,36 +1,102 @@
 import { Component } from '@angular/core';
 import { ActividadService } from '../../services/actividad.service';
 import { Observable } from 'rxjs';
-import { CommonModule } from '@angular/common'; // <-- Agregá esta línea arriba de todo
+import { CommonModule } from '@angular/common';
+import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+
 @Component({
   selector: 'app-administrar-actividad',
-  imports: [CommonModule],
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './administrar-actividad.html',
   styleUrl: './administrar-actividad.css',
 })
 export class AdministrarActividad {
-    actividades!: Observable<any[]>;
+  actividades!: Observable<any[]>;
 
-  constructor(private actividadService : ActividadService){}
+  // Variables para controlar el Modal de Eliminar
+  mostrarModalEliminar = false;
+  idAEliminar: number | null = null;
+
+  // Variables para controlar el Modal de Editar
+  mostrarModalEditar = false;
+  editarForm: FormGroup;
+  idAEditar: number | null = null;
+
+  constructor(
+    private actividadService : ActividadService,
+    private fb: FormBuilder
+  ){
+    // Inicializamos el formulario de edición con sus validaciones
+    this.editarForm = this.fb.group({
+      nombre: ['', [Validators.required, Validators.minLength(3)]],
+      descripcion: ['', Validators.required],
+      costo: [0, [Validators.required, Validators.min(0)]],
+      costoSuscripcion: [0, [Validators.required, Validators.min(0)]]
+    });
+  }
+
   ngOnInit(){
     this.cargarActividades();
   }
+
   cargarActividades():void{
     this.actividades = this.actividadService.listarActividades();
   }
-  // En tu archivo administrar-actividad.ts
 
-  modificarActividad(actividad: any): void {
-    // Al pasarle el objeto 'actividad' completo, ya tenés todos sus datos 
-    // listos para rellenar un formulario de edición.
-    console.log('Modificando actividad:', actividad);
-    // Acá podrías abrir un modal o navegar a otra ruta, ej: 
-    // this.router.navigate(['/panel-admin/editar-actividad', actividad.id]);
+  // --- LÓGICA PARA ELIMINAR ---
+  abrirModalEliminar(id: number): void {
+    this.idAEliminar = id;
+    this.mostrarModalEliminar = true;
   }
 
-  eliminarActividad(id: number): void {
-    // Para eliminar, solo necesitamos el ID.
-    console.log('Intentando eliminar la actividad con ID:', id);
-    // Acá iría un confirm() y luego llamarías a this.actividadService.eliminar(id)
+  cerrarModalEliminar(): void {
+    this.mostrarModalEliminar = false;
+    this.idAEliminar = null;
   }
+
+  confirmarEliminacion(): void {
+    if (this.idAEliminar !== null) {
+      this.actividadService.eliminarActividad(this.idAEliminar).subscribe({
+        next: () => {
+          this.cerrarModalEliminar();
+          this.cargarActividades(); // Recargamos la lista automáticamente
+        },
+        error: (err) => console.error('Error al eliminar:', err)
+      });
+    }
+  }
+
+  // --- LÓGICA PARA EDITAR ---
+  abrirModalEditar(actividad: any): void {
+    this.idAEditar = actividad.id;
+    // Rellenamos el formulario automáticamente con los datos actuales
+    this.editarForm.patchValue({
+      nombre: actividad.nombre,
+      descripcion: actividad.descripcion,
+      costo: actividad.costo,
+      costoSuscripcion: actividad.costoSuscripcion
+    });
+    this.mostrarModalEditar = true;
+  }
+
+  cerrarModalEditar(): void {
+    this.mostrarModalEditar = false;
+    this.idAEditar = null;
+    this.editarForm.reset();
+  }
+
+  guardarEdicion(): void {
+    if (this.editarForm.valid && this.idAEditar !== null) {
+      this.actividadService.actualizarActividad(this.idAEditar, this.editarForm.value).subscribe({
+        next: () => {
+          this.cerrarModalEditar();
+          this.cargarActividades(); // Refrescamos la vista con los nuevos datos
+        },
+        error: (err) => console.error('Error al actualizar:', err)
+      });
+    }
+  }
+
+
 }

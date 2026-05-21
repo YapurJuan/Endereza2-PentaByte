@@ -9,10 +9,12 @@ import org.springframework.web.bind.annotation.*;
 import pentabyte.endereza2.entity.Actividad;
 import pentabyte.endereza2.dto.ActividadDetalle;
 import pentabyte.endereza2.service.ActividadService;
+import pentabyte.endereza2.dto.ActividadDTO;
 import pentabyte.endereza2.repository.ActividadRepository;
 import java.util.Optional;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/actividades")
@@ -28,7 +30,7 @@ public class ActividadController {
 
     // GET que pide Angular para llenar el selector
     @GetMapping("/lista-actividades")
-    public List<Actividad> getActividades() {
+    public List<ActividadDTO> getActividades() {
         return actividadService.listarTodas();
     }
 
