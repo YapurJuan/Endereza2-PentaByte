@@ -3,13 +3,8 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-<<<<<<< HEAD
-    "outDir": "./out-tsc/spec",
-    "rootDir": "src",
-=======
     "rootDir": "./src",
     "outDir": "./out-tsc/spec",
->>>>>>> test-integracion-login
     "types": [
       "vitest/globals"
     ]
