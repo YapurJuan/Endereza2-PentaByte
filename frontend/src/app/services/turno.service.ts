@@ -49,4 +49,7 @@ export class TurnoService { //export permite que este archivo se pueda usar en o
         return this.http.get<any[]>(`${this.apiUrl}/disponibles?actividadId=${idActividad}`);
     }
 
+    listarTurnosPorActividadYGroupId(actividadId: number): Observable<TurnoDTO[]> {
+        return this.http.get<TurnoDTO[]>(`${this.apiUrl}/actividad/${actividadId}/base`);
+    }
 }
