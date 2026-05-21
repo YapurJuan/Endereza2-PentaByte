@@ -9,6 +9,7 @@
             type="text" 
             [(ngModel)]="dniBusqueda"
             placeholder="Ingrese el DNI del cliente" 
+            required pattern="^[0-9]{7,8}$"
             class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-800 focus:border-transparent transition-all text-gray-700"
         >
         <button (click)="buscarPorDni() "class="bg-red-800 hover:bg-red-900 text-white font-semibold px-6 py-2.5 rounded-lg transition-all shadow-md active:scale-95 whitespace-nowrap">

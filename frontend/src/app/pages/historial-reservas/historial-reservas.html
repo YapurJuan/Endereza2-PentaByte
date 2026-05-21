@@ -31,7 +31,7 @@
                 'badge-pago': reserva.estadoPago === 'PAGO', 
                 'badge-pendiente': reserva.estadoPago === 'NO_PAGO'
               }">
-          Pago: {{ reserva.estadoPago === 'PAGO' ? 'Pagado' : 'Pendiente' }}
+          Estado: {{ reserva.estadoPago === 'PAGO' ? 'Pago' : 'Pendiente de pago' }}
         </span>
       </div>
       
@@ -63,7 +63,7 @@
   
   <p class="modal-texto">¿Estás seguro de que deseas cancelar esta reserva?</p>
 
-  <div *ngIf="estadoPagoACancelar === 'PAGADO'" class="detalle-info">
+  <div *ngIf="estadoPagoACancelar === 'PAGO'" class="detalle-info">
     <p class="modal-texto">Por favor, selecciona cómo prefieres recibir tu compensación:</p>
     <select class="select-reembolso" [(ngModel)]="tipoReembolsoSeleccionado" (change)="actualizarSeleccion($event)">
       <option value="CREDITO">Crédito para otra actividad</option>
@@ -71,7 +71,7 @@
     </select>
   </div>
 
-  <div *ngIf="estadoPagoACancelar !== 'PAGADO'" class="detalle-info">
+  <div *ngIf="estadoPagoACancelar !== 'PAGO'" class="detalle-info">
     <span class="alerta-cancelacion">
       Como esta reserva aún no fue abonada, simplemente se anulará tu turno sin generar reembolsos.
     </span>

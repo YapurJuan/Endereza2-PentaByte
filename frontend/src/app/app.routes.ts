@@ -6,6 +6,7 @@ import { PanelAdmin } from './pages/panel-admin/panel-admin';
 import { AdministrarActividad } from './components/administrar-actividad/administrar-actividad';
 import { OpcionesReservas } from './pages/opciones-reservas/opciones-reservas';
 import { RealizarSuscripcion } from './pages/realizar-suscripcion/realizar-suscripcion';
+import { ReservarPack } from './components/reservar-pack/reserva-pack';
 import { ReservaClienteComponent } from './pages/reserva-cliente/reserva-cliente';
 import { HistorialReservasComponent } from './pages/historial-reservas/historial-reservas';
 import { CrearActividad } from './pages/crear-actividad/crear-actividad';
@@ -33,6 +34,7 @@ export const routes: Routes = [
   { path: 'reservar', component: ReservaClienteComponent, canActivate: [authGuard] },
   { path: 'historial-reservas', component: HistorialReservasComponent, canActivate: [authGuard] },
   { path: 'registrar-pagos', component: RegistrarPagosReservas, canActivate: [authGuard] },
+  { path: 'reservar-pack', component: ReservarPack, canActivate: [authGuard] },
   
 
   // 3. Panel de Administrador (Protegido con adminGuard)

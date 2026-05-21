@@ -4,7 +4,7 @@ import { ClienteService } from '../../services/Cliente.service';
 import { FormsModule, NgForm } from '@angular/forms'; 
 import { CommonModule } from '@angular/common'; 
 import { ToastrService } from 'ngx-toastr';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-registro-cliente',
@@ -31,7 +31,8 @@ export class RegistroClienteComponent {
 
   constructor(
     private clienteService: ClienteService, 
-    private toastr: ToastrService
+    private toastr: ToastrService,
+    private router: Router
   ) {}
 
   onSubmit(formulario: NgForm) {
@@ -59,6 +60,8 @@ export class RegistroClienteComponent {
         this.toastr.success('El registro se completo con exito.', '¡Registro Exitoso!');
         
         formulario.resetForm(); 
+
+        this.router.navigate(['/login']);
       },
       error: (err) => {
         console.error('Error al registrar paciente:', err);

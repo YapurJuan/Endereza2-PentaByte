@@ -18,7 +18,7 @@
   border-radius: 12px; /* Mismo radio que el registro */
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1); /* Sombra estándar de tu diseño */
   border: 1px solid #dcdcdc; /* Borde sutil del registro */
-  border-top: 5px solid #e30613; /* Acento con tu rojo principal */
+  border-top: 5px solid #7f1d1d; /* Acento con tu rojo principal */
   overflow: hidden;
 }
 
@@ -30,7 +30,7 @@
 
 .reserva-header h2 {
   margin: 0;
-  color: #e30613; /* Rojo principal */
+  color: #7f1d1d; /* Rojo principal */
   font-size: 1.75rem;
   font-weight: bold;
 }
@@ -124,9 +124,9 @@ mat-form-field.form-control {
 
 /* Cuando se selecciona un horario */
 .btn-horario.activo {
-  background-color: #e30613; /* Rojo principal */
+  background-color: #7f1d1d; /* Rojo principal */
   color: #ffffff;
-  border-color: #e30613;
+  border-color: #7f1d1d;
   box-shadow: 0 4px 8px rgba(227, 6, 19, 0.3); /* Sombra del botón rojo */
   transform: translateY(-2px); 
 }
