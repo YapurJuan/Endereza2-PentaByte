@@ -7,6 +7,8 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
@@ -30,7 +32,6 @@ public class Persona implements UserDetails {
     private String dni;
     private String password;
 
-    // Usamos EAGER para que Spring Security pueda leer los roles sin que se cierre la sesión de Hibernate
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "persona_roles",
@@ -40,10 +41,8 @@ public class Persona implements UserDetails {
     private Set<Rol> roles = new HashSet<>();
 
 
-    // ===================================================
     //  METODOS DE SPRING SECURITY (UserDetails)
     // ===================================================
-
     // Qué permisos o roles tiene este usuario
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {

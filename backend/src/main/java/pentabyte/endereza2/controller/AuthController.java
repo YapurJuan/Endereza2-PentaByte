@@ -6,9 +6,9 @@ import pentabyte.endereza2.service.AuthService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+
 @RestController
 @RequestMapping("/api/auth")
-@CrossOrigin(origins = "http://localhost:4200") // Permiso para que Angular no sea bloqueado
 public class AuthController {
 
     private final AuthService authService;

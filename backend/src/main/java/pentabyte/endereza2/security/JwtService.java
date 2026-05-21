@@ -1,4 +1,5 @@
 package pentabyte.endereza2.security;
+
 import java.util.List;
 import java.util.stream.Collectors;
 import io.jsonwebtoken.Claims;
@@ -98,7 +99,8 @@ public String generarToken(UserDetails userDetails) {
     }
 
     private Key obtenerFirma() {
-        byte[] keyBytes = Decoders.BASE64.decode(SECRET_KEY);
-        return Keys.hmacShaKeyFor(keyBytes);
+        // Usamos los bytes directos de la clave para evitar errores de decodificación Base64/Hex
+        // La clave debe tener al menos 32 caracteres (256 bits)
+        return Keys.hmacShaKeyFor(SECRET_KEY.getBytes());
     }
 }

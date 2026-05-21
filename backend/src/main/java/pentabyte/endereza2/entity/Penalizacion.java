@@ -1,11 +1,12 @@
 package pentabyte.endereza2.entity;
 
 import jakarta.persistence.*;
-import lombok.Data;
-
 import java.time.LocalDateTime;
+import lombok.*;
 
-@Data
+
+@Getter
+@Setter
 @Entity
 public class Penalizacion {
 
@@ -15,7 +16,7 @@ public class Penalizacion {
 
     private LocalDateTime fechaInicio;
     private LocalDateTime fechaFin;
-    private Boolean activa;
+    private Boolean activo;
 
     @ManyToOne
     @JoinColumn(name = "cliente_id")

@@ -9,7 +9,7 @@ import pentabyte.endereza2.entity.Actividad;
 
 @Repository
 public interface ActividadRepository extends JpaRepository<Actividad, Long> {
-	public Optional<Actividad> findByNombre(String nombre);
+	/*public Optional<Actividad> findByNombre(String nombre);*/
 	public Optional<Actividad> findByNombreAndActivoTrue(String nombre);
 	public List<Actividad> findByActivoTrue();
 }

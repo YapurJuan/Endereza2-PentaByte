@@ -1,5 +1,11 @@
 package pentabyte.endereza2.service;
 
+
+import org.springframework.stereotype.Service;
+
+import pentabyte.endereza2.entity.Turno;
+import pentabyte.endereza2.repository.TurnoRepository;
+
 import java.util.List;
 import java.util.Optional;
 import java.time.LocalDateTime;
@@ -44,21 +50,26 @@ public class TurnoService {
 	private final ReservaRepository reservaRepository;
 	private final EmailService emailService;
 	private final ReembolsoRepository reembolsoRepository;
-	
-	 // Spring inyecta la dependencia a través de este constructor
-    @Autowired
-    public TurnoService(TurnoRepository turnoRepository, SalaRepository salaRepository, PersonaRepository personaRepository, 
-    		ActividadRepository actividadRepository, ReservaRepository reservaRepository, 
-    		EmailService emailService, ReembolsoRepository reembolsoRepository) {
-        this.turnoRepository = turnoRepository;
-        this.salaRepository = salaRepository;
-        this.personaRepository = personaRepository;
-        this.actividadRepository = actividadRepository;
-		this.reservaRepository = reservaRepository;
-		this.emailService = emailService;
-		this.reembolsoRepository = reembolsoRepository;
+
+	 @Autowired
+	    public TurnoService(TurnoRepository turnoRepository, SalaRepository salaRepository, PersonaRepository personaRepository, 
+	    		ActividadRepository actividadRepository, ReservaRepository reservaRepository, 
+	    		EmailService emailService, ReembolsoRepository reembolsoRepository) {
+	        this.turnoRepository = turnoRepository;
+	        this.salaRepository = salaRepository;
+	        this.personaRepository = personaRepository;
+	        this.actividadRepository = actividadRepository;
+			this.reservaRepository = reservaRepository;
+			this.emailService = emailService;
+			this.reembolsoRepository = reembolsoRepository;
+	    }
+    public Turno buscarPorId(Long idTurno) {
+
+        return turnoRepository.findById(idTurno)
+                .orElseThrow(() -> new RuntimeException("Error: No se encontró ningún turno con el ID " + idTurno));
     }
-    
+
+
     @Transactional
     @PreAuthorize("hasAuthority('ROL_ADMIN')")
     public Turno modificar(Long id, TurnoDTO dto) {

@@ -1,11 +1,14 @@
 package pentabyte.endereza2.dto;
 
+
 import java.time.LocalDateTime;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 import jakarta.validation.constraints.NotNull;
+
 import lombok.AllArgsConstructor;
+
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import pentabyte.endereza2.entity.Persona;
@@ -44,3 +47,4 @@ public class TurnoDTO {
 				turno.getGroupId());
     }
 }
+

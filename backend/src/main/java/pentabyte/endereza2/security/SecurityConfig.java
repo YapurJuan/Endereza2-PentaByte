@@ -2,6 +2,9 @@ package pentabyte.endereza2.security;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.authentication.AuthenticationProvider;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -64,12 +67,19 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/pagos/reserva/**").hasAnyAuthority("ROL_SECRETARIO", "ROL_ADMIN")
                         // Reglas para personas (encargados)
                         .requestMatchers(HttpMethod.GET, "/api/personas", "/api/personas/**").authenticated()
+                     // 🔓 EL WEBHOOK SIEMPRE ABIERTO (Para que Mercado Pago pueda entrar)
+                        .requestMatchers("/api/pagos/webhook").permitAll() 
+
+
+                        // 🔒 EL RESTO PROTEGIDO (Para que el usuario necesite su Token)
+                        .requestMatchers("/api/pagos/**").authenticated()
 
                         // Reglas para personas (encargados)
                         .requestMatchers(HttpMethod.GET, "/api/personas", "/api/personas/**").authenticated()
 
                         // Aseguramos que tanto /api/salas como /api/salas/ sub-rutas funcionen
                         .requestMatchers(HttpMethod.GET, "/api/salas", "/api/salas/**").authenticated()
+
                         // Todo lo demás requiere Token
                         .anyRequest().authenticated()
                 )

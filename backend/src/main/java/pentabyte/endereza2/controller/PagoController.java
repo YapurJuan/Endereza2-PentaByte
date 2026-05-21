@@ -5,14 +5,23 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import pentabyte.endereza2.service.PagoService;
+
+import pentabyte.endereza2.entity.Reserva;
+import pentabyte.endereza2.repository.ReservaRepository;
+import pentabyte.endereza2.service.MercadoPagoService;
+import pentabyte.endereza2.dto.PagoResponseDTO;
+
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
+import java.math.BigDecimal;
 
 @RestController
 @RequestMapping("/api/pagos") // Lo ideal es que PagoController responda a /pagos
-@CrossOrigin(origins = "http://localhost:4200") 
 public class PagoController {
-    
+    private final ReservaRepository reservaRepository;
+    private final MercadoPagoService mercadoPagoService;  
+  
     @Autowired
     private PagoService pagoService;
 
@@ -32,4 +41,12 @@ public class PagoController {
             return ResponseEntity.badRequest().body(error); 
         }
     }
+  
+    public PagoController(ReservaRepository reservaRepository, MercadoPagoService mercadoPagoService) {
+        this.reservaRepository = reservaRepository;
+        this.mercadoPagoService = mercadoPagoService;
+    }
+  
 }
+    
+

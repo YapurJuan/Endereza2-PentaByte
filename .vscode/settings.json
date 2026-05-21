@@ -1,10 +1,14 @@
 {
 <<<<<<< HEAD
+    "java.compile.nullAnalysis.mode": "disabled",
+=======
+<<<<<<< HEAD
 =======
 <<<<<<< HEAD
     "java.compile.nullAnalysis.mode": "disabled"
 =======
 >>>>>>> feature/eliminar-turno-semanal
+>>>>>>> origin/nuevoMerge
     "sqltools.connections": [
         {
             "mysqlOptions": {
@@ -22,10 +26,14 @@
         }
     ],
 <<<<<<< HEAD
+    "java.configuration.updateBuildConfiguration": "interactive"
+=======
+<<<<<<< HEAD
     "java.configuration.updateBuildConfiguration": "interactive",
     "java.compile.nullAnalysis.mode": "disabled"
 =======
     "java.configuration.updateBuildConfiguration": "interactive"
 >>>>>>> 25361dfcc94dc166ad64b730aeb551fbcb013251
 >>>>>>> feature/eliminar-turno-semanal
+>>>>>>> origin/nuevoMerge
 }

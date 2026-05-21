@@ -41,31 +41,39 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
 
-        // 3. Extraemos el Token (ignoramos los primeros 7 caracteres de la palabra "Bearer ")
-        jwt = authHeader.substring(7);
-        // Usamos JwtService para leer el DNI encriptado
-        dniUsuario = jwtService.extraerUsername(jwt);
+        try {
+            // 3. Extraemos el Token (ignoramos los primeros 7 caracteres de la palabra "Bearer ")
+            jwt = authHeader.substring(7);
+            // Usamos JwtService para leer el DNI encriptado
+            dniUsuario = jwtService.extraerUsername(jwt);
 
-        // 4. Si encontramos un DNI y el usuario aún no está autenticado en la memoria de Spring...
-        if (dniUsuario != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+            // 4. Si encontramos un DNI y el usuario aún no está autenticado en la memoria de Spring...
+            if (dniUsuario != null && SecurityContextHolder.getContext().getAuthentication() == null) {
 
-            // Vamos a buscar a la Persona a la base de datos
-            UserDetails userDetails = this.userDetailsService.loadUserByUsername(dniUsuario);
+                // Vamos a buscar a la Persona a la base de datos
+                UserDetails userDetails = this.userDetailsService.loadUserByUsername(dniUsuario);
 
-            // 5. Validamos que el token sea de él y no esté vencido
-            if (jwtService.esTokenValido(jwt, userDetails)) {
+                // 5. Validamos que el token sea de él y no esté vencido
+                if (jwtService.esTokenValido(jwt, userDetails)) {
 
-                // 6. Le decimos a Spring Security que esta persona tiene permiso para entrar
-                UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
-                        userDetails,
-                        null,
-                        userDetails.getAuthorities()
-                );
-                authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                    // 6. Le decimos a Spring Security que esta persona tiene permiso para entrar
+                    UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
+                            userDetails,
+                            null,
+                            userDetails.getAuthorities()
+                    );
+                    authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
 
-                // Guardamos el pase en la sesión actual
-                SecurityContextHolder.getContext().setAuthentication(authToken);
+                    // Guardamos el pase en la sesión actual
+                    SecurityContextHolder.getContext().setAuthentication(authToken);
+                }
             }
+        } catch (Exception e) {
+            // Si el token es inválido, expiró o el usuario no existe,
+            // simplemente ignoramos el error y dejamos que la petición siga.
+            // Si la ruta era protegida, Spring Security la rebotará después.
+            // Si era pública (como /api/actividades), pasará sin problemas.
+            System.err.println("Error procesando JWT: " + e.getMessage());
         }
 
         // 7. Termino la revisión, que pase la petición al siguiente filtro o controlador
