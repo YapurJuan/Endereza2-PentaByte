@@ -8,12 +8,16 @@ import pentabyte.endereza2.entity.Turno;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 
 
 @Repository
 public interface TurnoRepository extends JpaRepository<Turno,Long> {
-	public List<Turno> findByFechaHora(LocalDateTime fechaHora);
+	public Optional<Turno> findByIdAndActivoTrue(Long id);
+	
+	public List<Turno> findByFechaHoraAndActivoTrue(LocalDateTime fechaHora);
+
 
 	List<Turno> findByActividadIdAndActivoTrueAndFechaHoraAfterOrderByFechaHoraAsc(Long actividadId, LocalDateTime fechaActual);
    List<Turno> findByActividadIdAndFechaHoraBetweenAndActivoTrue(Long actividadId, LocalDateTime inicio, LocalDateTime fin);
@@ -27,4 +31,10 @@ public interface TurnoRepository extends JpaRepository<Turno,Long> {
 
    // 2. Busca los turnos para sugerir alternativas (misma actividad) activos en el mes
    List<Turno> findByActividadIdAndActivoTrueAndFechaHoraBetween(Long actividadId, LocalDateTime inicio, LocalDateTime fin);
+
+
+
+
+   List<Turno> findByActividadId(Long actividadId);
+
 }

@@ -8,8 +8,10 @@ import org.springframework.security.access.prepost.PreAuthorize; // Import PreAu
 import org.springframework.web.bind.annotation.*;
 import pentabyte.endereza2.entity.Actividad;
 import pentabyte.endereza2.service.ActividadService;
+import pentabyte.endereza2.dto.ActividadDTO;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/actividades")
@@ -24,8 +26,8 @@ public class ActividadController {
     }
 
     // GET que pide Angular para llenar el selector
-    @GetMapping
-    public List<Actividad> getActividades() {
+    @GetMapping("/lista-actividades")
+    public List<ActividadDTO> getActividades() {
         return actividadService.listarTodas();
     }
 

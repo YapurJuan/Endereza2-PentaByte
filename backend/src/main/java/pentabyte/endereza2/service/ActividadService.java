@@ -9,11 +9,16 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import pentabyte.endereza2.dto.ActividadDTO;
 import pentabyte.endereza2.entity.Actividad;
 import pentabyte.endereza2.exception.ActividadExistenteException;
 import pentabyte.endereza2.exception.ActividadNoEncontradaException; // Import the new exception
 import pentabyte.endereza2.exception.CostoSuscripcionInvalidoException;
 import pentabyte.endereza2.repository.ActividadRepository;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 
 @Service
@@ -26,8 +31,12 @@ public class ActividadService {
 		this.actividadRepository = actividadRepository;
 	}
 
-	public List<Actividad> listarTodas() {
-		return actividadRepository.findByActivoTrue();
+	public List<ActividadDTO> listarTodas() {
+		List<ActividadDTO> actividades = actividadRepository.findByActivoTrue().stream()
+                .map(ActividadDTO::fromEntity)
+                .collect(Collectors.toList());
+
+		return actividades;
 	}
 
 	@Transactional

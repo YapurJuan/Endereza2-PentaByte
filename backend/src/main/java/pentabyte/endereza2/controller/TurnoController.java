@@ -30,15 +30,15 @@ public class TurnoController {
     }
     
     @PostMapping
-    public ResponseEntity<Turno> crear(@Valid @RequestBody TurnoDTO turno){
-    	Turno creado = turnoService.crearTurno(turno);
+    public ResponseEntity<TurnoDTO> crear(@Valid @RequestBody TurnoDTO turno){
+    	TurnoDTO creado = turnoService.crearTurno(turno);
     	return new ResponseEntity<>(creado, HttpStatus.CREATED);
     }
     
     @PutMapping("/{id}")
-    public ResponseEntity<Turno> modificar(@PathVariable Long id, @Valid @RequestBody TurnoDTO turno){
+    public ResponseEntity<TurnoDTO> modificar(@PathVariable Long id, @Valid @RequestBody TurnoDTO turno){
     	Turno modificado = turnoService.modificar(id, turno);
-    	return ResponseEntity.ok(modificado);
+    	return ResponseEntity.ok(TurnoDTO.fromEntity(modificado));
     }
 
     @PutMapping("/recurrentes/{id}")
@@ -54,20 +54,28 @@ public class TurnoController {
     }
     
     @DeleteMapping("/{id}")
-    @ResponseStatus(HttpStatus.NO_CONTENT) // Devuelve un 204 si todo sale bien
-    public void eliminarOcurrencia(@PathVariable Long id) {
+    public ResponseEntity<Map<String, String>> eliminarOcurrencia(@PathVariable Long id) {
         turnoService.eliminarOcurrencia(id);
+        return ResponseEntity.ok(Map.of("mensaje", "Turno eliminado con éxito."));
     }
     
-    //Busco los turnos por actividad posteriores a mi fecha actual
+    // Cambiamos a @RequestParam para que coincida con ReservaService y sea más estándar para filtros
     @GetMapping("/disponibles")
-    public ResponseEntity<List<Turno>> obtenerTurnosDisponibles(@RequestParam Long actividadId) {
+    public ResponseEntity<List<TurnoDTO>> obtenerTurnosDisponibles(@RequestParam Long actividadId) {
         // 1. Capturamos el momento exacto en el servidor
         LocalDateTime ahora = LocalDateTime.now();
         
         // 2. Buscamos los turnos posteriores a mi fecha actual 
-        List<Turno> turnos = turnoRepository.findByActividadIdAndActivoTrueAndFechaHoraAfterOrderByFechaHoraAsc(actividadId, ahora);
+
+        List<TurnoDTO> turnos = turnoRepository.findByActividadIdAndActivoTrueAndFechaHoraAfterOrderByFechaHoraAsc(actividadId, ahora)
+        						.stream().map(t -> TurnoDTO.fromEntity(t)).toList();
+
         
         return ResponseEntity.ok(turnos);
+    }
+    
+    @GetMapping("/{id}")
+    public ResponseEntity<TurnoDTO> obtenerTurnoPorId(@PathVariable Long id){
+    	return ResponseEntity.ok(turnoService.findTurnoById(id));
     }
 }

@@ -231,4 +231,14 @@ public class ReservaService {
 
         return dto;
     }
+
 }
+/* 
+public Lisr<Reserva> getReservas(Long id) throws Exception{
+    List<Reserva> reservas = reservaRepository.findByClienteId(id);
+    if (reservas == null)
+        throw new Exception("No se puedo recuperar las reservas del cliente");
+    return reservas;
+}
+*/
+

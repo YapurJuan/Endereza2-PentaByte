@@ -1,0 +1,95 @@
+<div class="p-6 bg-white rounded-xl shadow-sm border border-gray-100">
+  <h2 class="text-2xl font-bold mb-6 text-gray-800 flex items-center gap-2">
+    <i class="fa-solid fa-dumbbell text-red-800"></i> Nuestras Actividades
+  </h2>
+
+  <ul class="space-y-3">
+    <li *ngFor="let actividad of (actividades | async)" 
+        class="p-4 bg-gray-50 rounded-lg border border-gray-200 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all hover:shadow-md hover:bg-white">
+      
+      <div class="flex flex-col">
+        <span class="font-bold text-gray-800 text-lg">{{ actividad.nombre }}</span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        
+        <button (click)="abrirModalEditar(actividad)" 
+                class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 hover:text-red-900 transition-colors flex items-center gap-2"
+                title="Modificar actividad">
+          <i class="fa-solid fa-pen-to-square"></i>
+          <span class="hidden sm:inline">Modificar</span>
+        </button>
+
+        <button (click)="abrirModalEliminar(actividad.id)" 
+                class="px-4 py-2 text-sm font-medium text-red-700 bg-red-50 border border-red-200 rounded-lg hover:bg-red-600 hover:text-white transition-colors flex items-center gap-2"
+                title="Eliminar actividad">
+          <i class="fa-solid fa-trash-can"></i>
+          <span class="hidden sm:inline">Eliminar</span>
+        </button>
+        
+      </div>
+    </li>
+  </ul>
+</div>
+
+<div *ngIf="mostrarModalEliminar" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center z-50 transition-all duration-300 ">
+  <div class="bg-white rounded-xl shadow-xl w-full max-w-md p-6 transform scale-100 transition-transform">
+    <h3 class="text-xl font-bold text-gray-900 mb-2">¿Eliminar Actividad?</h3>
+    <p class="text-gray-600 mb-6">Esta acción no se puede deshacer. La actividad dejará de estar disponible en el sistema.</p>
+    
+    <div class="flex justify-end gap-3">
+      <button (click)="cerrarModalEliminar()" class="px-5 py-2.5 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold rounded-lg transition-colors">
+        Cancelar
+      </button>
+      <button (click)="confirmarEliminacion()" class="px-5 py-2.5 bg-red-700 hover:bg-red-800 text-white font-semibold rounded-lg transition-colors shadow-md">
+        Sí, eliminar
+      </button>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="mostrarModalEditar" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center z-50 transition-all duration-300">
+  <div class="bg-white rounded-xl shadow-xl w-full max-w-lg p-6 max-h-[90vh] overflow-y-auto">
+    
+    <div class="flex justify-between items-center mb-5 border-b pb-3">
+      <h3 class="text-xl font-bold text-gray-900">Modificar Actividad</h3>
+      <button (click)="cerrarModalEditar()" class="text-gray-400 hover:text-red-700 transition-colors">
+        <i class="fa-solid fa-xmark text-xl"></i>
+      </button>
+    </div>
+    
+    <form [formGroup]="editarForm" (ngSubmit)="guardarEdicion()" class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Nombre</label>
+        <input type="text" formControlName="nombre" class="w-full p-2.5 border rounded-md focus:ring-2 focus:ring-red-800/50 outline-none">
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Descripción</label>
+        <textarea formControlName="descripcion" rows="3" class="w-full p-2.5 border rounded-md focus:ring-2 focus:ring-red-800/50 outline-none"></textarea>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Costo ($)</label>
+          <input type="number" formControlName="costo" class="w-full p-2.5 border rounded-md focus:ring-2 focus:ring-red-800/50 outline-none">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Costo Suscripción ($)</label>
+          <input type="number" formControlName="costoSuscripcion" class="w-full p-2.5 border rounded-md focus:ring-2 focus:ring-red-800/50 outline-none">
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-3 mt-6 pt-4 border-t">
+        <button type="button" (click)="cerrarModalEditar()" class="px-5 py-2.5 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold rounded-lg transition-colors">
+          Cancelar
+        </button>
+        <button type="submit" [disabled]="editarForm.invalid" 
+                class="px-5 py-2.5 bg-red-800 hover:bg-red-900 disabled:bg-red-800/50 text-white font-semibold rounded-lg transition-colors shadow-md">
+          Guardar Cambios
+        </button>
+      </div>
+    </form>
+    
+  </div>
+</div>

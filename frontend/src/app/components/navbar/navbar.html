@@ -1,25 +1,32 @@
 <nav class="bg-white border-b border-gray-200 px-4 md:px-6 py-3 md:py-4 shadow-sm sticky top-0 z-50 w-full">
-  <div class="w-full max-w-7xl mx-auto flex justify-between items-center">
+  <div class="w-full max-w-full px-2 flex justify-between items-center">
     
     <div class="flex items-center cursor-pointer" routerLink="/">
       <img src="/fulllogo-corte-removebg-preview.png" alt="Logo Endereza2" class="h-12 md:h-14 w-auto object-contain group-hover:opacity-90 transition-opacity"/>
     </div>
-
+    <!--
+    src="/numero-removebg-preview.png"
+    src="/fulllogo-corte-removebg-preview.png"
+    -->
     <div class="flex items-center gap-4">
       
       @if (!logged) {
-        <a routerLink="/login" class="bg-gray-600 hover:bg-red-900 text-white font-semibold px-5 md:px-6 py-2 md:py-2.5 rounded-full transition-all shadow-md active:scale-95 text-sm md:text-base">
-          Iniciar Sesión
-        </a>
-        <button routerLink="/registro" class="bg-red-800 hover:bg-red-900 text-white font-semibold px-5 md:px-6 py-2 md:py-2.5 rounded-full transition-all shadow-md active:scale-95 text-sm md:text-base">
-          Registrarse
-        </button>
+        @if (router.url !== '/login' && router.url !== '/registro') {
+          <a routerLink="/login" class="bg-gray-600 hover:bg-red-900 text-white font-semibold px-5 md:px-6 py-2 md:py-2.5 rounded-full transition-all shadow-md active:scale-95 text-sm md:text-base">
+            Iniciar Sesión
+          </a>
+          <button routerLink="/registro" class="bg-red-800 hover:bg-red-900 text-white font-semibold px-5 md:px-6 py-2 md:py-2.5 rounded-full transition-all shadow-md active:scale-95 text-sm md:text-base">
+            Registrarse
+          </button>
+        }
       } 
       
-      @else if (esAdministrador) {
+      @else if (esAdmin) {
+      <!--
         <button (click)="cerrarSesion()" class="bg-red-800 hover:bg-red-900 text-white font-semibold px-6 py-2.5 rounded-full transition-all shadow-md active:scale-95 text-sm md:text-base">
           Cerrar Sesión
         </button>
+      -->
       }
       
       @else {
@@ -29,10 +36,7 @@
         <a routerLink = "/opciones-reservas" class="hidden md:block text-gray-600 hover:text-red-800 font-medium transition-colors">
           Reservar turnos 
         </a>
-        @if (esAdmin) {
-          <a routerLink="/crear-actividad" class="text-gray-600 hover:text-red-800 font-medium transition-colors">
-            Crear Actividad
-          </a>
+        
         }
         <div class="relative ml-2">
           <button (click)="toggleDropdown()" class="flex items-center gap-2 focus:outline-none group">
@@ -65,7 +69,7 @@
             </div>
           }
         </div>
-      }
+      
     </div>
   </div>
 </nav>

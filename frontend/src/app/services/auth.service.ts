@@ -46,7 +46,8 @@ export class AuthService {
     if (token) {
       try {
         const decodedToken: any = jwtDecode(token);
-        return decodedToken.roles || []; // <-- Ojo que diga "roles" en plural
+        // Intentar leer de 'roles' o de 'rol' para ser compatibles
+        return decodedToken.roles || (decodedToken.rol ? [decodedToken.rol] : []);
       } catch (error) {
         console.error('Error al decodificar', error);
         return [];

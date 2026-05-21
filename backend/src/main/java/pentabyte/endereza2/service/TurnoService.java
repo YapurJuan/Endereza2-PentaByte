@@ -7,6 +7,7 @@ import pentabyte.endereza2.entity.Turno;
 import pentabyte.endereza2.repository.TurnoRepository;
 
 import java.util.List;
+import java.util.Optional;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.Duration;
@@ -113,7 +114,7 @@ public class TurnoService {
         LocalDateTime fechaOriginal = turnoBase.getFechaHora();
 
         // 2. Buscamos directamente por el groupId. Ya no dependemos de filtros manuales de sala, hora o día
-        List<Turno> ocurrencias = turnoRepository.findByGroupIdAndActivoTrueAndFechaHoraAfterOrderByFechaHoraAsc(
+         List<Turno> ocurrencias = turnoRepository.findByGroupIdAndActivoTrueAndFechaHoraAfterOrderByFechaHoraAsc(
                 turnoBase.getGroupId(), fechaOriginal.minusSeconds(1));
 
         // 3. Cargamos las nuevas entidades
@@ -203,7 +204,7 @@ public class TurnoService {
     
     @Transactional
     @PreAuthorize("hasAuthority('ROL_ADMIN')")
-    public Turno crearTurno(TurnoDTO turnoBase) {
+    public TurnoDTO crearTurno(TurnoDTO turnoBase) {
     	//el turno llega solo con los ids entonces busco los objetos completos y los seteo
     	Sala salaReal = salaRepository.findById(turnoBase.getSalaId())
     			.orElseThrow(() -> new RuntimeException("Sala no encontrada"));
@@ -249,11 +250,11 @@ public class TurnoService {
             fechaActual = fechaActual.plusWeeks(1);
     	}
     	
-    	return primerTurnoCreado;
+    	return turnoBase;
     }
     
     private void validarYGuardar(Turno turno) {
-    	List<Turno> busqueda = turnoRepository.findByFechaHora(turno.getFechaHora());
+    	List<Turno> busqueda = turnoRepository.findByFechaHoraAndActivoTrue(turno.getFechaHora());
     	
     	if(!busqueda.isEmpty()) {
     		if(busqueda.stream().anyMatch(t -> !t.getId().equals(turno.getId()) && 
@@ -274,5 +275,12 @@ public class TurnoService {
 		}
     	
     	turnoRepository.save(turno);
+    }
+
+    public TurnoDTO findTurnoById(Long id) {
+    	// 1. Buscamos el turno activo. Si no existe, disparamos la excepción personalizada del grupo
+        Turno encontrado = this.turnoRepository.findByIdAndActivoTrue(id)
+                .orElseThrow(() -> new TurnoNoEncontradoException("Turno no encontrado o inactivo con ID: " + id));
+        return TurnoDTO.fromEntity(encontrado);
     }
 }

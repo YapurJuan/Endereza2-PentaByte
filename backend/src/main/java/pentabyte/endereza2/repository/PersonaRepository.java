@@ -3,6 +3,8 @@ package pentabyte.endereza2.repository;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 import pentabyte.endereza2.entity.Persona;
+
+import java.util.List;
 import java.util.Optional;
 
 @Repository // indica a Spring Boot que esto es un repositorio
@@ -16,4 +18,7 @@ public interface PersonaRepository extends JpaRepository<Persona, Long> {
     Optional<Persona> findByDni(String dni);
 
     Optional<Persona> findByEmail(String email);
+    
+    // "roles" mapea la coleccion de Persona, y "Nombre" mapea el atributo dentro de la clase Rol
+    List<Persona> findByRoles_Nombre(String nombreRol);
 }
