@@ -22,10 +22,12 @@ import java.util.stream.Collectors;
 public class ActividadController {
 
     private final ActividadService actividadService;
-    private ActividadRepository actividadRepository;
+    private final ActividadRepository actividadRepository;
+
     @Autowired
-    public ActividadController(ActividadService actividadService) {
+    public ActividadController(ActividadService actividadService, ActividadRepository actividadRepository) {
         this.actividadService = actividadService;
+        this.actividadRepository = actividadRepository;
     }
 
     // GET que pide Angular para llenar el selector
@@ -35,9 +37,9 @@ public class ActividadController {
     }
 
     @GetMapping("/getDetallesActividad")
-    public ResponseEntity<?> getDatosActividad(){
-        // 1. Buscamos solo las actividades activas (gracias a la corrección del repositorio)
-        List<Actividad> listActividades = actividadRepository.findByActivo(true);
+    public ResponseEntity<List<ActividadDetalle>> getDatosActividad(){
+        // 1. Buscamos solo las actividades activas usando el nombre correcto del método
+        List<Actividad> listActividades = actividadRepository.findByActivoTrue();
         
         // 2. Mapeamos la lista y la guardamos en la variable listaDetalles
         List<ActividadDetalle> listaDetalles = listActividades.stream().map(actividad -> {
