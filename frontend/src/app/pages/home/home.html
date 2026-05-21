@@ -1,0 +1,66 @@
+<div class="min-h-screen bg-[#FDFCF0] font-sans text-gray-800">
+
+  <section class="bg-white py-24 px-6 text-center shadow-sm border-b-4 border-red-900">
+    <h1 class="text-5xl md:text-6xl font-bold text-gray-900 mb-6">
+      Transformá tu Movimiento en <span class="text-red-900">Endereza2</span>
+    </h1>
+    <p class="text-xl text-gray-600 mb-10 max-w-2xl mx-auto">
+      Recuperá tu bienestar físico con nuestros profesionales especializados en kinesiología y rehabilitación.
+    </p>
+    
+  </section>
+
+  <section class="py-20 px-6 max-w-7xl mx-auto">
+    <div class="text-center mb-16">
+      <h2 class="text-3xl md:text-4xl font-bold text-red-900">Nuestros Servicios</h2>
+      <div class="h-1.5 w-24 bg-red-900 mx-auto mt-4 rounded-full"></div>
+    </div>
+
+    @if (cargando) {
+      <div class="flex justify-center items-center py-12">
+        <div class="animate-spin rounded-full h-12 w-12 border-b-4 border-[#7BA67E]"></div>
+        <span class="ml-4 text-gray-500 text-xl font-medium">Cargando actividades disponibles...</span>
+      </div>
+    } @else {
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        
+        @for (actividad of listaActividades; track actividad.nombre) {
+          <div class="bg-white rounded-xl p-8 shadow-sm border border-gray-100 hover:shadow-lg transition-all border-b-4 border-b-transparent hover:border-b-[#7BA67E] flex flex-col h-full">
+            
+            <h3 class="text-2xl font-bold text-gray-800 mb-4">{{ actividad.nombre }}</h3>
+            <p class="text-gray-600 leading-relaxed flex-grow">{{ actividad.descripcion }}</p>
+            
+          </div>
+        } @empty {
+          <div class="col-span-full text-center py-12 bg-white rounded-xl border border-dashed border-gray-300">
+            <p class="text-gray-500 text-lg">Próximamente estaremos publicando nuestros servicios.</p>
+          </div>
+        }
+      </div>
+    }
+  </section>
+
+  <section class="bg-white py-16 px-6">
+    <div class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+      <div>
+        <h2 class="text-3xl font-bold text-gray-900 mb-6">Abonos Mensuales</h2>
+        <p class="text-gray-600 text-lg mb-4">
+          Para tratamientos prolongados, ofrecemos suscripciones mensuales que te permiten enfocarte al 100% en tu recuperación sin preocuparte por los turnos individuales.
+        </p>
+        <p class="text-sm text-gray-500 italic">* Las suscripciones se abonan en su totalidad al inicio del mes, sin pagos parciales.</p>
+      </div>
+      <div class="bg-[#FDFCF0] p-8 rounded-xl border border-[#7BA67E]/30 text-center shadow-inner">
+        <h3 class="text-xl font-bold text-red-900 mb-2">Atención Personalizada</h3>
+        <p class="text-gray-700">Equipamiento de última generación y seguimiento estricto de tu historial clínico para garantizar la mejor evolución.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="bg-black text-white py-10 px-6 text-center">
+    <p class="text-lg font-medium mb-2">Endereza2 - Centro Kinesiológico</p>
+    <div class="text-sm text-gray-500">
+      &copy; 2026 Penta Byte. Todos los derechos reservados.
+    </div>
+  </footer>
+
+</div>

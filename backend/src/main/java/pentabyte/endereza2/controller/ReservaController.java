@@ -1,12 +1,15 @@
 package pentabyte.endereza2.controller;
-
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import pentabyte.endereza2.dto.ReservaDetalleDTO;
 import pentabyte.endereza2.service.ReservaService;
 import pentabyte.endereza2.repository.ReservaRepository;
-
+import java.util.List;
+import java.util.Map;
+import pentabyte.endereza2.entity.Reserva;
+import pentabyte.endereza2.dto.ReservaPendiente;
 @RestController
 @RequestMapping("/api/reservas")
 @CrossOrigin(origins = "http://localhost:4200") // Conexión con Angular
@@ -38,18 +41,18 @@ public class ReservaController {
             return ResponseEntity.badRequest().body("{\"error\": \"" + e.getMessage() + "\"}");
         }
     }
-
-   /* @GetMapping("/listaReservas/{idCliente}")
-    public ResponseEntiy<?> listaReservas(@PathVariable Long idCliente){
+    @PreAuthorize("hasAnyAuthority('ROL_SECRETARIO', 'ROL_ADMIN')")
+    @GetMapping("/listaReservas/{dni}")
+    public ResponseEntity<?> listaReservas(@PathVariable  String dni) {
         try {
-         List<Reserva> reservasCliente = this.reservaService.getReservas(id);
-        return ResponseEntityt.ok(reservasCliente);
-        }
-        catch(Exception e){
-            return ResponseEntity.badRequest().body("error", e.getMessage() );
+            List<ReservaPendiente> reservasCliente = this.reservaService.getReservas(dni);
+            return ResponseEntity.ok(reservasCliente);
+        } catch (Exception e) {
+            // Empaquetamos el error en un Map para que sea un solo argumento válido
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
     }
-    */
+    
 }
 
 // Clase para el JSON de creación
