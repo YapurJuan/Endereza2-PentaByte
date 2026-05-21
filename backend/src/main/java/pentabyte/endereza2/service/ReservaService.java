@@ -157,11 +157,11 @@ public class ReservaService {
             turnosAAsignar.add(t);
         }
 
-        boolean tienePenalizacionActiva = penalizacionRepository.existsByClienteIdAndActivaTrue(cliente.getId());
+        boolean tienePenalizacionActiva = penalizacionRepository.existsByClienteIdAndActivoTrue(cliente.getId());
         double porcentajeDescuento = 0.0;
         
         if (tienePenalizacionActiva) {
-            Penalizacion p = penalizacionRepository.findByClienteIdAndActivaTrue(cliente.getId());
+            Penalizacion p = penalizacionRepository.findByClienteIdAndActivoTrue(cliente.getId());
             p.setActivo(false);
             p.setFechaFin(LocalDateTime.now());
             penalizacionRepository.save(p);

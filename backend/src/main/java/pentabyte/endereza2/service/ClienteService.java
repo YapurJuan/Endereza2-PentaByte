@@ -47,7 +47,7 @@ public class ClienteService {
         Cliente perfilCliente = clienteOpt.get();
 
         // Buscamos las penalizaciones usando el IdCliente real
-        return penalizacionRepository.existsByClienteAndActiva(perfilCliente, true); 
+        return penalizacionRepository.existsByClienteAndActivo(perfilCliente, true);
     }
 
 
