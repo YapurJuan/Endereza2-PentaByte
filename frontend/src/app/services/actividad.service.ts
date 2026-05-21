@@ -3,6 +3,10 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Actividad } from '../models/actividad.model';
 
+export interface ActividadDetalle {
+  nombre: string;
+  descripcion: string;
+}
 @Injectable({
   providedIn: 'root' //Significa que este servicio está disponible en toda la aplicación
 })
@@ -23,7 +27,10 @@ export class ActividadService { //export permite que este archivo se pueda usar 
   listarActividades():Observable<any[]>{
     return this.http.get<any[]>('http://localhost:8080/api/actividades/lista-actividades');
   }
-
+  
+  getActividadesHome(): Observable<ActividadDetalle[]> {
+    return this.http.get<ActividadDetalle[]>(`${this.apiUrl}/getDetallesActividad`);
+  }
   // Método para eliminar
   eliminarActividad(id: number): Observable<any> {
   // Asegurate de que la URL coincida con tu backend

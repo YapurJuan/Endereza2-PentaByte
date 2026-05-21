@@ -28,3 +28,8 @@ input[type="number"]::-webkit-inner-spin-button {
 input[type="number"] {
   -moz-appearance: textfield;
 }
+
+/* Hace que absolutamente todos los botones de la app tengan el cursor de manito por defecto */
+button {
+  cursor: pointer;
+}

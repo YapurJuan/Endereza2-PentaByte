@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core'; 
 import { CommonModule } from '@angular/common';
-import { Observable } from 'rxjs';
+import { Observable, BehaviorSubject, combineLatest } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { TurnoService } from '../../services/turno.service';
 import { ActividadService } from '../../services/actividad.service';
 import { Router, RouterModule } from '@angular/router'; // 🚀 AGREGADO: RouterModule aquí
@@ -27,6 +28,21 @@ export class AdministrarTurnos implements OnInit {
   turnos$!: Observable<any[]>; 
   actividades$!: Observable<any[]>;
 
+  // AGREGADO: Configuración para el filtro horizontal por días de la semana
+  diasSemana = [
+    { nombre: 'Lunes', valor: 1 },
+    { nombre: 'Martes', valor: 2 },
+    { nombre: 'Miércoles', valor: 3 },
+    { nombre: 'Jueves', valor: 4 },
+    { nombre: 'Viernes', valor: 5 }
+  ];
+  // Estados reactivos para los filtros y paginación
+  diaSeleccionado$ = new BehaviorSubject<number | null>(null);
+  desplazamientoSemana$ = new BehaviorSubject<number>(0); // 0 = Sem. Actual, 1 = Próxima, -1 = Anterior
+  
+  turnosFiltrados$!: Observable<any[]>;
+  rangoSemanaTexto: string = '';
+
   // 1. Constructor: Inyectamos los servicios de Penta Byte
   constructor(
     private turnoService: TurnoService, 
@@ -38,6 +54,10 @@ export class AdministrarTurnos implements OnInit {
   // 2. ngOnInit: Lo primero que se ejecuta al entrar a la pantalla
   ngOnInit(): void {
     this.cargarActividades();
+    // Inicializar el texto de la semana actual en pantalla
+    this.desplazamientoSemana$.subscribe(offset => {
+      this.actualizarTextoRangoSemana(offset);
+    });
   }
 
   // 3. Método para llenar el selector
@@ -51,8 +71,85 @@ export class AdministrarTurnos implements OnInit {
     const idActividad = Number(elementoSelect.value);
 
     if (idActividad) {
-      // Le asignamos el flujo directamente a la variable turnos$
-      this.turnos$ = this.turnoService.listarTurnosPorActividad(idActividad);
+      this.diaSeleccionado$.next(1); // AGREGADO: Reseteamos el filtro al cambiar de actividad
+      this.actualizarFlujoTurnos(idActividad);
+    }
+  }
+
+  // Paginación: Cambiar de semana
+  cambiarSemana(direccion: number): void {
+    const nuevoOffset = this.desplazamientoSemana$.value + direccion;
+    this.desplazamientoSemana$.next(nuevoOffset);
+  }
+
+  // Volver a la semana en curso
+  irSemanaActual(): void {
+    this.desplazamientoSemana$.next(0);
+  }
+
+  // AGREGADO: Método auxiliar para cruzar los turnos del servidor con el día seleccionado
+  private actualizarFlujoTurnos(idActividad: number): void {
+    this.turnos$ = this.turnoService.listarTurnosPorActividad(idActividad);
+    
+    // Combinamos los turnos del servidor, el día seleccionado y la semana paginada
+    this.turnosFiltrados$ = combineLatest([
+      this.turnos$, 
+      this.diaSeleccionado$, 
+      this.desplazamientoSemana$
+    ]).pipe(
+      map(([turnos, dia, offsetSemana]) => {
+        if (!turnos || dia === null) return [];
+        
+        // Obtener la fecha exacta del día seleccionado para la semana paginada
+        const fechaObjetivo = this.getFechaPorDiaYOffset(dia, offsetSemana);
+        const fechaObjetivoStr = fechaObjetivo.toISOString().split('T')[0]; // Formato YYYY-MM-DD
+
+        return turnos.filter(turno => {
+          let fechaStr = turno.fechaHora;
+          if (typeof fechaStr === 'string' && fechaStr.includes('T') && !fechaStr.includes('Z')) {
+            fechaStr = fechaStr.replace('T', ' ');
+          }
+          const fechaTurno = new Date(fechaStr);
+          const fechaTurnoStr = fechaTurno.toISOString().split('T')[0];
+
+          // Filtramos exactamente por el año-mes-día correspondiente a ese casillero
+          return fechaTurnoStr === fechaObjetivoStr;
+        });
+      })
+    );
+  }
+
+  // AGREGADO: Manejador del click de los botones de los días
+  seleccionarDia(valorDia: number): void {
+    this.diaSeleccionado$.next(valorDia);
+  }
+
+  // Método helper para calcular la fecha exacta de un día de la semana según el desplazamiento
+  private getFechaPorDiaYOffset(diaSemana: number, offsetSemana: number): Date {
+    const hoy = new Date();
+    const diaActual = hoy.getDay(); 
+    // Ajuste para que el Lunes sea el primer día (1) y Domingo el último (0 -> 7)
+    const distanciaAlLunes = diaActual === 0 ? -6 : 1 - diaActual;
+    
+    const lunesEstaSemana = new Date(hoy.setDate(hoy.getDate() + distanciaAlLunes));
+    // Sumamos las semanas del paginador y los días internos hacia el botón clickeado
+    lunesEstaSemana.setDate(lunesEstaSemana.getDate() + (offsetSemana * 7) + (diaSemana - 1));
+    return lunesEstaSemana;
+  }
+
+  // Actualiza la etiqueta informativa superior (Ej: "Semana del 18/05 al 22/05")
+  private actualizarTextoRangoSemana(offsetSemana: number): void {
+    const lunes = this.getFechaPorDiaYOffset(1, offsetSemana);
+    const viernes = this.getFechaPorDiaYOffset(5, offsetSemana);
+    
+    const opciones: Intl.DateTimeFormatOptions = { day: '2-digit', month: '2-digit' };
+    const formatoLunes = lunes.toLocaleDateString('es-AR', opciones);
+    const formatoViernes = viernes.toLocaleDateString('es-AR', opciones);
+    
+    if (offsetSemana === 0) {
+      this.rangoSemanaTexto = `Semana Actual (${formatoLunes} al ${formatoViernes})`;
+    } else {
+      this.rangoSemanaTexto = `Semana del ${formatoLunes} al ${formatoViernes}`;
     }
   }
 

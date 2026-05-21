@@ -33,6 +33,17 @@ export class ReservaService {
     return this.http.get<ReservaDetalle>(`${this.baseUrl}/reservas/detalle/${id}`);
   }
 
+obtenerPendientesPorDni(dni: string): Observable<any[]> {
+    // 🛠️ Corrección: Sacamos el "dni=" y dejamos la variable limpia
+    return this.http.get<any[]>(`${this.baseUrl}/reservas/listaReservas/${dni}`);
+  }
+
+  // Llamada al PagoController
+  registrarPagoReserva(idReserva: number): Observable<any> {
+    // 🛠️ Corrección 1: Cambiamos <number> por <any> porque el backend devuelve un JSON
+    // 🛠️ Corrección 2: Sacamos el "idReserva="
+    // 🛠️ Corrección 3: Agregamos el `{}` al final como body del POST
+    return this.http.post<any>(`${this.baseUrl}/pagos/reserva/${idReserva}`, {});
   // 5. Metodo para cancelar mi reserva
   cancelarReserva(reservaId: number, tipoCompensacion: string): Observable<any> {
     const requestBody = {

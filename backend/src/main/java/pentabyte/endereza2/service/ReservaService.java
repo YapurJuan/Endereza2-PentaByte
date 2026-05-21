@@ -19,6 +19,10 @@ import pentabyte.endereza2.dto.CancelacionRequestDTO;
 import pentabyte.endereza2.dto.GenericResponseDTO;
 import pentabyte.endereza2.dto.ReservaDetalleDTO;
 import pentabyte.endereza2.entity.Actividad;
+
+import pentabyte.endereza2.entity.Persona; 
+import pentabyte.endereza2.dto.ReservaPendiente;
+
 import pentabyte.endereza2.entity.Cancelacion;
 import pentabyte.endereza2.entity.Cliente;
 import pentabyte.endereza2.entity.ListaEspera;
@@ -48,6 +52,9 @@ public class ReservaService {
     private TurnoRepository turnoRepository;
     @Autowired
     private ClienteRepository clienteRepository;
+    @Autowired
+    private PersonaRepository personaRepository;
+
     @Autowired
     private ReembolsoRepository reembolsoRepository;
     @Autowired
@@ -299,6 +306,44 @@ public class ReservaService {
          
         cancelacionRepository.save(cancelacion);
         return GenericResponseDTO.success(mensajeRespuesta);
+    }
+
+    return dto;
+}
+
+        public List<ReservaPendiente> getReservas(String dni) throws Exception {
+        // 1. Buscamos a la persona y validamos
+            Persona persona = personaRepository.findByDni(dni).orElse(null);        
+            if (persona == null) {
+            throw new Exception("No existe una persona con ese DNI");
+        }
+
+        // 2. Buscamos al cliente y validamos
+        Cliente cliente = clienteRepository.findByPersona(persona);
+        if (cliente == null) {
+            throw new Exception("La persona existe pero no está registrada como cliente");
+        }
+
+        // 3. Buscamos las reservas (Corregido el error de tipeo AreservaRepository)
+        List<Reserva> reservas = reservaRepository.findByClienteAndEstadoPago(cliente, EstadoPago.NO_PAGO);
+        
+        if (reservas.isEmpty()) {
+            throw new Exception("El cliente no tiene reservas pendientes de pago");
+        }
+
+        // 4. Transformamos la lista de Entidades a DTOs para evitar el bucle infinito
+        return reservas.stream().map(reserva -> {
+            ReservaPendiente dto = new ReservaPendiente();
+            dto.setId(reserva.getId());
+            dto.setMonto(reserva.getCosto());
+            
+            // Navegamos por los objetos para sacar solo el texto de la actividad y la fecha
+            // (Ajustá los getters según cómo se llamen en tus clases Turno y Actividad)
+            dto.setActividad(reserva.getTurno().getActividad().getNombre());
+            dto.setFecha(reserva.getTurno().getFechaHora());
+            
+            return dto;
+        }).toList(); // .toList() funciona perfecto en Java 17
     }
 
     private void darDeBajaReserva(Cliente cliente, Reserva reserva) {

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, HostListener, ElementRef, ViewChild } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { CommonModule } from '@angular/common'; // <-- VITAL para poder usar *ngIf en el HTML
@@ -14,10 +14,25 @@ export class NavbarComponent {
   
   isDropdownOpen: boolean = false;
 
+  // Capturamos la caja del menú desde el HTML
+  @ViewChild('dropdownMenu') dropdownMenu!: ElementRef;
+
   constructor(
     private authService: AuthService,
     public router: Router
   ) {}
+
+  // Creamos el escuchador global de clics
+  @HostListener('document:click', ['$event'])
+  clickAfuera(event: Event) {
+    // Verificamos que el menú esté abierto y que la caja HTML exista
+    if (this.isDropdownOpen && this.dropdownMenu) {
+      // Si el clic del usuario NO ocurrió adentro de nuestro dropdownMenu, lo cerramos
+      if (!this.dropdownMenu.nativeElement.contains(event.target)) {
+        this.isDropdownOpen = false;
+      }
+    }
+  }
 
   /**
    * Cambiamos la variable fija por una función que le pregunta 
