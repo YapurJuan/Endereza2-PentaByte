@@ -21,23 +21,31 @@
         }
       } 
       
-      @else if (esAdmin) {
-      <!--
-        <button (click)="cerrarSesion()" class="bg-red-800 hover:bg-red-900 text-white font-semibold px-6 py-2.5 rounded-full transition-all shadow-md active:scale-95 text-sm md:text-base">
-          Cerrar Sesión
-        </button>
-      -->
-      }
-      
-      @else {
-        <a href="#" class="hidden md:block text-gray-600 hover:text-red-800 font-medium transition-colors">
-          inicio 
+        <a routerLink="/" class="hidden md:block text-gray-600 hover:text-red-800 font-medium transition-colors">
+          Inicio 
         </a>
-        <a routerLink = "/opciones-reservas" class="hidden md:block text-gray-600 hover:text-red-800 font-medium transition-colors">
-          Reservar turnos 
-        </a>
-        
+
+        @if (esCliente) {
+          <a routerLink="/opciones-reservas" class="hidden md:block text-gray-600 hover:text-red-800 font-medium transition-colors">
+            Reservar turnos 
+          </a>
         }
+
+        @if (esSecretario) {
+          <a routerLink="/registrar-pagos-reservas" class="hidden md:block text-gray-600 hover:text-red-800 font-medium transition-colors">
+            Registrar pago de reserva
+          </a>
+          <a routerLink="/registrar-asistencia" class="hidden md:block text-gray-600 hover:text-red-800 font-medium transition-colors">
+            Registrar asistencia
+          </a>
+        }
+
+        @if (esAdmin) {
+          <a routerLink="/crear-actividad" class="hidden md:block text-gray-600 hover:text-red-800 font-medium transition-colors">
+            Crear Actividad
+          </a>
+        }
+        
         <div class="relative ml-2">
           <button (click)="toggleDropdown()" class="flex items-center gap-2 focus:outline-none group">
             <div class="h-10 w-10 bg-red-100 rounded-full flex items-center justify-center border-red-200 group-hover:border-red-800 transition-colors">

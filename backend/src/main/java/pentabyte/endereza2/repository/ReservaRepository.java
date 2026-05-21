@@ -6,10 +6,10 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
-
+import pentabyte.endereza2.entity.Cliente;
 import pentabyte.endereza2.entity.Reserva;
 import java.util.List;
-
+import pentabyte.endereza2.enums.EstadoPago;
 @Repository
 public interface ReservaRepository extends JpaRepository<Reserva, Long> {
 
@@ -27,6 +27,7 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
     // El método que charlamos recién para la lista
     List<Reserva> findByClienteId(Long clienteId);
 
+    List<Reserva> findByClienteAndEstadoPago(Cliente cliente,EstadoPago estadoPago);
 
     // 🛠️ MÉTODO 2: Para contar cuántas reservas activas tiene ya ese turno
     long countByTurnoId(Long idTurno);

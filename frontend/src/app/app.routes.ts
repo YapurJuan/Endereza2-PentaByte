@@ -13,6 +13,7 @@ import { ReservaClienteComponent } from './pages/reserva-cliente/reserva-cliente
 import { DetalleReservaComponent } from './pages/detalle-reserva/detalle-reserva';
 import { CrearActividad } from './pages/crear-actividad/crear-actividad';
 import { authCrearActividadGuard } from './guards/auth-crear-actividad.guard';
+import { RegistrarPagosReservas } from './pages/registrar-pagos-reservas/registrar-pagos-reservas';
 import { Component } from '@angular/core';
 import { TurnoFormComponent } from './components/turno-form/turno-form';
 import { AdministrarTurnos } from './components/administrar-turnos/administrar-turnos';
@@ -24,6 +25,7 @@ export const routes: Routes = [
   {path:'opciones-reservas',component:OpcionesReservas},
   {path:'realizar-suscripcion',component:RealizarSuscripcion},
   {path:'reserva-cliente',component:ReservaClienteComponent},
+  {path:'registrar-pagos-reservas',component:RegistrarPagosReservas},
   {
     path: 'panel-admin',
     component: PanelAdmin,

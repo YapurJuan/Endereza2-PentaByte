@@ -7,8 +7,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize; // Import PreAuthorize
 import org.springframework.web.bind.annotation.*;
 import pentabyte.endereza2.entity.Actividad;
+import pentabyte.endereza2.dto.ActividadDetalle;
 import pentabyte.endereza2.service.ActividadService;
 import pentabyte.endereza2.dto.ActividadDTO;
+import pentabyte.endereza2.repository.ActividadRepository;
+import java.util.Optional;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -19,7 +22,7 @@ import java.util.stream.Collectors;
 public class ActividadController {
 
     private final ActividadService actividadService;
-
+    private ActividadRepository actividadRepository;
     @Autowired
     public ActividadController(ActividadService actividadService) {
         this.actividadService = actividadService;
@@ -29,6 +32,23 @@ public class ActividadController {
     @GetMapping("/lista-actividades")
     public List<ActividadDTO> getActividades() {
         return actividadService.listarTodas();
+    }
+
+    @GetMapping("/getDetallesActividad")
+    public ResponseEntity<?> getDatosActividad(){
+        // 1. Buscamos solo las actividades activas (gracias a la corrección del repositorio)
+        List<Actividad> listActividades = actividadRepository.findByActivo(true);
+        
+        // 2. Mapeamos la lista y la guardamos en la variable listaDetalles
+        List<ActividadDetalle> listaDetalles = listActividades.stream().map(actividad -> {
+            ActividadDetalle actividadDetalle = new ActividadDetalle();
+            actividadDetalle.setNombre(actividad.getNombre());
+            actividadDetalle.setDescripcion(actividad.getDescripcion());
+            return actividadDetalle; 
+        }).toList();
+
+        // 3. Devolvemos el ResponseEntity con la lista adentro
+        return ResponseEntity.ok(listaDetalles); 
     }
 
     @PostMapping

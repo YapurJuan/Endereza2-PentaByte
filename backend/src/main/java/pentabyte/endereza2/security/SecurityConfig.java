@@ -29,6 +29,7 @@ public class SecurityConfig {
         this.authenticationProvider = authenticationProvider;
     }
 
+    
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
@@ -41,6 +42,7 @@ public class SecurityConfig {
                 // 3. EL MAPA DE PUERTAS UNIFICADO
                 .authorizeHttpRequests(auth -> auth
                         //  Las rutas que no piden tokens:
+                        .requestMatchers("/api/actividades/getDetallesActividad").permitAll()
                         .requestMatchers("/api/clientes/registrarse").permitAll()
                         .requestMatchers("/api/dev/mock-login").permitAll()
                         .requestMatchers("/api/actividades/lista-actividades").permitAll()
@@ -57,6 +59,11 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.DELETE, "/api/turnos", "/api/turnos/**").hasAuthority("ROL_ADMIN")
                         //Pero quizás los pacientes necesitan hacer GET para ver los disponibles
                         .requestMatchers(HttpMethod.GET, "/api/turnos/**").authenticated()
+                        //Endpoint secretario
+                        .requestMatchers(HttpMethod.GET, "/api/reservas/listaReservas/**").hasAnyAuthority("ROL_SECRETARIO", "ROL_ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/pagos/reserva/**").hasAnyAuthority("ROL_SECRETARIO", "ROL_ADMIN")
+                        // Reglas para personas (encargados)
+                        .requestMatchers(HttpMethod.GET, "/api/personas", "/api/personas/**").authenticated()
 
                         // Reglas para personas (encargados)
                         .requestMatchers(HttpMethod.GET, "/api/personas", "/api/personas/**").authenticated()
@@ -74,7 +81,7 @@ public class SecurityConfig {
 
                 // 5. Conectamos los motores
                 .authenticationProvider(authenticationProvider)
-                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+               .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }
