@@ -58,12 +58,13 @@
           
           @if (isDropdownOpen) {
             <div class="absolute right-0 mt-3 w-48 bg-white rounded-xl shadow-xl border border-gray-100 py-2 z-50">
+            
+              <a routerLink="/historial-reservas" (click)="toggleDropdown()" class="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-red-800 transition-colors">
+              Ver Reservas</a>
               <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:text-red-800 transition-colors">
                 Ver Perfil
               </a>
-              <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-red-800 transition-colors">
-                Ver Turnos
-              </a>
+  
               <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-red-800 transition-colors">
                 Modificar Datos
               </a>

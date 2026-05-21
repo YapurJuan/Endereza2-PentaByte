@@ -1,7 +1,7 @@
 package pentabyte.endereza2.repository;
 
 import org.springframework.data.jpa.repository.Query;
-//import org.springframework.data.repository.query.Param;
+import org.springframework.data.repository.query.Param;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 import pentabyte.endereza2.entity.Turno;
@@ -18,9 +18,23 @@ public interface TurnoRepository extends JpaRepository<Turno,Long> {
 	
 	public List<Turno> findByFechaHoraAndActivoTrue(LocalDateTime fechaHora);
 
-   List<Turno> findByActividadIdAndActivoTrueAndFechaHoraAfterOrderByFechaHoraAsc(Long actividadId, LocalDateTime fechaActual);
-   // 🛠️ AGREGÁ ESTA LÍNEA PARA PRUEBAS: Trae los 4 turnos de una
-   List<Turno> findByGroupIdAndActivoTrueAndFechaHoraAfterOrderByFechaHoraAsc(String groupId, LocalDateTime fechaActual);
+
+	List<Turno> findByActividadIdAndActivoTrueAndFechaHoraAfterOrderByFechaHoraAsc(Long actividadId, LocalDateTime fechaActual);
+   List<Turno> findByActividadIdAndFechaHoraBetweenAndActivoTrue(Long actividadId, LocalDateTime inicio, LocalDateTime fin);
+   List<Turno> findByFechaHoraBetweenAndActivoTrue(LocalDateTime inicio, LocalDateTime fin);
+    // Buscar por grupo de recurrencia trayendo solo los activos
+   List<Turno> findByGroupIdAndActivoTrueAndFechaHoraAfterOrderByFechaHoraAsc(String groupId, LocalDateTime fecha);
+
+   boolean existsBySalaIdAndFechaHoraAndIdNot(Long salaId, LocalDateTime fechaHora, Long id);
+// 1. Busca los turnos habituales (mismo grupo) que estén activos en el mes
+   List<Turno> findByGroupIdAndActivoTrueAndFechaHoraBetween(String groupId, LocalDateTime inicio, LocalDateTime fin);
+
+   // 2. Busca los turnos para sugerir alternativas (misma actividad) activos en el mes
+   List<Turno> findByActividadIdAndActivoTrueAndFechaHoraBetween(Long actividadId, LocalDateTime inicio, LocalDateTime fin);
+
+
+
 
    List<Turno> findByActividadId(Long actividadId);
+
 }

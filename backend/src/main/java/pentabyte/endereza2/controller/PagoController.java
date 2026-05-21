@@ -13,8 +13,13 @@ import java.util.Map;
 @CrossOrigin(origins = "http://localhost:4200") 
 public class PagoController {
     
-    @Autowired
-    private PagoService pagoService;
+    private final ReservaRepository reservaRepository;
+    private final MercadoPagoService mercadoPagoService;
+
+    public PagoController(ReservaRepository reservaRepository, MercadoPagoService mercadoPagoService) {
+        this.reservaRepository = reservaRepository;
+        this.mercadoPagoService = mercadoPagoService;
+    }
 
     @PreAuthorize("hasAnyAuthority('ROL_SECRETARIO', 'ROL_ADMIN')")
     @PostMapping("/reserva/{idReserva}") // 👈 Agregamos el método HTTP
@@ -33,3 +38,5 @@ public class PagoController {
         }
     }
 }
+
+

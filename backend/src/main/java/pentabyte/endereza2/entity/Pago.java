@@ -6,6 +6,12 @@ import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
+import java.math.BigDecimal;
+
+import lombok.*;
+
+
+
 @Getter
 @Setter
 @Entity
@@ -16,12 +22,14 @@ public class Pago {
     private Long id;
 
     private LocalDateTime fechaHora;
-    private Double monto;
+    private BigDecimal monto;
 
     @ManyToOne
     @JoinColumn(name = "cliente_id")
     private Cliente cliente;
-
+    @ManyToOne
+    @JoinColumn(name = "suscripcion_id", nullable = true)
+    private Suscripcion suscripcion;
     @ManyToMany(mappedBy = "pagos")
     private Set<Reserva> reservas = new HashSet<>();
 }

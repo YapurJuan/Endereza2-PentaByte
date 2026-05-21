@@ -9,7 +9,6 @@ import pentabyte.endereza2.dto.PersonaDTO;
 import java.util.List;
 import java.util.stream.Collectors;
 @RestController
-@CrossOrigin(origins = "http://localhost:4200")
 @RequestMapping("/api/personas") // URL de la puerta de entrada
 public class PersonaController {
 

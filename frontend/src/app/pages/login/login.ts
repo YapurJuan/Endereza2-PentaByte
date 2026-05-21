@@ -1,9 +1,10 @@
 import { Component } from '@angular/core';
-import { Router, RouterModule } from '@angular/router'; // <-- Bien importado acá
+import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { jwtDecode } from 'jwt-decode';
+
 @Component({
   selector: 'app-login',
   standalone: true,
@@ -26,9 +27,12 @@ export class LoginComponent {
     private authService: AuthService,
     private router: Router
   ) {}
-iniciarSesion() {
+
+  iniciarSesion() {
+    // Limpiamos el error previo si lo hubiera
     this.mensajeError = '';
 
+    // Mandamos al cadete a hablar con Spring Boot
     this.authService.login(this.credenciales).subscribe({
       next: (respuesta) => {
         console.log('1. Token bruto recibido:', respuesta.token);
@@ -45,9 +49,9 @@ iniciarSesion() {
           // Hacemos el chequeo directo sobre la variable local
           if (roles.includes('ROL_ADMIN')) {
             console.log('4. ¡COINCIDENCIA DETECTADA! Redirigiendo a /panel-admin');
-            this.router.navigate(['/panel-admin'], { replaceUrl: true });         
+            this.router.navigate(['/panel-admin'], { replaceUrl: true });        
           } else {
-            console.log('4. No se encontró ROL_ADMINISTRADOR en la lista. Redirigiendo a /home');
+            console.log('4. Usuario normal. Redirigiendo a /home');
             this.router.navigate(['/home'], { replaceUrl: true });
           }
 
@@ -57,10 +61,9 @@ iniciarSesion() {
         }
       },
       error: (err) => {
-        console.error('El backend rebotó las credenciales:', err);
-        this.mensajeError = 'DNI o contraseña incorrectos.';
+        console.error('El Guardia nos rebotó:', err);
+        this.mensajeError = 'DNI o contraseña incorrectos. Intentá de nuevo.';
       }
     });
   }
-
 }

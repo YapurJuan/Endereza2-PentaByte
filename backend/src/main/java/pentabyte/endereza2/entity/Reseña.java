@@ -1,10 +1,12 @@
 package pentabyte.endereza2.entity;
 
 import jakarta.persistence.*;
-import lombok.Data;
 import pentabyte.endereza2.enums.Valoracion;
+import lombok.*;
 
-@Data
+
+@Getter
+@Setter
 @Entity
 public class Reseña {
 

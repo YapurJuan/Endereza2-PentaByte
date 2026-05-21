@@ -1,47 +1,105 @@
 package pentabyte.endereza2.controller;
+<<<<<<< HEAD
 import org.springframework.security.access.prepost.PreAuthorize;
+=======
+
+import java.util.List;
+import java.util.Map;
+
+>>>>>>> 10294896f96cb4d2caa774b810ee9b3e86d58d1f
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import pentabyte.endereza2.dto.CancelacionRequestDTO;
+import pentabyte.endereza2.dto.GenericResponseDTO;
 import pentabyte.endereza2.dto.ReservaDetalleDTO;
+import pentabyte.endereza2.dto.ReservaRequestDTO;
 import pentabyte.endereza2.service.ReservaService;
+<<<<<<< HEAD
 import pentabyte.endereza2.repository.ReservaRepository;
 import java.util.List;
 import java.util.Map;
 import pentabyte.endereza2.entity.Reserva;
 import pentabyte.endereza2.dto.ReservaPendiente;
+=======
+
+>>>>>>> 10294896f96cb4d2caa774b810ee9b3e86d58d1f
 @RestController
 @RequestMapping("/api/reservas")
-@CrossOrigin(origins = "http://localhost:4200") // Conexión con Angular
 public class ReservaController {
 
     @Autowired
     private ReservaService reservaService;
 
-    // 1. Endpoint para crear la reserva (el que ya tenías)
+    // ====================================================================================
+    // 1. Crear Reserva Individual (Actualizado: Usa el DNI del Token)
+    // ====================================================================================
     @PostMapping("/realizarReservaCliente")
-    public ResponseEntity<?> crearReserva(@RequestBody ReservaRequest request) {
+    public ResponseEntity<?> crearReserva(
+            @RequestBody ReservaRequestDTO request,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        
         try {
-            Long clienteIdLogueado = 1L; 
-            String resultado = reservaService.reservaCliente(request.getTurnoId(), clienteIdLogueado);
-            return ResponseEntity.ok("{\"mensaje\": \"" + resultado + "\"}");
+            // Extraemos el DNI del cliente autenticado
+            String dni = userDetails.getUsername(); 
+            
+            // Mandamos el DNI al servicio (reemplazando el 1L)
+            Map<String, Object> resultado = reservaService.reservaCliente(request.getTurnoId(), dni);
+            return ResponseEntity.ok(resultado);
+
         } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body("{\"error\": \"" + e.getMessage() + "\"}");
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("mensaje", e.getMessage()));
         }
     }
 
-    // 2. Endpoint para ver el detalle con el QR (lo nuevo para tu User Story)
-    // Usamos GET porque estamos consultando datos, y pasamos el ID por la URL
+    // ====================================================================================
+    // 1.5 Crear Reserva de Pack (Actualizado: Usa el DNI del Token)
+    // ====================================================================================
+    @PostMapping("/pack")
+    public ResponseEntity<?> reservarPack(
+            @RequestBody ReservaPackRequest request,
+            @AuthenticationPrincipal UserDetails userDetails) {
+        try {
+            // Extraemos el DNI del cliente autenticado
+            String dni = userDetails.getUsername(); 
+            
+            // Mandamos el DNI al servicio
+            Map<String, Object> resultado = reservaService.reservaPackCliente(request.getTurnosIds(), dni);
+            return ResponseEntity.ok(resultado);
+            
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("mensaje", e.getMessage()));
+        }
+    }
+
+    // ====================================================================================
+    // 2. Obtener Detalle de Reserva
+    // ====================================================================================
     @GetMapping("/detalle/{id}")
-    public ResponseEntity<?> obtenerDetalle(@PathVariable Long id) {
+    public ResponseEntity<?> obtenerDetalle(
+            @PathVariable Long id,
+            @AuthenticationPrincipal UserDetails userDetails) {
+                
         try {
-            ReservaDetalleDTO detalle = reservaService.obtenerDetallePorId(id);
+            String dni = userDetails.getUsername();
+            ReservaDetalleDTO detalle = reservaService.obtenerDetalleReserva(id, dni);
             return ResponseEntity.ok(detalle);
+
         } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body("{\"error\": \"" + e.getMessage() + "\"}");
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("mensaje", e.getMessage()));
         }
     }
 
+<<<<<<< HEAD
     @PreAuthorize("hasAnyAuthority('ROL_SECRETARIO', 'ROL_ADMIN')")
     @GetMapping("/listaReservas/{dni}")
     public ResponseEntity<?> listaReservas(@PathVariable  String dni) {
@@ -54,11 +112,67 @@ public class ReservaController {
         }
     }
     
+=======
+    // ====================================================================================
+    // 3. Cancelar Reserva
+    // ====================================================================================
+    @PostMapping("/cancelar")
+    public ResponseEntity<?> cancelarReserva(
+            @RequestBody CancelacionRequestDTO request,
+            @AuthenticationPrincipal UserDetails userDetails) {
+
+        try {
+            String identificador = userDetails.getUsername();
+            GenericResponseDTO respuesta = reservaService.cancelarReserva(request, identificador);
+            return ResponseEntity.ok(respuesta);
+
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("mensaje", e.getMessage()));
+        }
+    }
+
+    // ====================================================================================
+    // 4. Ingresar a Lista de Espera 
+    // ====================================================================================
+    @PostMapping("/ingresarListaEspera")
+    public ResponseEntity<?> ingresarListaEspera(
+            @RequestBody ReservaRequestDTO request, 
+            @AuthenticationPrincipal UserDetails userDetails) {
+
+        try {
+            String identificador = userDetails.getUsername(); 
+            GenericResponseDTO respuesta = reservaService.ingresarListaEspera(request.getTurnoId(), identificador);
+            return ResponseEntity.ok(respuesta);
+
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("mensaje", e.getMessage()));
+        }
+    }
+
+    // ====================================================================================
+    // 5. Mis Reservas 
+    // ====================================================================================
+    @GetMapping("/mis-reservas")
+    public ResponseEntity<?> obtenerMisReservas(
+            @AuthenticationPrincipal UserDetails userDetails) {
+        
+        try {
+            String dniUsuario = userDetails.getUsername();
+            List<ReservaDetalleDTO> misReservas = reservaService.obtenerMisReservas(dniUsuario);
+            return ResponseEntity.ok(misReservas);
+
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("mensaje", e.getMessage()));
+        }
+    }
+>>>>>>> 10294896f96cb4d2caa774b810ee9b3e86d58d1f
 }
 
-// Clase para el JSON de creación
-class ReservaRequest {
-    private Long turnoId;
-    public Long getTurnoId() { return turnoId; }
-    public void setTurnoId(Long turnoId) { this.turnoId = turnoId; }
+// ====================================================================================
+// CLASES DTO INTERNAS
+// ====================================================================================
+class ReservaPackRequest {
+    private List<Long> turnosIds;
+    public List<Long> getTurnosIds() { return turnosIds; }
+    public void setTurnosIds(List<Long> turnosIds) { this.turnosIds = turnosIds; }
 }

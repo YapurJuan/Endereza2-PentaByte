@@ -1,22 +1,26 @@
 package pentabyte.endereza2.service;
 
+
 import java.util.Optional;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import pentabyte.endereza2.entity.Cliente;
 import pentabyte.endereza2.entity.Persona;
 import pentabyte.endereza2.entity.Rol;
 import pentabyte.endereza2.repository.ClienteRepository;
+import pentabyte.endereza2.repository.PenalizacionRepository;
 import pentabyte.endereza2.repository.PersonaRepository;
 import pentabyte.endereza2.repository.RolRepository;
 
 @Service
 public class ClienteService {
+	private final ClienteRepository clienteRepository;
+    private final PenalizacionRepository penalizacionRepository;
 
-    @Autowired
-    private ClienteRepository clienteRepository;
 
     @Autowired
     private PersonaRepository personaRepository;
@@ -27,6 +31,25 @@ public class ClienteService {
     // 1. Inyectamos la herramienta de encriptación de Spring Security
     @Autowired
     private PasswordEncoder passwordEncoder;
+    public ClienteService(ClienteRepository clienteRepository, PenalizacionRepository penalizacionRepository) {
+        this.clienteRepository = clienteRepository;
+        this.penalizacionRepository = penalizacionRepository;
+    }
+    public boolean tienePenalizacionesActivas(Long idPersona) {
+        // Buscamos si esta Persona tiene un perfil de Cliente creado
+        Optional<Cliente> clienteOpt = clienteRepository.findByPersona_Id(idPersona);
+
+        // Si, por ejemplo, es un Secretario que nunca reservó, no tiene perfil de Cliente
+        if (clienteOpt.isEmpty()) {
+            return false; 
+        }
+
+        Cliente perfilCliente = clienteOpt.get();
+
+        // Buscamos las penalizaciones usando el IdCliente real
+        return penalizacionRepository.existsByClienteAndActiva(perfilCliente, true); 
+    }
+
 
     @Transactional
     public void registrarCliente(Cliente cliente) throws Exception {
@@ -100,3 +123,4 @@ public class ClienteService {
         p.getRoles().add(rolCliente);
     }
 }
+

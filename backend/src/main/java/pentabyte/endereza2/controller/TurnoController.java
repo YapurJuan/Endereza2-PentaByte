@@ -16,8 +16,7 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/turnos") // La ruta base para tus endpoints
-@CrossOrigin(origins = "http://localhost:4200")
+@RequestMapping("/api/turnos") // <-- Su propia ruta base
 public class TurnoController {
 	private final TurnoService turnoService;
 	private final TurnoRepository turnoRepository;
@@ -66,8 +65,10 @@ public class TurnoController {
         LocalDateTime ahora = LocalDateTime.now();
         
         // 2. Buscamos los turnos posteriores a mi fecha actual 
+
         List<TurnoDTO> turnos = turnoRepository.findByActividadIdAndActivoTrueAndFechaHoraAfterOrderByFechaHoraAsc(actividadId, ahora)
         						.stream().map(t -> TurnoDTO.fromEntity(t)).toList();
+
         
         return ResponseEntity.ok(turnos);
     }
