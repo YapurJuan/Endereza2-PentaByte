@@ -1,6 +1,6 @@
 <div class="min-h-screen bg-gray-100 font-sans text-gray-800">
 
-  <section class="py-24 px-6 text-center shadow-sm border-b-4 border-red-900">
+  <section class="min-h-[80vh] py-50 px-6 text-center shadow-sm border-b-4 border-red-900">
     <h1 class="text-5xl md:text-6xl font-bold text-gray-900 mb-6">
       Transformá tu Movimiento en <span class="text-red-900">Endereza2</span>
     </h1>
@@ -25,7 +25,7 @@
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
         
         @for (actividad of listaActividades; track actividad.nombre) {
-          <div class="bg-white rounded-xl p-8 shadow-sm border border-gray-100 hover:shadow-lg transition-all border-b-4 border-b-transparent hover:border-b-[#7BA67E] flex flex-col h-full">
+          <div class="bg-white rounded-xl p-8 shadow-sm border border-gray-100 hover:shadow-lg transition-all border-b-4 border-b-transparent hover:border-b-red-800 flex flex-col h-full">
             
             <h3 class="text-2xl font-bold text-gray-800 mb-4">{{ actividad.nombre }}</h3>
             <p class="text-gray-600 leading-relaxed flex-grow">{{ actividad.descripcion }}</p>

@@ -1,84 +1,106 @@
-<nav class="bg-white border-b border-gray-200 px-4 md:px-6 py-3 md:py-4 shadow-sm sticky top-0 z-50 w-full">
-  <div class="w-full max-w-full px-2 flex justify-between items-center">
+<nav class="bg-white/90 backdrop-blur-md border-b border-gray-200 py-3 shadow-sm sticky top-0 z-50 w-full transition-all">
+  <div class="w-full max-w-full px-4 md:px-6 flex justify-between items-center">
     
     <div class="flex items-center cursor-pointer" routerLink="/">
-      <img src="/fulllogo-corte-removebg-preview.png" alt="Logo Endereza2" class="h-12 md:h-14 w-auto object-contain group-hover:opacity-90 transition-opacity"/>
+      <img src="/fulllogo-corte-removebg-preview.png" alt="Logo Endereza2" 
+           class="h-12 md:h-14 w-auto object-contain hover:scale-105 transition-transform duration-300"/>
     </div>
-    <!--
-    src="/numero-removebg-preview.png"
-    src="/fulllogo-corte-removebg-preview.png"
-    -->
+
     <div class="flex items-center gap-4">
       
       @if (!logged) {
         @if (router.url !== '/login' && router.url !== '/registro') {
-          <a routerLink="/login" class="bg-gray-600 hover:bg-red-900 text-white font-semibold px-5 md:px-6 py-2 md:py-2.5 rounded-full transition-all shadow-md active:scale-95 text-sm md:text-base">
+          <a routerLink="/login" 
+             class="text-gray-600 hover:text-red-800 font-semibold px-4 py-2 md:py-2.5 rounded-full transition-colors text-sm md:text-base">
             Iniciar Sesión
           </a>
-          <button routerLink="/registro" class="bg-red-800 hover:bg-red-900 text-white font-semibold px-5 md:px-6 py-2 md:py-2.5 rounded-full transition-all shadow-md active:scale-95 text-sm md:text-base">
+          <button routerLink="/registro" 
+                  class="bg-gradient-to-r from-red-700 to-red-900 hover:from-red-800 hover:to-red-950 text-white font-semibold px-6 py-2 md:py-2.5 rounded-full transition-all shadow-md hover:shadow-lg active:scale-95 text-sm md:text-base">
             Registrarse
           </button>
         }
       }
 
       @else if (esAdmin) {}
+
+      @else if (esSecretario) {
+        <div class="flex items-center gap-1 md:gap-3">
+          
+          <a routerLink="/registrar-pagos-reservas"
+             class="text-gray-600 hover:text-red-800 hover:bg-red-50 font-semibold px-3 py-2 rounded-xl transition-all text-sm md:text-base flex items-center gap-2 group">
+            <i class="fa-solid fa-credit-card text-gray-400 group-hover:text-red-800 transition-colors"></i>
+            <span class="hidden sm:inline">Registrar Pago</span>
+          </a>
+
+          <a routerLink="/registrar-asistencia" 
+             class="text-gray-600 hover:text-red-800 hover:bg-red-50 font-semibold px-3 py-2 rounded-xl transition-all text-sm md:text-base flex items-center gap-2 group">
+            <i class="fa-solid fa-calendar-plus text-gray-400 group-hover:text-red-800 transition-colors"></i>
+            <span class="hidden sm:inline">Registrar Asistencia</span>
+          </a>
+
+          <div class="h-6 w-[1px] bg-gray-200 mx-2 hidden sm:block"></div>
+
+          <button (click)="cerrarSesion()" 
+                  class="border border-gray-300 text-gray-700 hover:bg-red-50 hover:text-red-800 hover:border-red-200 font-semibold px-4 py-2 rounded-full transition-all text-sm flex items-center gap-2 shadow-sm active:scale-95">
+            <i class="fa-solid fa-arrow-right-from-bracket text-gray-400"></i>
+            <span>Cerrar Sesión</span>
+          </button>
+
+        </div>
+      }
       
       @else {
-        <a routerLink="/" class="hidden md:block text-gray-600 hover:text-red-800 font-medium transition-colors">
-          Inicio 
-        </a>
-
-        @if (esCliente) {
-          <a routerLink="/opciones-reservas" class="hidden md:block text-gray-600 hover:text-red-800 font-medium transition-colors">
-            Reservar turnos 
-          </a>
-        }
-
-        @else if (esSecretario) {
-          <a routerLink="/registrar-pagos-reservas" class="hidden md:block text-gray-600 hover:text-red-800 font-medium transition-colors">
-            Registrar pago de reserva
-          </a>
-          <a routerLink="/registrar-asistencia" class="hidden md:block text-gray-600 hover:text-red-800 font-medium transition-colors">
-            Registrar asistencia
-          </a>
-        }
-
-        @if (esAdmin) {
-          <a routerLink="/crear-actividad" class="hidden md:block text-gray-600 hover:text-red-800 font-medium transition-colors">
-            Crear Actividad
-          </a>
-        }
-        
-        <div class="relative ml-2">
-          <button (click)="toggleDropdown()" class="flex items-center gap-2 focus:outline-none group">
-            <div class="h-10 w-10 bg-red-100 rounded-full flex items-center justify-center border-red-200 group-hover:border-red-800 transition-colors">
-              <span class="text-red-800 font-bold">SP</span>
-            </div>
-            <svg class="w-4 h-4 text-gray-500 group-hover:text-red-800 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-            </svg>
-          </button>
+        <div class="flex items-center gap-3 md:gap-5">
           
-          @if (isDropdownOpen) {
-            <div class="absolute right-0 mt-3 w-48 bg-white rounded-xl shadow-xl border border-gray-100 py-2 z-50">
-              <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:text-red-800 transition-colors">
-                Ver Perfil
-              </a>
-              <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-red-800 transition-colors">
-                Ver Turnos
-              </a>
-              <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-red-800 transition-colors">
-                Modificar Datos
-              </a>
-              <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-red-50 hover:text-red-800 transition-colors">
-                Cambiar Contraseña
-              </a>
-              <div class="border-t border-gray-100 my-1"></div>
-              <button (click)="cerrarSesion()" class="w-full text-left block px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors font-medium">
-                Cerrar Sesión
-              </button>
-            </div>
+          @if (esCliente) {
+            <button routerLink="/reservar-turno" 
+                    class="border border-red-800 text-red-800 hover:bg-red-50 font-medium px-5 py-2 rounded-full transition-colors text-sm flex items-center gap-2">
+              <i class="fa-regular fa-calendar-plus"></i>
+              <span>Reservar turno</span>
+            </button>
           }
+
+          <div class="relative group" #dropdownMenu>
+            <button (click)="toggleDropdown()" 
+                    class="flex items-center gap-2 p-1.5 pr-3 hover:bg-gray-100 rounded-full transition-colors focus:outline-none">
+              
+              <div class="w-8 h-8 rounded-full bg-red-100 text-red-800 flex items-center justify-center font-semibold text-sm">
+                L
+              </div>
+              <!--
+              <span class="text-sm font-medium text-gray-700 hidden sm:block">Mi Perfil</span>
+            -->
+              <svg class="w-4 h-4 text-gray-400 transition-transform duration-200" [class.rotate-180]="isDropdownOpen" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+              </svg>
+            </button>
+            
+            @if (isDropdownOpen) {
+              <div class="absolute right-0 mt-3 w-56 bg-white rounded-xl shadow-xl border border-gray-100 py-2 z-50 origin-top-right transition-all">
+                
+                <div class="px-4 py-3 border-b border-gray-50 mb-2">
+                  <p class="text-sm font-medium text-gray-900">Hola,</p>
+                  <p class="text-xs text-gray-500 truncate">Usuario Endereza2</p>
+                </div>
+
+                <a href="#" class="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-red-50 hover:text-red-800 hover:pl-5 transition-all">
+                  <i class="fa-solid fa-user-circle text-gray-400"></i> Mi Perfil
+                </a>
+                <a href="#" class="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-red-50 hover:text-red-800 hover:pl-5 transition-all">
+                  <i class="fa-solid fa-calendar-check text-gray-400"></i> Mis Turnos
+                </a>
+                <a href="#" class="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-red-50 hover:text-red-800 hover:pl-5 transition-all">
+                  <i class="fa-solid fa-gear text-gray-400"></i> Configuración
+                </a>
+                
+                <div class="border-t border-gray-100 mt-2 pt-2">
+                  <button (click)="cerrarSesion()" class="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 hover:text-red-800 hover:pl-5 transition-all text-left">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i> Cerrar Sesión
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
         </div>
       }
     </div>
