@@ -78,7 +78,7 @@ public class ReservaService {
         Long clienteId = cliente.getId(); 
 
         // 3. Validar si ya tengo una reserva para este turno
-        boolean yaReservado = reservaRepository.existsByTurnoIdAndClienteId(turnoid, clienteId);
+        boolean yaReservado = reservaRepository.existsByActivoTrueAndTurnoIdAndClienteId(turnoid, clienteId);
         if (yaReservado) {
             throw new RuntimeException("Ya tienes una reserva para este turno");
         }
@@ -174,6 +174,8 @@ public class ReservaService {
         Reserva reserva = reservaRepository.findById(request.getReservaId())
                 .orElseThrow(() -> new RuntimeException("Reserva no encontrada")); 
 
+        // Busco si la reserva esta paga o seniada
+        boolean estaPago = EstadoPago.PAGO == reserva.getEstadoPago();
         // 1. Damos de baja la reserva actual y gestiono la reserva
         darDeBajaReserva(cliente, reserva);
         gestionarListaEsperaOCupo(reserva.getTurno());
@@ -191,26 +193,29 @@ public class ReservaService {
         
         boolean esCredito = request.getTipoCompensacion() == TipoReembolso.CREDITO;
         cancelacion.setCredito(esCredito);
+
         TipoReembolso tipo = request.getTipoCompensacion();
         
-        String mensajeRespuesta;
+        String mensajeRespuesta = "";
 
         // 4. LÓGICA DE COMPENSACIONES Y PENALIZACIONES
-        if (conAnticipacion) {
+        if (conAnticipacion && estaPago) {
             // --- CON ANTICIPACIÓN (>= 48hs) ---
             Reembolso reembolso = new Reembolso();
             reembolso.setReserva(reserva);
             reembolso.setUtilizado(false);   
             
+            if (!estaPago) {
+                reembolso.setTipoReembolso(TipoReembolso.SIN_REEMBOLSO);
+                mensajeRespuesta = "Cancelacion registrada con exito. No se otorgara ninguna devolucion monetaria";
+            }
+
             if (TipoReembolso.CREDITO == tipo) {
                 reembolso.setTipoReembolso(TipoReembolso.CREDITO); 
                 mensajeRespuesta = "Cancelación registrada con éxito. Se te ha otorgado un Crédito disponible para la misma actividad.";
             } else if (TipoReembolso.DINERO == tipo) {
                 reembolso.setTipoReembolso(TipoReembolso.DINERO); 
                 mensajeRespuesta = "Cancelación registrada con éxito. Tu solicitud de reembolso monetario quedó pendiente de aprobación.";
-            } else {
-                reembolso.setTipoReembolso(TipoReembolso.SIN_REEMBOLSO);
-                mensajeRespuesta = "Cancelacion registrada con exito. No se otorgara ninguna devolucion monetaria";
             }
 
             reembolsoRepository.save(reembolso);
@@ -234,7 +239,7 @@ public class ReservaService {
          
         cancelacionRepository.save(cancelacion);
 
-        return GenericResponseDTO.success(mensajeRespuesta); // <-- Retorno mediante DTO
+        return GenericResponseDTO.success(mensajeRespuesta);
     }
 
     private void darDeBajaReserva(Cliente cliente, Reserva reserva) {

@@ -59,31 +59,29 @@
 
 <div class="modal-overlay" *ngIf="reservaACancelar !== null">
   <div class="modal-content">
-    <h3 class="modal-titulo">Cancelar Reserva</h3>
-    
-    <p class="modal-texto">
-      ¿Estás seguro de que deseas cancelar esta reserva? <br><br>
+  <h3 class="modal-titulo">Cancelar Reserva</h3>
+  
+  <p class="modal-texto">¿Estás seguro de que deseas cancelar esta reserva?</p>
 
-      <ng-container *ngIf="cumpleAnticipacion">
-        Por favor, selecciona cómo prefieres recibir tu compensación:
-        <select class="select-reembolso" (change)="actualizarSeleccion($event)">
-          <option value="CREDITO">Crédito para otra actividad</option>
-          <option value="DINERO">Reembolso del dinero</option>
-        </select>
-      </ng-container>
-
-      <ng-container *ngIf="!cumpleAnticipacion">
-        <span class="alerta-cancelacion">
-          ⚠️ Atención: Faltan menos de 48hs para la actividad. Según nuestras políticas, la cancelación generará una penalización y no aplicará ningún reembolso.
-        </span>
-      </ng-container>
-    </p>
-
-    <div class="modal-acciones">
-      <button class="btn btn-detalle" (click)="cerrarModal()">Volver</button>
-      <button class="btn btn-cancelar" (click)="confirmarCancelacion()">Confirmar Cancelación</button>
-    </div>
+  <div *ngIf="estadoPagoACancelar === 'PAGADO'" class="detalle-info">
+    <p class="modal-texto">Por favor, selecciona cómo prefieres recibir tu compensación:</p>
+    <select class="select-reembolso" [(ngModel)]="tipoReembolsoSeleccionado" (change)="actualizarSeleccion($event)">
+      <option value="CREDITO">Crédito para otra actividad</option>
+      <option value="DEVOLUCION">Devolución del dinero</option>
+    </select>
   </div>
+
+  <div *ngIf="estadoPagoACancelar !== 'PAGADO'" class="detalle-info">
+    <span class="alerta-cancelacion">
+      Como esta reserva aún no fue abonada, simplemente se anulará tu turno sin generar reembolsos.
+    </span>
+  </div>
+
+  <div class="modal-acciones">
+    <button class="btn btn-detalle" (click)="cerrarModal()">Volver</button>
+    <button class="btn btn-cancelar" (click)="confirmarCancelacion()">Confirmar Cancelación</button>
+  </div>
+</div> 
 </div>
 
 <div class="modal-overlay" *ngIf="reservaSeleccionada !== null">

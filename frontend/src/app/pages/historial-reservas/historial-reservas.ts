@@ -45,7 +45,8 @@ export class HistorialReservasComponent implements OnInit {
 
   // --- VARIABLES PARA MODALES Y TOAST ---
   reservaACancelar: number | null = null;
-  tipoReembolsoSeleccionado: string = 'CREDITO';
+  estadoPagoACancelar: string = '';
+  tipoReembolsoSeleccionado: string = 'SIN_REEMBOLSO';
   cumpleAnticipacion: boolean = true;
   reservaSeleccionada: ReservaDetalleDTO | null = null;
   
@@ -142,6 +143,8 @@ export class HistorialReservasComponent implements OnInit {
   // --- LÓGICA DEL MODAL DE CANCELACIÓN ---
   abrirModalCancelacion(reserva: ReservaListaDTO): void {
     this.reservaACancelar = reserva.id;
+    this.estadoPagoACancelar = reserva.estadoPago; // <--- GUARDAMOS EL ESTADO DE PAGO AQUÍ
+
     const fechaReserva = new Date(reserva.fechaHora);
     const ahora = new Date();
     const diferenciaMilisegundos = fechaReserva.getTime() - ahora.getTime();
@@ -151,6 +154,7 @@ export class HistorialReservasComponent implements OnInit {
 
   cerrarModal(): void {
     this.reservaACancelar = null;
+    this.estadoPagoACancelar = ''; // <--- Limpiamos la variable al cerrar
   }
 
   actualizarSeleccion(event: any): void {

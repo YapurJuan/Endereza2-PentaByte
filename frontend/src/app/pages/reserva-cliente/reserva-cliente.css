@@ -7,7 +7,7 @@
   justify-content: center;
   padding: 3rem 1rem;
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  background-color: #f8f9fa; /* Fondo clarito como el historial */
+  background-color: #ffffff; /* Fondo blanco neutro */
   min-height: 80vh;
 }
 
@@ -15,27 +15,28 @@
   background-color: #ffffff;
   width: 100%;
   max-width: 600px;
-  border-radius: 12px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08); /* Sombra suave elegante */
-  border-top: 5px solid #6d0e0e; /* Acento azul característico de Endereza2 */
+  border-radius: 12px; /* Mismo radio que el registro */
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1); /* Sombra estándar de tu diseño */
+  border: 1px solid #dcdcdc; /* Borde sutil del registro */
+  border-top: 5px solid #e30613; /* Acento con tu rojo principal */
   overflow: hidden;
 }
 
 .reserva-header {
   padding: 2rem 2rem 1rem 2rem;
   text-align: center;
-  border-bottom: 1px solid #f1f5f9;
+  border-bottom: 1px solid #dcdcdc;
 }
 
 .reserva-header h2 {
   margin: 0;
-  color: #2c3e50;
+  color: #e30613; /* Rojo principal */
   font-size: 1.75rem;
-  font-weight: 700;
+  font-weight: bold;
 }
 
 .reserva-header p {
-  color: #6c757d;
+  color: #040505c5; /* Gris texto secundario */
   margin-top: 0.5rem;
   font-size: 0.95rem;
 }
@@ -55,33 +56,34 @@
 }
 
 .form-group label {
-  font-weight: 700;
-  color: #475569;
+  font-weight: bold;
+  color: #0f0101; /* Color oscuro principal */
   margin-bottom: 0.75rem;
   font-size: 0.9rem;
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
 
-/* Estilo para el <select> clásico */
+/* Estilo para el <select> clásico (Igual a los inputs de registro) */
 select.form-control {
   width: 100%;
   padding: 12px;
-  border: 1px solid #ced4da;
-  border-radius: 8px;
+  border: 1px solid #01060ca6; 
+  border-radius: 6px;
   font-size: 1rem;
-  color: #2c3e50;
-  background-color: #f8f9fa;
+  color: #040505c5; 
+  background-color: #f5f5f5f6;
   font-family: inherit;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition: all 0.3s ease;
   cursor: pointer;
   box-sizing: border-box; 
 }
 
+/* Efecto focus igual al formulario de registro */
 select.form-control:focus {
   outline: none;
-  border-color: #6d0e0e;
-  box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+  border-color: #e30613; 
+  box-shadow: 0 0 0 2px rgba(227, 6, 21, 0.74); 
 }
 
 /* Ajuste para que el Datepicker de Angular Material ocupe el 100% del ancho */
@@ -101,44 +103,44 @@ mat-form-field.form-control {
 }
 
 .btn-horario {
-  background-color: #f8f9fa;
-  border: 1px solid #ced4da;
-  border-radius: 8px;
+  background-color: #f5f5f5f6;
+  border: 1px solid #01060ca6; /* Borde oscuro translúcido */
+  border-radius: 6px; /* Radio de 6px estándar */
   padding: 12px 10px;
   font-size: 1rem;
-  font-weight: 600;
-  color: #495057;
+  font-weight: bold;
+  color: #040505c5;
   cursor: pointer;
   transition: all 0.2s ease;
   font-family: inherit;
 }
 
-/* Al pasar el mouse */
+/* Al pasar el mouse (Toma el color rojo) */
 .btn-horario:hover {
-  border-color: #6d0e0e;
-  color: #6d0e0e;
-  background-color: #ebf5fb;
+  border-color: #e30613;
+  color: #e30613;
+  background-color: #ffffff;
 }
 
 /* Cuando se selecciona un horario */
 .btn-horario.activo {
-  background-color: #6d0e0e;
+  background-color: #e30613; /* Rojo principal */
   color: #ffffff;
-  border-color: #6d0e0e;
-  box-shadow: 0 4px 6px rgba(52, 152, 219, 0.3);
-  transform: translateY(-2px); /* Se levanta un poquito */
+  border-color: #e30613;
+  box-shadow: 0 4px 8px rgba(227, 6, 19, 0.3); /* Sombra del botón rojo */
+  transform: translateY(-2px); 
 }
 
-/* Cartel amarillo cuando no hay turnos */
+/* Cartel amarillo cuando no hay turnos (Mantenemos semántica) */
 .mensaje-vacio {
   background-color: #fff3cd;
   color: #856404;
   padding: 1rem;
-  border-radius: 8px;
+  border-radius: 6px;
   text-align: center;
   border: 1px solid #ffeeba;
   margin-bottom: 1.5rem;
-  font-weight: 500;
+  font-weight: bold;
 }
 
 /* ========================================== */
@@ -150,26 +152,27 @@ mat-form-field.form-control {
   flex-direction: column;
   gap: 12px;
   margin-top: 2rem;
-  border-top: 1px solid #e9ecef;
+  border-top: 1px solid #dcdcdc;
   padding-top: 1.5rem;
 }
 
-/* Botón Principal (Verde como el "Pagar" del historial) */
+/* Botón Principal (Mantenemos Verde para acción positiva, con estilos de la marca) */
 .btn-principal {
   background-color: #10b981; 
   color: white;
   border: none;
   padding: 14px;
-  border-radius: 8px;
+  border-radius: 6px; /* Ajustado a 6px */
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: bold;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.3s ease;
 }
 
 .btn-principal:hover:not([disabled]) {
   background-color: #059669;
-  box-shadow: 0 4px 6px rgba(16, 185, 129, 0.3);
+  box-shadow: 0 4px 8px rgba(16, 185, 129, 0.3);
+  transform: translateY(-1px);
 }
 
 .btn-principal[disabled] {
@@ -177,26 +180,27 @@ mat-form-field.form-control {
   cursor: not-allowed;
 }
 
-/* Botón Secundario (Azul con borde para la lista de espera) */
+/* Botón Secundario (Oscuro con borde, adaptado a la marca) */
 .btn-secundario {
   background-color: transparent;
-  color: #3498db;
-  border: 2px solid #6d0e0e;
+  color: #0f0101; /* Color oscuro principal */
+  border: 2px solid #01060ca6;
   padding: 12px;
-  border-radius: 8px;
+  border-radius: 6px; /* Ajustado a 6px */
   font-size: 0.95rem;
-  font-weight: 600;
+  font-weight: bold;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.3s ease;
 }
 
 .btn-secundario:hover:not([disabled]) {
-  background-color: #6d0e0e;
+  background-color: #0f0101;
   color: white;
+  transform: translateY(-1px);
 }
 
 .btn-secundario[disabled] {
-  border-color: #93c5fd;
-  color: #93c5fd;
+  border-color: #dcdcdc;
+  color: #dcdcdc;
   cursor: not-allowed;
 }

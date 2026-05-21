@@ -19,8 +19,8 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
     long countByTurnoIdAndActivoTrue(Long turnoId);
 
     
-    @Query("SELECT CASE WHEN COUNT(r) > 0 THEN true ELSE false END FROM Reserva r WHERE r.turno.id = :turnoId AND r.cliente.id = :clienteId")
-    boolean existsByTurnoIdAndClienteId(Long turnoId, Long clienteId);
+
+    boolean existsByActivoTrueAndTurnoIdAndClienteId(Long turnoId, Long clienteId);
 
     List<Reserva> findByClienteId(Long clienteId);
 
@@ -31,10 +31,11 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
            "JOIN FETCH c.persona " +
            "WHERE r.turno.id = :turnoId")
     List<Reserva> findByTurnoId(@Param("turnoId") Long turnoId);
-   
 
-    // 🛠️ MÉTODO 2: Para contar cuántas reservas activas tiene ya ese turno
+
     long countByTurnoId(Long idTurno);
+
+    boolean existsByTurnoIdAndActivoTrue(long idTurno);
 
 
 }

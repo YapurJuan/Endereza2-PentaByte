@@ -176,7 +176,7 @@ export class ReservaClienteComponent implements OnInit {
     });
   }
 
-  // --- ENVÍO DE DATOS ---
+// --- ENVÍO DE DATOS ---
   // Se ejecuta cuando el usuario presiona el botón rojo grande de "Confirmar Reserva"
   onSubmit() {
     const token = localStorage.getItem('token_endereza2');
@@ -203,12 +203,19 @@ export class ReservaClienteComponent implements OnInit {
         console.error('¡FALLO EN LA PETICIÓN!', err);
         
         let mensajeError = 'Hubo un problema al procesar la reserva.';
-        if (err.status === 403) {
-          mensajeError = 'No tienes permiso para realizar esta acción (403). Verificá tu sesión.';
+        
+        // 1. PRIMERO leemos si el backend nos mandó un mensaje específico (ej: "Ya tienes turno")
+        if (err.error && typeof err.error === 'string') {
+          // A veces Spring Boot manda el error directamente como un texto plano
+          mensajeError = err.error;
         } else if (err.error?.mensaje) {
           mensajeError = err.error.mensaje;
         } else if (err.error?.error) {
           mensajeError = err.error.error;
+        } 
+        // 2. Si no hay mensaje específico y es un 403, ponemos el texto de seguridad genérico
+        else if (err.status === 403) {
+          mensajeError = 'No tienes permiso para realizar esta acción. Verificá tu sesión.';
         }
 
         this.toastr.error(mensajeError, 'Error');
