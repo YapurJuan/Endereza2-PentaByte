@@ -20,46 +20,94 @@
 
   </select>
 </div>
+
 <div *ngIf="turnos$ | async as listaTurnos; else cargando">
-  
-  <p *ngIf="listaTurnos.length === 0" class="text-gray-500 italic p-4">
-    No hay turnos disponibles para esta actividad.
-  </p>
-
-  <ul *ngIf="listaTurnos.length > 0" class="space-y-3">
-    <li *ngFor="let turno of listaTurnos" 
-        class="p-4 bg-white rounded-lg border border-gray-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    
+    <div class="mb-6 bg-gray-50 p-4 rounded-lg border border-gray-200">
       
-      <div class="flex items-center gap-4">
-        <div class="bg-red-50 text-red-800 p-3 rounded-lg text-center min-w-[120px]">
-          <span class="block text-xs font-bold uppercase tracking-wider">
-            {{ (turno.fechaHora | date:'EEEE':'':'es-AR') || 'Horario' }}
-          </span>
-          <span class="block text-lg font-black">
-            {{ (turno.fechaHora | date:'HH:mm') || turno.fechaHora.toString().substring(11,16) }}
-          </span>
-        </div>
+      <div class="flex items-center justify-between mb-4 pb-3 border-b border-gray-200">
+  
+        <div class="flex-1 hidden md:block"></div>
         
-        <div>
-          <p class="font-bold text-gray-800">Turno Asignado</p>
-          <p class="text-sm text-gray-500">Cupo total: {{ turno.cupo }} pacientes</p>
+        <span class="flex-1 font-bold text-gray-800 text-center text-sm md:text-base px-2">
+          {{ rangoSemanaTexto }}
+        </span>
+
+        <div class="flex-1 flex justify-end gap-2">
+          <button *ngIf="(desplazamientoSemana$ | async) !== 0" 
+                  type="button" 
+                  (click)="irSemanaActual()" 
+                  class="px-2.5 py-1.5 bg-gray-200 hover:bg-gray-300 text-gray-700 text-xs font-bold rounded-lg transition-colors cursor-pointer">
+            Semana Actual
+          </button>
         </div>
+
       </div>
 
-      <div class="flex items-center gap-2">
-        <button (click)="modificarTurno(turno)" class="p-2 text-gray-600 hover:text-gray-900">
-          <i class="fa-solid fa-pen"></i>
+      <div class="flex items-center justify-between">
+        <button type="button" (click)="cambiarSemana(-1)" class="px-3 py-1.5 bg-white border border-gray-300 text-gray-700 rounded-lg shadow-sm hover:bg-gray-100 transition-colors flex items-center gap-1 text-sm font-medium cursor-pointer">
+          <i class="fa-solid fa-chevron-left text-xs"></i> Sem. Anterior
         </button>
-        <button (click)="abrirModalSeleccionEliminar(turno)" 
-                class="px-4 py-2 text-sm font-medium text-red-700 bg-red-50 border border-red-200 rounded-lg hover:bg-red-600 hover:text-white transition-colors flex items-center gap-2"
-                title="Eliminar turno">
-          <i class="fa-solid fa-trash-can"></i>
-          <span class="hidden sm:inline">Eliminar</span>
+
+        <div class="flex flex-wrap gap-2">
+          <button *ngFor="let dia of diasSemana"
+                  type="button"
+                  (click)="seleccionarDia(dia.valor)"
+                  [class]="(diaSeleccionado$ | async) === dia.valor 
+                    ? 'px-4 py-2 text-sm font-bold bg-red-800 text-white rounded-lg shadow-sm transition-colors cursor-pointer' 
+                    : 'px-4 py-2 text-sm font-semibold bg-white text-gray-700 border border-gray-300 rounded-lg shadow-sm hover:bg-gray-100 transition-colors cursor-pointer'">
+            {{ dia.nombre }}
+          </button>
+        </div>
+
+        <button type="button" (click)="cambiarSemana(1)" class="px-3 py-1.5 bg-white border border-gray-300 text-gray-700 rounded-lg shadow-sm hover:bg-gray-100 transition-colors flex items-center gap-1 text-sm font-medium cursor-pointer">
+          Sem. Próxima <i class="fa-solid fa-chevron-right text-xs"></i>
         </button>
       </div>
-    </li>
-  </ul>
-</div>
+    </div>
+
+    <div *ngIf="turnosFiltrados$ | async as turnosFiltrados">
+      
+      <div *ngIf="turnosFiltrados.length === 0" class="text-center py-12 bg-gray-50 border border-dashed border-gray-200 rounded-lg">
+        <i class="fa-solid fa-calendar-xmark text-gray-400 text-3xl mb-3 block"></i>
+        <p class="text-gray-500 italic font-medium">No hay turnos agendados para este día en la semana seleccionada.</p>
+      </div>
+
+      <ul *ngIf="turnosFiltrados.length > 0" class="space-y-3">
+        <li *ngFor="let turno of turnosFiltrados" 
+            class="p-4 bg-white rounded-lg border border-gray-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          
+          <div class="flex items-center gap-4">
+            <div class="bg-red-50 text-red-800 p-3 rounded-lg text-center min-w-[120px]">
+              <span class="block text-xs font-bold uppercase tracking-wider">
+                {{ (turno.fechaHora | date:'EEEE':'':'es-AR') || 'Horario' }}
+              </span>
+              <span class="block text-lg font-black">
+                {{ (turno.fechaHora | date:'HH:mm') || turno.fechaHora.toString().substring(11,16) }}
+              </span>
+            </div>
+            
+            <div>
+              <p class="font-bold text-gray-800">Turno Asignado</p>
+              <p class="text-sm text-gray-500">Cupo total: {{ turno.cupo }} pacientes</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button (click)="modificarTurno(turno)" class="p-2 text-gray-600 hover:text-gray-900 cursor-pointer">
+              <i class="fa-solid fa-pen"></i>
+            </button>
+            <button (click)="abrirModalSeleccionEliminar(turno)" 
+                    class="px-4 py-2 text-sm font-medium text-red-700 bg-red-50 border border-red-200 rounded-lg hover:bg-red-600 hover:text-white transition-colors flex items-center gap-2 cursor-pointer"
+                    title="Eliminar turno">
+              <i class="fa-solid fa-trash-can"></i>
+              <span class="hidden sm:inline">Eliminar</span>
+            </button>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
 
 
 <!-- MODAL PARA EEGIR TIPO DE ELIMINACION -->
