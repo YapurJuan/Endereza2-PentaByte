@@ -12,5 +12,4 @@ public interface ActividadRepository extends JpaRepository<Actividad, Long> {
 	public Optional<Actividad> findByNombre(String nombre);
 	public Optional<Actividad> findByNombreAndActivoTrue(String nombre);
 	public List<Actividad> findByActivoTrue();
-	List<Actividad> findByActivoTrue();
 }
