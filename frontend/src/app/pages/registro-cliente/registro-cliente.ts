@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit} from '@angular/core';
 import { Cliente } from '../../models/Cliente.model';
 import { ClienteService } from '../../services/Cliente.service';
 import { FormsModule, NgForm } from '@angular/forms'; 
@@ -13,7 +13,7 @@ import { Router, RouterLink } from '@angular/router';
   templateUrl: './registro-cliente.html',
   styleUrls: ['./registro-cliente.css'] // Si borraste este archivo CSS antes, podés quitar esta línea
 })
-export class RegistroClienteComponent {
+export class RegistroClienteComponent implements OnInit{
   
   nuevoCliente: Cliente = {
     persona: {
@@ -26,8 +26,17 @@ export class RegistroClienteComponent {
     },
     obraSocial: '',
     breveHistorialClinico: '',
-    edad: null
+    // Reemplazamos 'edad: null' por 'fechaNacimiento: '''
+    fechaNacimiento: ''
   };
+
+  // 1 Confirmar clave. NUEVAS VARIABLES PARA LAS CONTRASEÑAS ✨
+  confirmarPassword: string = '';
+  mostrarContrasena: boolean = false;
+  mostrarConfirmacion: boolean = false;
+
+  // Creamos la variable que bloqueará el calendario
+  fechaMaxima: string = '';
 
   constructor(
     private clienteService: ClienteService, 
@@ -35,7 +44,27 @@ export class RegistroClienteComponent {
     private router: Router
   ) {}
 
+  // Función que se ejecuta al cargar la pantalla
+  ngOnInit() {
+    const hoy = new Date();
+    // Restamos 15 años al año actual
+    const anioMaximo = hoy.getFullYear() - 15;
+    
+    // Formateamos mes y día para que siempre tengan 2 dígitos (ej: "05" en vez de "5")
+    const mes = (hoy.getMonth() + 1).toString().padStart(2, '0');
+    const dia = hoy.getDate().toString().padStart(2, '0');
+
+    // Armamos el formato estándar YYYY-MM-DD que requiere HTML
+    this.fechaMaxima = `${anioMaximo}-${mes}-${dia}`;
+  }
+
   onSubmit(formulario: NgForm) {
+
+    // 2 Confirmar clave. VALIDACIÓN: Comparamos las contraseñas ANTES de enviar nada
+    if (this.nuevoCliente.persona.password !== this.confirmarPassword) {
+      this.toastr.error('Las contraseñas no coinciden. Por favor, revisalas.', 'Error de Contraseña');
+      return; // Frenamos la ejecución acá
+    }
     
     // 1. Verificamos si el formulario es válido
     if (formulario.invalid) {
@@ -61,7 +90,7 @@ export class RegistroClienteComponent {
         
         formulario.resetForm(); 
 
-        this.router.navigate(['/login']);
+        this.router.navigate(['/home']);
       },
       error: (err) => {
         console.error('Error al registrar paciente:', err);
