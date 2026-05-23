@@ -83,7 +83,7 @@ public class ReservaService {
 
         Long clienteId = cliente.getId();
 
-        boolean yaReservado = reservaRepository.existsByTurnoIdAndClienteId(turnoid, clienteId);
+        boolean yaReservado = reservaRepository.existsByTurnoIdAndClienteIdAndActivoTrue(turnoid, clienteId);
         if (yaReservado) {
             throw new RuntimeException("Ya tienes una reserva activa para este turno.");
         }
