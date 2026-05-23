@@ -38,6 +38,10 @@ export class RegistroClienteComponent implements OnInit{
   // Creamos la variable que bloqueará el calendario
   fechaMaxima: string = '';
 
+  // Para controlar si el email ya existe en la Base de Datos
+  emailExistente: boolean = false;
+  dniExistente: boolean = false;
+
   constructor(
     private clienteService: ClienteService, 
     private toastr: ToastrService,
@@ -60,23 +64,30 @@ export class RegistroClienteComponent implements OnInit{
 
   onSubmit(formulario: NgForm) {
 
-    // 2 Confirmar clave. VALIDACIÓN: Comparamos las contraseñas ANTES de enviar nada
+    // VALIDACIÓN FRONTEND: confirmacion de contraseñas
     if (this.nuevoCliente.persona.password !== this.confirmarPassword) {
-      this.toastr.error('Las contraseñas no coinciden. Por favor, revisalas.', 'Error de Contraseña');
-      return; // Frenamos la ejecución acá
+      this.toastr.error('Las contraseñas no coinciden. Por favor, reviselas.', 'Error de Contraseña');
+      return;
+    }
+
+    // VALIDACIÓN FRONTEND: Edad (Por si el usuario escribe a mano burlando el calendario)
+    const fechaElegida = new Date(this.nuevoCliente.fechaNacimiento);
+    const limitePermitido = new Date(this.fechaMaxima);
+    
+    if (fechaElegida > limitePermitido) {
+      this.toastr.error('Debes tener al menos 15 años para poder registrarte.', 'Edad Insuficiente');
+      // Forzamos el error en el formulario para que se pinte de rojo
+      formulario.controls['fechaNacimiento'].setErrors({'menorDeEdad': true});
+      return;
     }
     
     // 1. Verificamos si el formulario es válido
     if (formulario.invalid) {
-      console.log('El formulario tiene errores, no se envía la petición.');
-      
       // TOAST DE ADVERTENCIA: Le avisa al usuario que revise los campos
-      this.toastr.warning('Revisá los campos marcados en rojo antes de continuar.', 'Formulario Incompleto');
-      
+      this.toastr.warning('Revisá los campos marcados en rojo antes de continuar.', 'Error en el Registro');
       Object.values(formulario.controls).forEach(control => {
         control.markAsTouched();
       });
-      
       return; 
     }
 
@@ -86,17 +97,34 @@ export class RegistroClienteComponent implements OnInit{
     this.clienteService.registrar(this.nuevoCliente).subscribe({
       next: (respuesta) => {
         // TOAST DE ÉXITO: Reemplaza al viejo alert()
-        this.toastr.success('El registro se completo con exito.', '¡Registro Exitoso!');
-        
+        this.toastr.success('El registro se completó con éxito.', '¡Registro Exitoso!');
         formulario.resetForm(); 
-
         this.router.navigate(['/home']);
       },
       error: (err) => {
         console.error('Error al registrar paciente:', err);
         
-        // TOAST DE ERROR: Útil si el backend está caído o tira error
-        this.toastr.error('Hubo un problema al intentar registrarse.', 'Error de Servidor');
+        // Pasamos el error a texto en minúsculas para buscar palabras clave
+        const mensajeError = JSON.stringify(err.error).toLowerCase();
+
+        // VALIDACIÓN BACKEND: DNI o Email duplicado
+        if (err.status === 400 || err.status === 409) {
+          
+          if (mensajeError.includes('dni')) {
+            this.dniExistente = true;
+            this.toastr.error('El DNI ingresado ya está registrado en nuestro sistema.', 'DNI Registrado');
+          } 
+          else if (mensajeError.includes('email') || mensajeError.includes('correo')) {
+            this.emailExistente = true;
+            this.toastr.error('El email ingresado ya está registrado en nuestro sistema.', 'Email Registrado');
+          } 
+          else {
+            this.toastr.error('Verifique los datos ingresados.', 'Error en el Registro');
+          }
+
+        } else {
+          this.toastr.error('Hubo un problema al intentar registrarte.', 'Error Servidor');
+        }
       }
     });
   }

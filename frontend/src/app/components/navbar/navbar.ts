@@ -138,7 +138,7 @@ export class NavbarComponent {
         },
         error: (err) => {
           console.error('El Guardia nos rebotó:', err);
-          this.mensajeError = 'DNI o contraseña incorrectos. Intentá de nuevo.';
+          this.mensajeError = 'DNI o contraseña incorrectos. Intente de nuevo.';
         }
       });
     }

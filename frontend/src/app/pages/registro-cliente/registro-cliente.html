@@ -47,19 +47,21 @@
           <input id="dniInput" type="text" 
                 [(ngModel)]="nuevoCliente.persona.dni" name="dni" #dniCtrl="ngModel"
                 required pattern="^[0-9]{7,8}$" 
-                placeholder="Ej: 12345678 (Sin puntos)"
+                placeholder="Ej: 12345678 (Sin puntos)" (input)="dniExistente = false"
                 class="w-full p-3 border rounded-md bg-gray-50 text-gray-800 focus:outline-none focus:ring-2 border-gray-400 focus:border-[#e30613] focus:ring-[#e30613]/70">
           <!-- Error de DNI -->      
           <div *ngIf="dniCtrl.invalid && (dniCtrl.dirty || dniCtrl.touched)" class="text-red-500 text-xs mt-1">
             <span *ngIf="dniCtrl.errors?.['required']" class="block">* El DNI es obligatorio.</span>
             <span *ngIf="dniCtrl.errors?.['pattern']" class="block">* DNI inválido.</span>
           </div>
+          <div *ngIf="dniExistente" class="text-red-500 text-xs mt-1">
+            * Este DNI ya se encuentra registrado. Verificá el número.
+          </div>
         </div>
         
         <!-- Edad -->
         <div>
           <label for="fechaNacimientoInput" class="block text-sm font-medium text-gray-700 mb-1">Fecha de Nacimiento</label>
-          
           <input id="fechaNacimientoInput" type="date" 
                  [(ngModel)]="nuevoCliente.fechaNacimiento" name="fechaNacimiento" #fechaCtrl="ngModel"
                  required [max]="fechaMaxima"
@@ -67,7 +69,7 @@
           
           <div *ngIf="fechaCtrl.invalid && (fechaCtrl.dirty || fechaCtrl.touched)" class="text-red-500 text-xs mt-1">
             <span *ngIf="fechaCtrl.errors?.['required']">* La fecha de nacimiento es obligatoria.</span>
-            <span *ngIf="fechaCtrl.errors?.['max']">* Debes tener al menos 15 años para registrarte.</span>
+            <span *ngIf="fechaCtrl.errors?.['max'] || fechaCtrl.errors?.['menorDeEdad']">* Debes tener al menos 15 años para registrarte.</span>
           </div>
         </div>
 
@@ -76,13 +78,18 @@
           <label for="emailInput" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
           <input id="emailInput" type="email" 
                 [(ngModel)]="nuevoCliente.persona.email" name="email" #emailCtrl="ngModel"
-                required pattern="^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,4}$" 
+                required email pattern="^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,4}$" 
                 placeholder="Ej: pepe@gmail.com"
+                (input)="emailExistente = false"
                 class="w-full p-3 border rounded-md bg-gray-50 text-gray-800 focus:outline-none focus:ring-2 border-gray-400 focus:border-[#e30613] focus:ring-[#e30613]/70">
                 
           <div *ngIf="emailCtrl.invalid && (emailCtrl.dirty || emailCtrl.touched)" class="text-red-500 text-xs mt-1">
             <span *ngIf="emailCtrl.errors?.['required']" class="block">* El email es obligatorio.</span>
-            <span *ngIf="emailCtrl.errors?.['pattern']" class="block">* El formato del email no es válido (ej: usuario@dominio.com).</span>
+            <span *ngIf="emailCtrl.errors?.['pattern']" class="block">* El formato del email no es válido.</span>
+          </div>
+
+          <div *ngIf="emailExistente" class="text-red-500 text-xs mt-1">
+            * Este email ya se encuentra registrado. Ingresá otro.
           </div>
         </div>
 

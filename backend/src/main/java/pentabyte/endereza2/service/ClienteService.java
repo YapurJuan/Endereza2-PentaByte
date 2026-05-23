@@ -81,7 +81,7 @@ public class ClienteService {
         } else {
             // 2. Si no existe, es una persona 100% nueva.
             if (personaRepository.findByEmail(personaRecibida.getEmail()).isPresent()) {
-                throw new Exception("El correo electrónico ya está registrado por otra persona");
+                throw new Exception("El email ya está registrado por otra persona");
             }
             if (personaRecibida.getPassword() != null && !personaRecibida.getPassword().trim().isEmpty()) {
                 validarPassword(personaRecibida.getPassword());
