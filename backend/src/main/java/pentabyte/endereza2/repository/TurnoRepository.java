@@ -1,5 +1,6 @@
 package pentabyte.endereza2.repository;
 
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -20,7 +21,7 @@ public interface TurnoRepository extends JpaRepository<Turno,Long> {
 
 
 	List<Turno> findByActividadIdAndActivoTrueAndFechaHoraAfterOrderByFechaHoraAsc(Long actividadId, LocalDateTime fechaActual);
-   List<Turno> findByActividadIdAndFechaHoraBetweenAndActivoTrue(Long actividadId, LocalDateTime inicio, LocalDateTime fin);
+    List<Turno> findByActividadIdAndFechaHoraBetweenAndActivoTrue(Long actividadId, LocalDateTime inicio, LocalDateTime fin);
    List<Turno> findByFechaHoraBetweenAndActivoTrue(LocalDateTime inicio, LocalDateTime fin);
     // Buscar por grupo de recurrencia trayendo solo los activos
    List<Turno> findByGroupIdAndActivoTrueAndFechaHoraAfterOrderByFechaHoraAsc(String groupId, LocalDateTime fecha);
@@ -33,6 +34,9 @@ public interface TurnoRepository extends JpaRepository<Turno,Long> {
    List<Turno> findByActividadIdAndActivoTrueAndFechaHoraBetween(Long actividadId, LocalDateTime inicio, LocalDateTime fin);
 
 
+    @Modifying // Obligatorio para operaciones de UPDATE o DELETE
+    @Query("UPDATE Turno t SET t.activo = false WHERE t.actividad.id = :actividadId AND t.activo = true")
+    void desactivarTurnosPorActividadId(@Param("actividadId") Long actividadId);
 
 
    List<Turno> findByActividadId(Long actividadId);

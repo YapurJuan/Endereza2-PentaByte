@@ -50,9 +50,7 @@ export class ActividadForm {
           this.actividadForm.reset(); // Limpia el formulario
           
           // Esperamos 1.5 segundos para que el usuario vea el mensaje antes de redirigir
-          setTimeout(() => {
-            this.router.navigate(['/panel-admin']);
-          }, 1500);
+          this.router.navigate(['/panel-admin/administrar-actividad']);
         },
         error: (err) => {
           const msg = err.error?.message || 'Error al guardar';

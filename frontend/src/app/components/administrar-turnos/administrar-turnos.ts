@@ -214,7 +214,7 @@ export class AdministrarTurnos implements OnInit {
     if (this.idAEliminar !== null){
       this.turnoService.eliminarTurno(this.idAEliminar).subscribe({
         next: () => {
-          this.toastr.success('Turno eliminado con éxito', '¡Excelente!');
+          this.toastr.success('El turno fue eliminado con éxito', 'Eliminación Exitosa');
           this.refrescarGrillaLuegoDeEliminar();
         },
         error: (err) => this.toastr.error('Error al eliminar el turno')
