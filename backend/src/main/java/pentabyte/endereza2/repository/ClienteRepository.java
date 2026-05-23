@@ -16,9 +16,12 @@ import java.util.Optional;
 @Repository
 public interface ClienteRepository extends JpaRepository<Cliente, Long> {
     Cliente findByPersona(Persona persona);
-    Optional<Cliente> findByPersonaDni(String dni);
 
-	  Optional<Cliente> findByPersona_Id(Long idPersona);
+
+	Optional<Cliente> findByPersona_Id(Long idPersona);
+
+
+    Optional<Cliente> findByPersonaDni(String dni);
     
     
 }

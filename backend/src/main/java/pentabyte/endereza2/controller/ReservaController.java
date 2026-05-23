@@ -1,5 +1,9 @@
 package pentabyte.endereza2.controller;
 import org.springframework.security.access.prepost.PreAuthorize;
+
+import java.util.List;
+import java.util.Map;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -22,6 +26,7 @@ import java.util.List;
 import java.util.Map;
 import pentabyte.endereza2.entity.Reserva;
 import pentabyte.endereza2.dto.ReservaPendiente;
+
 @RestController
 @RequestMapping("/api/reservas")
 public class ReservaController {
@@ -88,6 +93,18 @@ public class ReservaController {
         }
     }
 
+    @PreAuthorize("hasAnyAuthority('ROL_SECRETARIO', 'ROL_ADMIN')")
+    @GetMapping("/listaReservas/{dni}")
+    public ResponseEntity<?> listaReservas(@PathVariable  String dni) {
+        try {
+            List<ReservaPendiente> reservasCliente = this.reservaService.getReservas(dni);
+            return ResponseEntity.ok(reservasCliente);
+        } catch (Exception e) {
+            // Empaquetamos el error en un Map para que sea un solo argumento válido
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
+    }
+    
     // ====================================================================================
     // 3. Cancelar Reserva
     // ====================================================================================
@@ -106,18 +123,6 @@ public class ReservaController {
         }
     }
 
-    @PreAuthorize("hasAnyAuthority('ROL_SECRETARIO', 'ROL_ADMIN')")
-    @GetMapping("/listaReservas/{dni}")
-    public ResponseEntity<?> listaReservas(@PathVariable  String dni) {
-        try {
-            List<ReservaPendiente> reservasCliente = this.reservaService.getReservas(dni);
-            return ResponseEntity.ok(reservasCliente);
-        } catch (Exception e) {
-            // Empaquetamos el error en un Map para que sea un solo argumento válido
-            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
-        }
-    }
-    
     // ====================================================================================
     // 4. Ingresar a Lista de Espera 
     // ====================================================================================

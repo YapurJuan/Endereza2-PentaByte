@@ -9,8 +9,8 @@ import org.springframework.stereotype.Repository;
 import pentabyte.endereza2.entity.Cliente;
 import pentabyte.endereza2.entity.Reserva;
 import pentabyte.endereza2.enums.EstadoPago;
-@Repository
 
+@Repository
 public interface ReservaRepository extends JpaRepository<Reserva, Long> {
     // 1. Verificar si el cliente ya tiene una reserva activa para ese turno (Baja Lógica)
     boolean existsByTurnoIdAndClienteIdAndActivoTrue(Long turnoId, Long clienteId);
@@ -20,7 +20,6 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
 
     boolean existsByActivoTrueAndTurnoIdAndClienteId(Long turnoId, Long clienteId);
 
-    List<Reserva> findByClienteId(Long clienteId);
 
     //JOIN FETCH precarga las relaciones conflictivas
     @Query("SELECT DISTINCT r FROM Reserva r " +
@@ -33,6 +32,8 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
 
     boolean existsByTurnoIdAndClienteId(Long turnoId, Long clienteId);
 
+    // El método que charlamos recién para la lista
+    List<Reserva> findByClienteId(Long clienteId);
 
     List<Reserva> findByClienteAndEstadoPago(Cliente cliente,EstadoPago estadoPago);
 

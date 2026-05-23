@@ -11,9 +11,9 @@ import { ReservaClienteComponent } from './pages/reserva-cliente/reserva-cliente
 import { HistorialReservasComponent } from './pages/historial-reservas/historial-reservas';
 import { CrearActividad } from './pages/crear-actividad/crear-actividad';
 import { RegistrarPagosReservas } from './pages/registrar-pagos-reservas/registrar-pagos-reservas';
-import { AdministrarTurnos } from './components/administrar-turnos/administrar-turnos';
-import { TurnoFormComponent } from './components/turno-form/turno-form';
 import { Component } from '@angular/core';
+import { TurnoFormComponent } from './components/turno-form/turno-form';
+import { AdministrarTurnos } from './components/administrar-turnos/administrar-turnos';
 
 // Guards integrados de tu rama de pruebas
 import { loginGuard } from './guards/login-guard';

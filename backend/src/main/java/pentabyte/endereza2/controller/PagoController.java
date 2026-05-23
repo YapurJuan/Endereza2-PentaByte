@@ -4,6 +4,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import pentabyte.endereza2.repository.ReservaRepository;
+import pentabyte.endereza2.service.MercadoPagoService;
 import pentabyte.endereza2.service.PagoService;
 
 import pentabyte.endereza2.entity.Reserva;
@@ -19,11 +22,16 @@ import java.math.BigDecimal;
 @RestController
 @RequestMapping("/api/pagos") // Lo ideal es que PagoController responda a /pagos
 public class PagoController {
+    
     private final ReservaRepository reservaRepository;
-    private final MercadoPagoService mercadoPagoService;  
-  
-    @Autowired
-    private PagoService pagoService;
+    private final MercadoPagoService mercadoPagoService;
+    private final PagoService pagoService;
+
+    public PagoController(ReservaRepository reservaRepository, MercadoPagoService mercadoPagoService, PagoService pagoService) {
+        this.reservaRepository = reservaRepository;
+        this.mercadoPagoService = mercadoPagoService;
+        this.pagoService = pagoService;
+    }
 
     @PreAuthorize("hasAnyAuthority('ROL_SECRETARIO', 'ROL_ADMIN')")
     @PostMapping("/reserva/{idReserva}") // 👈 Agregamos el método HTTP
@@ -41,12 +49,6 @@ public class PagoController {
             return ResponseEntity.badRequest().body(error); 
         }
     }
-  
-    public PagoController(ReservaRepository reservaRepository, MercadoPagoService mercadoPagoService) {
-        this.reservaRepository = reservaRepository;
-        this.mercadoPagoService = mercadoPagoService;
-    }
-  
 }
-    
+
 
