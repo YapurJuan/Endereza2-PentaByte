@@ -46,7 +46,7 @@ export class ActividadForm {
       // Llamamos al service y nos "suscribimos" a la respuesta del backend
       this.actividadService.crearActividad(nuevaActividad).subscribe({
         next: (response) => {
-          this.toastr.success('¡Actividad guardada con éxito!', 'Creación Exitosa');
+          this.toastr.success('Actividad creada con éxito', 'Creación Exitosa');
           this.actividadForm.reset(); // Limpia el formulario
           
           // Esperamos 1.5 segundos para que el usuario vea el mensaje antes de redirigir

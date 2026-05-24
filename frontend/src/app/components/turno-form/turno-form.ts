@@ -247,7 +247,7 @@ export class TurnoFormComponent implements OnInit {
         this.toastr.success('Turno modificado con éxito', '¡Excelente!');
         this.router.navigate(['/home']);
       },
-      error: (err) => this.toastr.error('Error al modificar el turno')
+      error: (err) => this.toastr.error(err.error?.message ,'Error')
     });
   }
 
