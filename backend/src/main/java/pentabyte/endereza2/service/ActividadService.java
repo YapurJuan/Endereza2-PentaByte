@@ -15,6 +15,7 @@ import pentabyte.endereza2.exception.ActividadExistenteException;
 import pentabyte.endereza2.exception.ActividadNoEncontradaException; // Import the new exception
 import pentabyte.endereza2.exception.CostoSuscripcionInvalidoException;
 import pentabyte.endereza2.repository.ActividadRepository;
+import pentabyte.endereza2.repository.TurnoRepository;
 
 import java.util.List;
 import java.util.Optional;
@@ -25,9 +26,11 @@ import java.util.stream.Collectors;
 public class ActividadService {
 
 	private final ActividadRepository actividadRepository;
+	private final TurnoRepository turnoRepository; // 1. INYECTAR EL REPOSITORIO DE TURNOS
 
 	
-	public ActividadService(ActividadRepository actividadRepository) {
+	public ActividadService(ActividadRepository actividadRepository, TurnoRepository turnoRepository) {
+		this.turnoRepository = turnoRepository; // 2. ASIGNARLO EN EL CONSTRUCTOR
 		this.actividadRepository = actividadRepository;
 	}
 
@@ -91,5 +94,8 @@ public class ActividadService {
 		
 		actividad.setActivo(false);
 		actividadRepository.save(actividad);
+
+		// 3. Borrado lógico en cascada de todos sus turnos asociados
+		turnoRepository.desactivarTurnosPorActividadId(id);
 	}
 }

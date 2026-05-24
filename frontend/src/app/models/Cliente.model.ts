@@ -1,7 +1,7 @@
 import { Persona } from './Persona.model';
 export interface Cliente{
     id? : number
-    edad : number | null
+    fechaNacimiento: string; // Angular maneja las fechas como string (formato ISO)
     persona : Persona 
     breveHistorialClinico? : string 
     obraSocial : string 

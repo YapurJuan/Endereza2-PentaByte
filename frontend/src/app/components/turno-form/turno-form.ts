@@ -244,8 +244,8 @@ export class TurnoFormComponent implements OnInit {
     const turnoDTO: TurnoDTO = this.crearDTO();
     this.turnoService.modificarTurno(this.turnoIdInmadiato, turnoDTO).subscribe({
       next: () => {
-        this.toastr.success('Turno modificado con éxito', '¡Excelente!');
-        this.router.navigate(['/home']);
+        this.toastr.success('El turno fue modificado con éxito', 'Modificación exitosa');
+        this.router.navigate(['/panel-admin/administrar-turnos']);
       },
       error: (err) => this.toastr.error(err.error?.message ,'Error')
     });
