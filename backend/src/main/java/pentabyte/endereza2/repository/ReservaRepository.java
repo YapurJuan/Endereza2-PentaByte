@@ -1,6 +1,8 @@
 package pentabyte.endereza2.repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -21,6 +23,13 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
     boolean existsByActivoTrueAndTurnoIdAndClienteId(Long turnoId, Long clienteId);
 
     List<Reserva> findByClienteId(Long clienteId);
+    
+    long countByTurnoIdAndActivoTrueAndPendienteFalse(Long turnoId);
+    
+    boolean existsByTurnoIdAndClienteIdAndPendienteFalse(Long turnoId, Long clienteId);
+
+    // 2. Buscador de fantasmas: Traemos la reserva pendiente para ese turno específico
+    Optional<Reserva> findByTurnoIdAndClienteIdAndPendienteTrue(Long turnoId, Long clienteId);
 
     //JOIN FETCH precarga las relaciones conflictivas
     @Query("SELECT DISTINCT r FROM Reserva r " +
@@ -32,7 +41,11 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
     
     @Query("SELECT CASE WHEN COUNT(r) > 0 THEN true ELSE false END FROM Reserva r WHERE r.turno.id = :turnoId AND r.cliente.id = :clienteId AND r.activo = true")
     boolean existsByTurnoIdAndClienteId(Long turnoId, Long clienteId);
-
+    
+    void deleteBySuscripcionId(Long suscripcionId);
+    
+    List<Reserva> findByPendienteTrueAndFechaCreacionBefore(LocalDateTime limite);
+    
     long countByTurnoId(Long idTurno);
 
     boolean existsByTurnoIdAndActivoTrue(long idTurno);

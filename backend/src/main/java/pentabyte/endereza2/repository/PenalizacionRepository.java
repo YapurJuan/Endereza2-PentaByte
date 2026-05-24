@@ -8,8 +8,8 @@ import pentabyte.endereza2.entity.Cliente;
 @Repository
 public interface PenalizacionRepository extends JpaRepository<Penalizacion,Long> {
 	
-	boolean existsByClienteAndActiva(Cliente cliente, Boolean activa);
-	boolean existsByClienteIdAndActivaTrue(Long clienteId);
+	boolean existsByClienteAndActivo(Cliente cliente, Boolean activa);
+	boolean existsByClienteIdAndActivoTrue(Long clienteId);
     
-    Penalizacion findByClienteIdAndActivaTrue(Long clienteId);
+    Penalizacion findByClienteIdAndActivoTrue(Long clienteId);
 }

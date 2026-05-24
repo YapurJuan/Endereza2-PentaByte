@@ -11,6 +11,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 import org.springframework.stereotype.Service;
@@ -24,6 +25,7 @@ import pentabyte.endereza2.entity.ListaEspera;
 import pentabyte.endereza2.entity.Reserva;
 import pentabyte.endereza2.entity.Suscripcion;
 import pentabyte.endereza2.entity.Turno;
+import pentabyte.endereza2.enums.EstadoListaEspera;
 import pentabyte.endereza2.enums.EstadoPago;
 import pentabyte.endereza2.repository.ClienteRepository;
 import pentabyte.endereza2.repository.ListaEsperaRepository;
@@ -61,7 +63,6 @@ public class SuscripcionService {
         LocalDateTime inicioMes = mesDestino.atDay(1).atStartOfDay();
         LocalDateTime finMes = mesDestino.atEndOfMonth().atTime(23, 59, 59);
         
-        // ¡MAGIA PURA! Traemos solo los habituales usando el group_id
         List<Turno> habituales = turnoRepository.findByGroupIdAndActivoTrueAndFechaHoraBetween(
                 turnoBase.getGroupId(), inicioMes, finMes);
         
@@ -81,7 +82,6 @@ public class SuscripcionService {
             diaAux = diaAux.plusWeeks(1);
         }
 
-        // Detectamos ausencias (feriados, cancelaciones del profe)
         List<LocalDate> fechasAusentes = new ArrayList<>();
         for (LocalDate fechaIdeal : fechasIdeales) {
             boolean existe = habituales.stream()
@@ -91,18 +91,17 @@ public class SuscripcionService {
             }
         }
         
+        // VITAL: Usamos el método que IGNORA las reservas PENDIENTES
         draft.setTurnosDisponibles(habituales.stream()
-                .filter(t -> reservaRepository.countByTurnoIdAndActivoTrue(t.getId()) < t.getCupo())
+                .filter(t -> reservaRepository.countByTurnoIdAndActivoTrueAndPendienteFalse(t.getId()) < t.getCupo())
                 .map(TurnoDosDTO::new).toList());
 
         draft.setTurnosSinCupo(habituales.stream()
-                .filter(t -> reservaRepository.countByTurnoIdAndActivoTrue(t.getId()) >= t.getCupo())
+                .filter(t -> reservaRepository.countByTurnoIdAndActivoTrueAndPendienteFalse(t.getId()) >= t.getCupo())
                 .map(TurnoDosDTO::new).toList());
         
-        // Buscamos alternativas SOLO para las semanas donde hay ausencias
         List<Turno> alternativas = new ArrayList<>();
         if (!fechasAusentes.isEmpty()) {
-            // Necesitamos traer los de la misma actividad para ofrecer reemplazos
             List<Turno> turnosMismaActividad = turnoRepository.findByActividadIdAndActivoTrueAndFechaHoraBetween(
                     turnoBase.getActividad().getId(), inicioMes, finMes);
             
@@ -111,7 +110,8 @@ public class SuscripcionService {
                 LocalDate finSemana = fechaAusente.with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY));
                 
                 List<Turno> altsParaEstaSemana = turnosMismaActividad.stream()
-                        .filter(t -> reservaRepository.countByTurnoIdAndActivoTrue(t.getId()) < t.getCupo()) // <-- El cambio está acá
+                        // VITAL: Ignorar pendientes en las alternativas también
+                        .filter(t -> reservaRepository.countByTurnoIdAndActivoTrueAndPendienteFalse(t.getId()) < t.getCupo()) 
                         .filter(t -> !t.getFechaHora().toLocalDate().isBefore(inicioSemana) && !t.getFechaHora().toLocalDate().isAfter(finSemana))
                         .filter(t -> !habituales.contains(t)) 
                         .toList();
@@ -128,10 +128,9 @@ public class SuscripcionService {
     // 2. CONFIRMADOR DE SUSCRIPCIÓN (Lógica estricta y Costo $0)
     // ====================================================================================
     @Transactional
-    public Map<String, Object> confirmarSuscripcionMensual(ConfirmarSuscripcionDTO orden) {
-        Cliente cliente = clienteRepository.findById(1L).orElseThrow(); // Asumo que 1L es temporal por tu sesión
+    public Map<String, Object> confirmarSuscripcionMensual(ConfirmarSuscripcionDTO orden, String dni) {
+        Cliente cliente = clienteRepository.findByPersonaDni(dni).orElseThrow();
         
-        // 1. Extraemos el turno base de la orden (puede ser el primero a reservar o a esperar)
         Long idTurnoReferencia = orden.getTurnosAReservarIds().isEmpty() ? 
                                  orden.getTurnosListaEsperaIds().get(0) : 
                                  orden.getTurnosAReservarIds().get(0);
@@ -139,29 +138,60 @@ public class SuscripcionService {
         Turno turnoBase = turnoRepository.findById(idTurnoReferencia).orElseThrow();
         BigDecimal costoMensual = turnoBase.getActividad().getCostoSuscripcion();
 
-        // 2. Creamos la Suscripción y le cargamos el COSTO TOTAL
-        Suscripcion suscripcion = new Suscripcion();
-        suscripcion.setCliente(cliente);
-        suscripcion.setTurno(turnoBase); // Opcional, pero bueno para saber de qué es la suscripción
-        suscripcion.setFechaInicio(LocalDateTime.now()); 
-        suscripcion.setCosto(costoMensual); // EL PADRE LLEVA LA DEUDA
-        suscripcion.setEstadoPago(EstadoPago.NO_PAGO);
-        suscripcionRepository.save(suscripcion);
+        // ----------------------------------------------------------------------------------
+        // RECICLAJE DE SUSCRIPCIÓN PENDIENTE
+        // ¿Ya había intentado suscribirse a esta actividad y lo dejó abandonado?
+        // ----------------------------------------------------------------------------------
+        // Necesitás agregar este método a tu SuscripcionRepository: 
+        // Optional<Suscripcion> findByClienteIdAndTurnoActividadIdAndPendienteTrue(Long clienteId, Long actividadId);
         
-        // 3. VALIDACIÓN ESTRICTA: Control de 1 acción por semana (Evita acaparamiento)
+        Optional<Suscripcion> suscripcionAbandonada = suscripcionRepository
+                .findByClienteIdAndTurnoActividadIdAndPendienteTrue(cliente.getId(), turnoBase.getActividad().getId());
+
+        Suscripcion suscripcion;
+        if (suscripcionAbandonada.isPresent()) {
+            suscripcion = suscripcionAbandonada.get();
+            System.out.println("♻️ Reciclando Suscripción pendiente ID: " + suscripcion.getId());
+            
+            // Como las fechas/turnos elegidos ahora pueden ser distintos a los del borrador viejo,
+            // tenemos que VACIAR las reservas y listas de espera hijas atadas a ese borrador
+            // (Asegurate de tener métodos de delete por suscripcionId en los repositorios correspondientes)
+            reservaRepository.deleteBySuscripcionId(suscripcion.getId());
+            listaEsperaRepository.deleteBySuscripcionId(suscripcion.getId());
+            
+            // Vaciamos la lista en memoria por si acaso
+            suscripcion.getReservas().clear(); 
+        } else {
+            suscripcion = new Suscripcion();
+            suscripcion.setCliente(cliente);
+            suscripcion.setTurno(turnoBase); 
+        }
+
+        suscripcion.setFechaInicio(LocalDateTime.now()); 
+        suscripcion.setCosto(costoMensual);
+        suscripcion.setEstadoPago(EstadoPago.NO_PAGO);
+        
+        // ¡VITAL! Nace o se mantiene como fantasma inactiva
+        suscripcion.setPendiente(true); 
+        suscripcion.setActivo(false);
+        
+        suscripcion = suscripcionRepository.save(suscripcion); // Guardamos para generar ID
+        
+        // ----------------------------------------------------------------------------------
+        // CONTROL DE 1 ACCIÓN POR SEMANA 
+        // ----------------------------------------------------------------------------------
         Set<LocalDate> semanasOcupadas = new HashSet<>();
 
-        // Procesamos RESERVAS (Habituales o Alternativas, es lo mismo)
+        // Procesamos RESERVAS HIJAS (Nacen Fantasmas también)
         for (Long turnoId : orden.getTurnosAReservarIds()) {
             Turno t = turnoRepository.findById(turnoId).orElseThrow();
             
-            // Validamos que no intente ocupar más de un turno en la misma semana
             LocalDate lunesDeEstaSemana = t.getFechaHora().toLocalDate().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
             if (!semanasOcupadas.add(lunesDeEstaSemana)) {
                 throw new RuntimeException("Error: Estás intentando tomar más de un turno para la semana del " + lunesDeEstaSemana);
             }
             
-            long cuposUsados = reservaRepository.countByTurnoIdAndActivoTrue(t.getId());
+            long cuposUsados = reservaRepository.countByTurnoIdAndActivoTrueAndPendienteFalse(t.getId());
             if (cuposUsados >= t.getCupo()) {
                 throw new RuntimeException("El turno con ID " + t.getId() + " ya no tiene cupos disponibles.");
             }
@@ -171,37 +201,41 @@ public class SuscripcionService {
             reserva.setCliente(cliente);
             reserva.setSuscripcion(suscripcion);
             
-            // MAGIA: Las reservas hijas valen 0
             reserva.setCosto(BigDecimal.ZERO);
-            reserva.setEstadoPago(EstadoPago.PAGO); // Como valen 0, nacen "pagas" operativamente
+            reserva.setEstadoPago(EstadoPago.PAGO); 
+            reserva.setAsistencia(false);
+            
+            // FANTASMAS: Dependen de que papá Suscripción se pague para volverse activas
+            reserva.setPendiente(true); 
+            reserva.setActivo(false); 
             
             suscripcion.getReservas().add(reserva);
             reservaRepository.save(reserva);
-            
-           
         }
         
-        // Procesamos LISTA DE ESPERA
+        // Procesamos LISTA DE ESPERA (También nacen Fantasmas)
         for (Long turnoId : orden.getTurnosListaEsperaIds()) {
             Turno t = turnoRepository.findById(turnoId).orElseThrow();
             
-            // Validamos que no se anote en lista de espera si ya eligió una alternativa para esta semana
             LocalDate lunesDeEstaSemana = t.getFechaHora().toLocalDate().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
             if (!semanasOcupadas.add(lunesDeEstaSemana)) {
-                throw new RuntimeException("Error: No podés entrar en lista de espera si ya elegiste un turno (o alternativa) para la semana del " + lunesDeEstaSemana);
+                throw new RuntimeException("Error: No podés entrar en lista de espera si ya elegiste un turno para la semana del " + lunesDeEstaSemana);
             }
             
             ListaEspera espera = new ListaEspera();
             espera.setTurno(t);
             espera.setCliente(cliente);
-            // La magia de la relación que descubriste
-            espera.setSuscripcion(suscripcion); 
+            espera.setSuscripcion(suscripcion);
+            espera.setFechaHora(LocalDateTime.now());
+            // TODO: Si tu ListaEspera tiene atributo pendiente/activo, setealo a fantasma acá.
+            // Si no tiene, el EstadoListaEspera.PENDIENTE_PAGO podría ser útil, o dejarlo así y limpiarlo en el cron.
+            espera.setEstado(EstadoListaEspera.PENDIENTE); 
             
             listaEsperaRepository.save(espera);
         }
         
         Map<String, Object> respuesta = new HashMap<>();
-        respuesta.put("mensaje", "Suscripción creada con éxito.");
+        respuesta.put("mensaje", "Suscripción lista. Aguardando pago de seña.");
         respuesta.put("suscripcionId", suscripcion.getId()); 
         
         return respuesta;

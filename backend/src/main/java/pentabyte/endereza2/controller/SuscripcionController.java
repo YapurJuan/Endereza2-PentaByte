@@ -3,6 +3,8 @@ package pentabyte.endereza2.controller;
 import java.util.Map;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -34,9 +36,17 @@ public class SuscripcionController {
 
     // PASO 2: Confirmar las decisiones finales del usuario (POST)
     @PostMapping("/confirmar")
-    public ResponseEntity<?> confirmarSuscripcion(@RequestBody ConfirmarSuscripcionDTO orden) {
+    public ResponseEntity<?> confirmarSuscripcion(
+            @RequestBody ConfirmarSuscripcionDTO orden,
+            @AuthenticationPrincipal UserDetails userDetails // <-- 1. Agregamos esto
+    ) {
         try {
-        	Map<String, Object> resultado = suscripcionService.confirmarSuscripcionMensual(orden);
+            // 2. Extraemos el DNI del usuario que tiene la sesión iniciada
+            String dni = userDetails.getUsername(); 
+            
+            // 3. Se lo pasamos como segundo parámetro al servicio
+            Map<String, Object> resultado = suscripcionService.confirmarSuscripcionMensual(orden, dni);
+            
             return ResponseEntity.ok(resultado); // Angular recibe { "mensaje": "...", "suscripcionId": 5 }
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
