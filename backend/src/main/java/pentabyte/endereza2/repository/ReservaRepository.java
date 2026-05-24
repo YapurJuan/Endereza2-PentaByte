@@ -22,7 +22,6 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
 
     boolean existsByActivoTrueAndTurnoIdAndClienteId(Long turnoId, Long clienteId);
 
-    List<Reserva> findByClienteId(Long clienteId);
     
     long countByTurnoIdAndActivoTrueAndPendienteFalse(Long turnoId);
     
