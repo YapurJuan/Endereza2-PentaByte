@@ -3,6 +3,7 @@ package pentabyte.endereza2.service;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -16,10 +17,6 @@ import pentabyte.endereza2.exception.ActividadNoEncontradaException; // Import t
 import pentabyte.endereza2.exception.CostoSuscripcionInvalidoException;
 import pentabyte.endereza2.repository.ActividadRepository;
 import pentabyte.endereza2.repository.TurnoRepository;
-
-import java.util.List;
-import java.util.Optional;
-import java.util.stream.Collectors;
 
 
 @Service
