@@ -9,7 +9,8 @@ import { ToastrService } from 'ngx-toastr';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatNativeDateModule } from '@angular/material/core'; 
+import { MatNativeDateModule } from '@angular/material/core';
+import { Router } from '@angular/router';
 
 // --- CONFIGURACIÓN DEL COMPONENTE ---
 @Component({
@@ -47,7 +48,8 @@ export class ReservaClienteComponent implements OnInit {
   // Inyectamos los servicios que necesitamos usar
   constructor(
     private reservaService: ReservaService, // Para hacer peticiones (GET, POST) a tu backend
-    private toastr: ToastrService           // Para mostrar los carteles verdes o rojos
+    private toastr: ToastrService,           // Para mostrar los carteles verdes o rojos
+    private router: Router
   ) {}
 
   // Se ejecuta automáticamente apenas carga la pantalla
@@ -117,44 +119,58 @@ export class ReservaClienteComponent implements OnInit {
   }
 
   // Se ejecuta cuando el usuario hace clic en un día del calendario
+  // 1. MODIFICAMOS onFechaSeleccionada PARA AGREGAR EL TEXTO DEL DÍA
   onFechaSeleccionada(event: any) {
-    const fechaElegida = event.value; // Agarramos el día que tocó
-    this.turnoSeleccionado = null;    // Deseleccionamos cualquier hora previa
-    this.reserva.turnoId = '';        // Borramos el ID a enviar
+    const fechaElegida = event.value; 
+    this.turnoSeleccionado = null;    
+    this.reserva.turnoId = '';        
 
-    // Si deseleccionó o no hay turnos cargados, limpiamos la lista
     if (!fechaElegida || !this.turnosFiltrados) {
       this.turnosDelDia = [];
       return;
     }
 
-    // Buscamos en TODOS los turnos (turnosFiltrados) cuáles corresponden al día que tocó
+    const dias = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+    const meses = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+
     this.turnosDelDia = this.turnosFiltrados
       .filter(turno => {
-        const fechaTurno = this.parsearFecha(turno.fechaHora); // Traducimos la fecha
-        // Comparamos que el Año, Mes y Día sean exactamente iguales
+        const fechaTurno = this.parsearFecha(turno.fechaHora); 
         return fechaTurno.getFullYear() === fechaElegida.getFullYear() &&
                fechaTurno.getMonth() === fechaElegida.getMonth() &&
                fechaTurno.getDate() === fechaElegida.getDate();
       })
       .map(turno => {
-        // Agregamos un campo nuevo al turno llamado 'horaFormateada'
-        // Esto saca solo la hora y minuto (Ej: "10:00") para que el HTML lo pinte fácil en los botones
         const fecha = this.parsearFecha(turno.fechaHora);
         const horas = fecha.getHours().toString().padStart(2, '0');
         const minutos = fecha.getMinutes().toString().padStart(2, '0');
         
+        // Creamos un texto amigable para el día
+        const diaNombre = dias[fecha.getDay()];
+        const mesNombre = meses[fecha.getMonth()];
+        const fechaTexto = `${diaNombre} ${fecha.getDate()} de ${mesNombre}`;
+        
         return {
-          ...turno, // Mantenemos todos los datos originales del turno
-          horaFormateada: `${horas}:${minutos}` // Le pegamos nuestro nuevo texto
+          ...turno, 
+          horaFormateada: `${horas}:${minutos}`, 
+          fechaTexto: fechaTexto, // Agregamos la fecha formateada
+          cupo: turno.cuposDisponibles !== undefined ? turno.cuposDisponibles : turno.cupo // Aseguramos que exista la variable cupo
         };
       });
   }
 
-  // Se ejecuta cuando el usuario elige la hora exacta (Ej: botón de "10:00")
-  seleccionarTurno(turno: any) {
-    this.turnoSeleccionado = turno; // Guardamos el objeto entero para que el HTML sepa a qué botón ponerle color rojo
-    this.reserva.turnoId = turno.id; // Extraemos el ID numérico que necesita Java para guardar la reserva
+  // 2. REEMPLAZAMOS seleccionarTurno y onSubmit POR ESTAS DOS FUNCIONES DIRECTAS
+  reservarTurno(turno: any) {
+    this.reserva.turnoId = turno.id;
+    this.enviarReserva();
+  }
+
+  ingresarListaEspera(turno: any) {
+    this.reserva.turnoId = turno.id;
+    // Aquí puedes llamar a un endpoint distinto si tienes uno, 
+    // o enviar un flag extra en tu objeto reserva. Por ahora mostramos un aviso.
+    this.toastr.info('Te has anotado en la lista de espera para las ' + turno.horaFormateada, 'Lista de Espera');
+    // this.reservaService.agregarListaEspera(this.reserva)...
   }
 
   // --- LÓGICA DEL CALENDARIO ---
@@ -176,48 +192,33 @@ export class ReservaClienteComponent implements OnInit {
     });
   }
 
-// --- ENVÍO DE DATOS ---
-  // Se ejecuta cuando el usuario presiona el botón rojo grande de "Confirmar Reserva"
-  onSubmit() {
+  // --- ENVÍO DE DATOS ---
+  // 3. LA LÓGICA DE ENVÍO QUE ANTES ESTABA EN onSubmit
+  enviarReserva() {
     const token = localStorage.getItem('token_endereza2');
-    console.log('--- INICIO PROCESO RESERVA ---');
-    console.log('Token en LocalStorage:', token);
-    console.log('¿Token existe?:', !!token);
     
     if (!token || token === 'null' || token === 'undefined') {
-      console.error('ERROR: No hay un token válido para enviar.');
       this.toastr.error('Debes iniciar sesión para reservar.', 'Sesión Requerida');
       return;
     }
 
-    console.log('Enviando datos al servidor:', this.reserva);
-
-    // Mandamos el objeto `reserva` (que adentro tiene el turnoId) al backend
     this.reservaService.crearReserva(this.reserva).subscribe({
       next: (respuesta) => {
-        console.log('¡ÉXITO!', respuesta);
         const mensajeExito = respuesta?.mensaje || '¡Reserva confirmada con éxito!';
         this.toastr.success(mensajeExito, 'Excelente');
+        this.router.navigate(['/historial-reservas']);
       },
       error: (err) => {
-        console.error('¡FALLO EN LA PETICIÓN!', err);
-        
         let mensajeError = 'Hubo un problema al procesar la reserva.';
-        
-        // 1. PRIMERO leemos si el backend nos mandó un mensaje específico (ej: "Ya tienes turno")
         if (err.error && typeof err.error === 'string') {
-          // A veces Spring Boot manda el error directamente como un texto plano
           mensajeError = err.error;
         } else if (err.error?.mensaje) {
           mensajeError = err.error.mensaje;
         } else if (err.error?.error) {
           mensajeError = err.error.error;
-        } 
-        // 2. Si no hay mensaje específico y es un 403, ponemos el texto de seguridad genérico
-        else if (err.status === 403) {
+        } else if (err.status === 403) {
           mensajeError = 'No tienes permiso para realizar esta acción. Verificá tu sesión.';
         }
-
         this.toastr.error(mensajeError, 'Error');
       }
     });
