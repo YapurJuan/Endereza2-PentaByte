@@ -90,6 +90,14 @@ export class AdministrarTurnos implements OnInit {
   // AGREGADO: Método auxiliar para cruzar los turnos del servidor con el día seleccionado
   private actualizarFlujoTurnos(idActividad: number): void {
     this.turnos$ = this.turnoService.listarTurnosPorActividad(idActividad);
+
+    // Función auxiliar para obtener la fecha local en formato YYYY-MM-DD sin que se rompa por el UTC
+    const formatearFechaLocal = (fecha: Date) => {
+      const year = fecha.getFullYear();
+      const month = String(fecha.getMonth() + 1).padStart(2, '0');
+      const day = String(fecha.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    };
     
     // Combinamos los turnos del servidor, el día seleccionado y la semana paginada
     this.turnosFiltrados$ = combineLatest([
@@ -102,7 +110,7 @@ export class AdministrarTurnos implements OnInit {
         
         // Obtener la fecha exacta del día seleccionado para la semana paginada
         const fechaObjetivo = this.getFechaPorDiaYOffset(dia, offsetSemana);
-        const fechaObjetivoStr = fechaObjetivo.toISOString().split('T')[0]; // Formato YYYY-MM-DD
+        const fechaObjetivoStr = formatearFechaLocal(fechaObjetivo);
 
         return turnos.filter(turno => {
           let fechaStr = turno.fechaHora;
@@ -110,7 +118,7 @@ export class AdministrarTurnos implements OnInit {
             fechaStr = fechaStr.replace('T', ' ');
           }
           const fechaTurno = new Date(fechaStr);
-          const fechaTurnoStr = fechaTurno.toISOString().split('T')[0];
+          const fechaTurnoStr = formatearFechaLocal(fechaTurno);
 
           // Filtramos exactamente por el año-mes-día correspondiente a ese casillero
           return fechaTurnoStr === fechaObjetivoStr;
