@@ -1,6 +1,5 @@
 package pentabyte.endereza2.service;
 
-
 import org.springframework.stereotype.Service;
 
 import pentabyte.endereza2.entity.Turno;
@@ -195,8 +194,20 @@ public class TurnoService {
 				this.reembolsoRepository.save(reembolso);
 			}
 			reservaRepository.save(r);
+			
+			//Despachamos el mail al cliente mediante Mailtrap
+	        // Como tu EmailService ya evalúa internamente r.getEstadoPago(), 
+	        // el texto del reembolso se acopla solo de forma automática.
+	        try {
+	            this.emailService.notificarCancelacionUnaReserva(r);
+	        } catch (Exception e) {
+	            // Capturamos cualquier error de envío para evitar que un problema de Mailtrap 
+	            // nos tire abajo la transacción de la base de datos (Rollback)
+	            System.err.println("Error al enviar email de cancelación para la reserva ID: " + r.getId() + " - " + e.getMessage());
+	        }
     	}
     	
+
 		// hago borrado logico
 		ocurrencia.setActivo(false);
     	turnoRepository.save(ocurrencia);
