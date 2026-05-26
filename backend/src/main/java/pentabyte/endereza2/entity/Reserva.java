@@ -26,8 +26,9 @@ public class Reserva {
     private BigDecimal costo;
     private Boolean asistencia;
 
-
-
+    @Column(nullable = false, columnDefinition = "boolean default true")
+    private boolean pendiente = true;
+    
     @JsonIgnore
     @ManyToOne
     @JoinColumn(name = "cliente_id")

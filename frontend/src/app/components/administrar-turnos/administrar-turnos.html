@@ -2,12 +2,12 @@
   
   <div class="mb-6 border-b border-gray-100 pb-4">
     <h2 class="text-2xl font-bold text-gray-800 flex items-center gap-2">
-      <i class="fa-solid fa-calendar-days text-red-800"></i> Administrar Turnos Fijos
+      <i class="fa-solid fa-calendar-days text-red-800"></i> Administrar Turnos
     </h2>
   </div>
 
  <div class="mb-8 bg-gray-50 p-4 rounded-lg border border-gray-200">
-  <label class="block text-sm font-semibold text-gray-700 mb-2">Filtrar por Actividad</label>
+  <label class="block text-sm font-semibold text-gray-700 mb-2">Seleccione una Actividad</label>
   
   <select (change)="cargarTurnos($event)" class="w-full md:w-1/2 border border-gray-300 rounded-lg shadow-sm py-2.5 px-3 focus:border-red-800 focus:ring focus:ring-red-200 transition-colors bg-white cursor-pointer">
           
@@ -94,16 +94,31 @@
           </div>
 
           <div class="flex items-center gap-2">
-            <button (click)="modificarTurno(turno)" class="p-2 text-gray-600 hover:text-gray-900 cursor-pointer">
-              <i class="fa-solid fa-pen"></i>
-            </button>
-            <button (click)="abrirModalSeleccionEliminar(turno)" 
-                    class="px-4 py-2 text-sm font-medium text-red-700 bg-red-50 border border-red-200 rounded-lg hover:bg-red-600 hover:text-white transition-colors flex items-center gap-2 cursor-pointer"
-                    title="Eliminar turno">
-              <i class="fa-solid fa-trash-can"></i>
-              <span class="hidden sm:inline">Eliminar</span>
-            </button>
+            <ng-container *ngIf="!esTurnoPasado(turno.fechaHora)">
+              <button (click)="modificarTurno(turno)" 
+                      class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-100 hover:text-red-900 transition-colors flex items-center gap-2"
+                      title="Modificar actividad">
+                <i class="fa-solid fa-pen-to-square"></i>
+                <span class="hidden sm:inline">Modificar</span>
+              </button>
+              <button (click)="abrirModalSeleccionEliminar(turno)" 
+                      class="px-4 py-2 text-sm font-medium text-red-700 bg-red-50 border border-red-200 rounded-lg hover:bg-red-600 hover:text-white transition-colors flex items-center gap-2 cursor-pointer"
+                      title="Eliminar turno">
+                <i class="fa-solid fa-trash-can"></i>
+                <span class="hidden sm:inline">Eliminar</span>
+              </button>
+            </ng-container>
+
+            <ng-container *ngIf="esTurnoPasado(turno.fechaHora)">
+              <button (click)="verResenas(turno)" 
+                      class="px-4 py-2 text-sm font-medium text-blue-700 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-600 hover:text-white transition-colors flex items-center gap-2 cursor-pointer"
+                      title="Ver Reseñas del Turno">
+                <i class="fa-solid fa-star"></i>
+                <span class="hidden sm:inline">Ver Reseñas</span>
+              </button>
+            </ng-container>
           </div>
+
         </li>
       </ul>
     </div>
