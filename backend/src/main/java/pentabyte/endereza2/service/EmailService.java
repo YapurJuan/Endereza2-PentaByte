@@ -63,43 +63,45 @@ public class EmailService {
     
     public void notificarModificacionTurno(boolean cambioEncargado, boolean cambioSala, boolean cambioFechaHora,
     										Reserva reserva, Turno turnoModificado) {
-    	DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy 'a las' HH:mm 'hs'");
-        
-        String emailCliente = reserva.getCliente().getPersona().getEmail(); 
-        String nombreCliente = reserva.getCliente().getPersona().getNombre();
-        String nombreActividad = reserva.getTurno().getActividad().getNombre();
-        String fechaTurno = reserva.getTurno().getFechaHora().format(formatter);
-        
-        SimpleMailMessage message = new SimpleMailMessage();
-        message.setFrom("no-reply@endereza2.com");
-        message.setTo(emailCliente);
-        message.setSubject("Modificación de Turno - Endereza2");
-        
-        StringBuilder textoModificacion = new StringBuilder();
-        if(cambioEncargado) {
-        	textoModificacion.append(" • ").append("El ecargado del turno será el profesional " + 
-        											turnoModificado.getEncargado().getNombre() + " " +
-        											turnoModificado.getEncargado().getApellido() + "\n");
-        }
-        if(cambioSala) {
-        	textoModificacion.append(" • ").append("La actividad se realizará en la sala " + 
-					turnoModificado.getSala().getNombre() + "\n");
-        }
-        if(cambioFechaHora) {
-        	textoModificacion.append(" • ").append("La actividad se realizará el día " + 
-					turnoModificado.getFechaHora().format(formatter) + "\n");
-        }
-        
-        message.setText("Hola " + nombreCliente + ",\n\n" +
-                "Te informamos que debido a imprevistos en el centro kinesiológico, " +
-                "el turno que tenías reservado para '" + nombreActividad + "' el día " + fechaTurno + " ha sufrido " +
-                "las siguientes modificaciones: \n" + 
-                textoModificacion + " \n\n" +
-                "Disculpá las molestias ocasionadas.\n\n" +
-                "Saludos,\nEl equipo de Endereza2.");
-
-        // Despachamos el correo hacia la bandeja de Mailtrap
-        mailSender.send(message);
+    	if(cambioEncargado || cambioSala || cambioFechaHora) {
+	    	DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy 'a las' HH:mm 'hs'");
+	        
+	        String emailCliente = reserva.getCliente().getPersona().getEmail(); 
+	        String nombreCliente = reserva.getCliente().getPersona().getNombre();
+	        String nombreActividad = reserva.getTurno().getActividad().getNombre();
+	        String fechaTurno = reserva.getTurno().getFechaHora().format(formatter);
+	        
+	        SimpleMailMessage message = new SimpleMailMessage();
+	        message.setFrom("no-reply@endereza2.com");
+	        message.setTo(emailCliente);
+	        message.setSubject("Modificación de Turno - Endereza2");
+	        
+	        StringBuilder textoModificacion = new StringBuilder();
+	        if(cambioEncargado) {
+	        	textoModificacion.append(" • ").append("El ecargado del turno será el profesional " + 
+	        											turnoModificado.getEncargado().getNombre() + " " +
+	        											turnoModificado.getEncargado().getApellido() + "\n");
+	        }
+	        if(cambioSala) {
+	        	textoModificacion.append(" • ").append("La actividad se realizará en la sala " + 
+						turnoModificado.getSala().getNombre() + "\n");
+	        }
+	        if(cambioFechaHora) {
+	        	textoModificacion.append(" • ").append("La actividad se realizará el día " + 
+						turnoModificado.getFechaHora().format(formatter) + "\n");
+	        }
+	        
+	        message.setText("Hola " + nombreCliente + ",\n\n" +
+	                "Te informamos que debido a imprevistos en el centro kinesiológico, " +
+	                "el turno que tenías reservado para '" + nombreActividad + "' el día " + fechaTurno + " ha sufrido " +
+	                "las siguientes modificaciones: \n" + 
+	                textoModificacion + " \n\n" +
+	                "Disculpá las molestias ocasionadas.\n\n" +
+	                "Saludos,\nEl equipo de Endereza2.");
+	
+	        // Despachamos el correo hacia la bandeja de Mailtrap
+	        mailSender.send(message);
+    	}
     }
     
     public void notificarListaEspera(Cliente cliente, Turno turno) {
