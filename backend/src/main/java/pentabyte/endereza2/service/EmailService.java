@@ -7,11 +7,13 @@ import org.springframework.stereotype.Service;
 import pentabyte.endereza2.entity.Cliente;
 import pentabyte.endereza2.entity.Persona;
 import pentabyte.endereza2.entity.Reserva;
+import pentabyte.endereza2.entity.Suscripcion;
 import pentabyte.endereza2.entity.Turno;
 import pentabyte.endereza2.enums.EstadoPago;
 import pentabyte.endereza2.repository.PersonaRepository;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
@@ -144,6 +146,37 @@ public class EmailService {
         	message.setText("Hola " + admin.getNombre() + ",\n\n" +
                     "Te informamos que el cliente " + nombreYApellidoCliente + " ,DNI: " + dniCliente + 
                     " ha solicitado un reembolso por su cancelación de un turno para la actividad '" + 
+                    nombreActividad + "' el día " + fechaTurno + ".\n\n" +
+                    "El total a reembolsar es de $ " + costo + ". \n\n" +
+                    "Gracias por tu atención.\n\n" +
+                    "Saludos,\nEl equipo de Endereza2.");
+
+            // Despachamos el correo hacia la bandeja de Mailtrap
+            mailSender.send(message);
+        }
+    }
+    
+    public void notificarReembolsoDineroSuscripcion(Suscripcion suscripcion, boolean pagoCompleto) {
+    	DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy 'a las' HH:mm 'hs'");
+    	
+    	String nombreYApellidoCliente = suscripcion.getCliente().getPersona().getNombre() + " " + suscripcion.getCliente().getPersona().getApellido();
+    	String dniCliente = suscripcion.getCliente().getPersona().getDni();
+    	String nombreActividad = suscripcion.getTurno().getActividad().getNombre();
+        String fechaTurno = suscripcion.getTurno().getFechaHora().format(formatter);
+        BigDecimal divisor = new BigDecimal("2");
+        BigDecimal costo = pagoCompleto ? suscripcion.getCosto() : (suscripcion.getCosto().divide(divisor,2,RoundingMode.HALF_UP));
+        
+        List<Persona> administradores = this.personaRepository.findByRoles_Nombre("ROL_ADMIN");
+        
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setFrom("no-reply@endereza2.com");
+        message.setSubject("Solicitud de Reembolso - Endereza2");
+        
+        for (Persona admin : administradores) {
+        	message.setTo(admin.getEmail());
+        	message.setText("Hola " + admin.getNombre() + ",\n\n" +
+                    "Te informamos que el cliente " + nombreYApellidoCliente + " ,DNI: " + dniCliente + 
+                    " ha solicitado un reembolso por su cancelación de una suscripcion para la actividad '" + 
                     nombreActividad + "' el día " + fechaTurno + ".\n\n" +
                     "El total a reembolsar es de $ " + costo + ". \n\n" +
                     "Gracias por tu atención.\n\n" +
