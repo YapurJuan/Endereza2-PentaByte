@@ -111,7 +111,7 @@ public class TurnoService {
         // Lo desvinculamos de su grupo recurrente para que sea una excepción independiente
         turno.setGroupId(null);
         
-        boolean cambio = this.validarYGuardar(turno);
+        boolean cambio = this.validarYGuardar(turno, "modificar");
         
         if(cambio) {
         	// trae de la BBDD las reservas hechas para el turno a eliminar
@@ -194,7 +194,7 @@ public class TurnoService {
             
             // Si esto tira una excepción (ej: SalaOcupada), frena el bucle,
             // salta el Rollback de la BD y NO se envió ningún mail todavía.
-            this.validarYGuardar(t); 
+            this.validarYGuardar(t, "modificar"); 
         }
 
         // ==========================================
@@ -349,7 +349,7 @@ public class TurnoService {
             ocurrencia.setGroupId(nuevoGroupId);
 
             // Ejecutamos tus validaciones y guardamos
-            this.validarYGuardar(ocurrencia);
+            this.validarYGuardar(ocurrencia, "crear");
 
             // Saltamos a la semana siguiente para la próxima iteración
             fechaActual = fechaActual.plusWeeks(1);
@@ -358,25 +358,25 @@ public class TurnoService {
     	return turnoBase;
     }
     
-    private boolean validarYGuardar(Turno turno) {
+    private boolean validarYGuardar(Turno turno, String op) {
     	List<Turno> busqueda = turnoRepository.findByFechaHoraAndActivoTrue(turno.getFechaHora());
     	
     	if(!busqueda.isEmpty()) {
     		if(busqueda.stream().anyMatch(t -> !t.getId().equals(turno.getId()) && 
     											t.getSala().getId().equals(turno.getSala().getId()))) {
-    			throw new SalaOcupadaException("No se puede crear el turno. La sala seleccionada para el turno se encuentra ocupada en la fecha " 
+    			throw new SalaOcupadaException("No se puede " + op + " el turno. La sala seleccionada para el turno se encuentra ocupada en la fecha " 
     					+ turno.getFechaHora().format(DateTimeFormatter.ofPattern("dd/MM/yyyy 'a las' HH:mm 'hs'")));
     		}
     		
     		if(busqueda.stream().anyMatch(t -> !t.getId().equals(turno.getId()) &&
     											t.getEncargado().getId().equals(turno.getEncargado().getId()))) {
-    			throw new EncargadoOcupadoException("No puede crearse el turno. El encargado tiene otro turno registrado en la fecha " 
+    			throw new EncargadoOcupadoException("No se puede puede " + op + " el turno. El encargado tiene otro turno registrado en la fecha " 
     					+ turno.getFechaHora().format(DateTimeFormatter.ofPattern("dd/MM/yyyy 'a las' HH:mm 'hs'")));
     		}
     	}
 		
 		if(turno.getCupo() > turno.getSala().getCapacidad()) {
-			throw new CupoInvalidoException("No se puede crear el turno, excede la capacidad de la sala");
+			throw new CupoInvalidoException("No se puede " + op + " el turno, excede la capacidad de la sala");
 		}
     	
     	turnoRepository.save(turno);

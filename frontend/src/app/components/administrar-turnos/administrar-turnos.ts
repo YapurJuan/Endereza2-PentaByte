@@ -214,7 +214,7 @@ export class AdministrarTurnos implements OnInit {
     if (this.idAEliminar !== null){
       this.turnoService.eliminarTurno(this.idAEliminar).subscribe({
         next: () => {
-          this.toastr.success('Turno eliminado con éxito', '¡Excelente!');
+          this.toastr.success('El turno fue eliminado con éxito', 'Eliminación Exitosa');
           this.refrescarGrillaLuegoDeEliminar();
         },
         error: (err) => this.toastr.error('Error al eliminar el turno')
@@ -244,5 +244,28 @@ export class AdministrarTurnos implements OnInit {
       const idActividad = Number(selectElement.value);
       this.turnos$ = this.turnoService.listarTurnosPorActividad(idActividad);
     }
+  }
+
+  // Verifica si el turno ya pasó comparando su fecha/hora con la actual
+  esTurnoPasado(fechaHora: any): boolean {
+    if (!fechaHora) return false;
+    
+    let fechaStr = fechaHora;
+    // Normalizamos el string de la fecha por si viene con la "T"
+    if (typeof fechaStr === 'string' && fechaStr.includes('T') && !fechaStr.includes('Z')) {
+      fechaStr = fechaStr.replace('T', ' ');
+    }
+    
+    const fechaTurno = new Date(fechaStr);
+    const ahora = new Date();
+    
+    return fechaTurno < ahora;
+  }
+
+  // Acción para el nuevo botón de reseñas
+  verResenas(turno: any): void {
+    // Acá podés reemplazarlo con la lógica real, como redirigir a una ruta:
+    // this.router.navigate(['/panel-admin/turnos/resenas', turno.id]);
+    this.toastr.info('Cargando las reseñas de este turno...', 'Ver Reseñas');
   }
 }

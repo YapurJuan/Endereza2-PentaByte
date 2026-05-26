@@ -14,6 +14,8 @@ import lombok.Getter;
 import lombok.Setter;
 import pentabyte.endereza2.enums.Infraccion;
 
+import java.time.LocalDate;
+
 @Getter
 @Setter
 @Entity // indica a SpringBoot que debe crear una tabla en la BDD
@@ -23,7 +25,7 @@ public class Cliente {
     @GeneratedValue (strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private Integer edad;
+    private LocalDate fechaNacimiento; // para usar calendario en el registro
     private String obraSocial;
     private String historialClinico;
 

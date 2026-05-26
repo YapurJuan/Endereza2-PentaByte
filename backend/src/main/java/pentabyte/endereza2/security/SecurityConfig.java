@@ -70,7 +70,7 @@ public class SecurityConfig {
                      // 🔓 EL WEBHOOK SIEMPRE ABIERTO (Para que Mercado Pago pueda entrar)
                         .requestMatchers("/api/pagos/webhook").permitAll() 
 
-
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         // 🔒 EL RESTO PROTEGIDO (Para que el usuario necesite su Token)
                         .requestMatchers("/api/pagos/**").authenticated()
 

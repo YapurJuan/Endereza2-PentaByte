@@ -57,7 +57,7 @@ export class RegistrarPagosReservas { // 👈 Sin la palabra Component
       cancelButtonColor: '#dc2626',  // Rojo estilo Tailwind para cancelar
       confirmButtonText: 'Sí, registrar',
       cancelButtonText: 'Cancelar'
-    }).then((result) => {
+    }).then((result: any) => {
       
       // Si el usuario hace clic en el botón verde ("Sí, registrar")
       if (result.isConfirmed) {

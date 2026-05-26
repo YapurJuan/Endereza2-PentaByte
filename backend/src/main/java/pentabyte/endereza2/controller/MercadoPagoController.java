@@ -236,7 +236,8 @@ public class MercadoPagoController {
                         pagoRepository.save(nuevoPago); 
                         
                         suscripcion.getPagos().add(nuevoPago);
-                        
+                        suscripcion.setPendiente(false);
+                        suscripcion.setActivo(true);
                         // 2. Evaluamos el estado usando el saldo restante
                         if (suscripcion.getMontoRestante().compareTo(BigDecimal.ZERO) <= 0) {
                             suscripcion.setEstadoPago(EstadoPago.PAGO);
@@ -275,7 +276,8 @@ public class MercadoPagoController {
                 pentabyte.endereza2.entity.Pago nuevoPago = new pentabyte.endereza2.entity.Pago();
                 nuevoPago.setMonto(aPagar);
                 pagoRepository.save(nuevoPago); // Asumimos que tenés este repositorio
-                
+                reserva.setPendiente(false);
+                reserva.setActivo(true);
                 reserva.getPagos().add(nuevoPago);
                 dineroDisponible = dineroDisponible.subtract(aPagar); // Descontamos de la billetera virtual
                 
