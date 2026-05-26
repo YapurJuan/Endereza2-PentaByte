@@ -220,17 +220,28 @@ public class TurnoService {
         // 2. Buscamos directamente por el groupId. Ya no dependemos de filtros manuales de sala, hora o día
         List<Turno> ocurrencias = turnoRepository.findByGroupIdAndActivoTrueAndFechaHoraAfterOrderByFechaHoraAsc(
                 turnoBase.getGroupId(), fechaOriginal.minusSeconds(1));
-
+        
+        // lista para acumular reservas por si hay rollback de la transaccion
+        List<Reserva> todasReservas = new ArrayList<Reserva>();
 		// 3. Eliminamos cada ocurrencia
         for (Turno t : ocurrencias) {
-            this.eliminarOcurrencia(t.getId());
+        	// Ejecutamos la lógica de negocio y acumulamos las reservas afectadas
+        	List<Reserva> reservasAfectadas = this.procesarEliminacionOcurrencia(t.getId());
+        	todasReservas.addAll(reservasAfectadas);
+        }
+        
+        // Si llegó acá, la BD ya está lista para hacer el Commit y no va a fallar.
+        for (Reserva r : todasReservas) {
+            try {
+                this.emailService.notificarEliminacionTurno(r);
+            } catch (Exception e) {
+                System.err.println("Error al enviar email de cancelación para la reserva ID: " + r.getId() + " - " + e.getMessage());
+            }
         }
 	}
     
-    @Transactional
-    @PreAuthorize("hasAuthority('ROL_ADMIN')")
-    public void eliminarOcurrencia(Long id){
-    	// busco si el turno existe
+	public List<Reserva> procesarEliminacionOcurrencia(Long id){
+		// busco si el turno existe
     	Turno ocurrencia = turnoRepository.findById(id)
     			.orElseThrow(() -> new TurnoNoEncontradoException("Turno no encontrado con ID: " + id));
     	
@@ -255,23 +266,33 @@ public class TurnoService {
 				this.reembolsoRepository.save(reembolso);
 			}
 			reservaRepository.save(r);
+    	}
+    	
+		// hago borrado logico
+		ocurrencia.setActivo(false);
+    	turnoRepository.save(ocurrencia);
+    	
+    	return reservas;
+	}
+	
+    @Transactional
+    @PreAuthorize("hasAuthority('ROL_ADMIN')")
+    public void eliminarOcurrencia(Long id){
+    	List<Reserva> reservasAfectadas = this.procesarEliminacionOcurrencia(id);
+    	
+    	for(Reserva r : reservasAfectadas) {
 			
 			//Despachamos el mail al cliente mediante Mailtrap
 	        // Como tu EmailService ya evalúa internamente r.getEstadoPago(), 
 	        // el texto del reembolso se acopla solo de forma automática.
 	        try {
-	            this.emailService.notificarCancelacionUnaReserva(r);
+	            this.emailService.notificarEliminacionTurno(r);
 	        } catch (Exception e) {
 	            // Capturamos cualquier error de envío para evitar que un problema de Mailtrap 
 	            // nos tire abajo la transacción de la base de datos (Rollback)
 	            System.err.println("Error al enviar email de cancelación para la reserva ID: " + r.getId() + " - " + e.getMessage());
 	        }
     	}
-    	
-
-		// hago borrado logico
-		ocurrencia.setActivo(false);
-    	turnoRepository.save(ocurrencia);
     }
     
     @Transactional

@@ -21,7 +21,7 @@ public class EmailService {
         this.mailSender = mailSender;
     }
 
-    public void notificarCancelacionUnaReserva(Reserva reserva) {
+    public void notificarEliminacionTurno(Reserva reserva) {
 
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy 'a las' HH:mm 'hs'");
         
