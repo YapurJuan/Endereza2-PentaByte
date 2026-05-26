@@ -18,19 +18,22 @@ import java.util.stream.Collectors;
 import pentabyte.endereza2.dto.CancelacionRequestDTO;
 import pentabyte.endereza2.dto.GenericResponseDTO;
 import pentabyte.endereza2.dto.ReservaDetalleDTO;
+import pentabyte.endereza2.dto.ReservaPendiente;
+
 import pentabyte.endereza2.entity.Actividad;
 import pentabyte.endereza2.entity.Reserva;
 import pentabyte.endereza2.entity.Cliente; 
 import pentabyte.endereza2.entity.Persona;
 import pentabyte.endereza2.entity.Reembolso;
-import pentabyte.endereza2.dto.ReservaPendiente;
 import pentabyte.endereza2.entity.Cancelacion;
 import pentabyte.endereza2.entity.ListaEspera;
 import pentabyte.endereza2.entity.Penalizacion;
 import pentabyte.endereza2.entity.Turno;
+
 import pentabyte.endereza2.enums.EstadoListaEspera;
 import pentabyte.endereza2.enums.EstadoPago;
 import pentabyte.endereza2.enums.TipoReembolso;
+import pentabyte.endereza2.repository.ActividadRepository;
 import pentabyte.endereza2.repository.CancelacionRepository;
 import pentabyte.endereza2.repository.ClienteRepository;
 import pentabyte.endereza2.repository.ListaEsperaRepository;
@@ -38,31 +41,43 @@ import pentabyte.endereza2.repository.PenalizacionRepository;
 import pentabyte.endereza2.repository.PersonaRepository;
 import pentabyte.endereza2.repository.ReembolsoRepository;
 import pentabyte.endereza2.repository.ReservaRepository;
+import pentabyte.endereza2.repository.SalaRepository;
 import pentabyte.endereza2.repository.SuscripcionRepository;
 import pentabyte.endereza2.repository.TurnoRepository;
 
+import pentabyte.endereza2.service.EmailService;
+
 @Service
 public class ReservaService {
-
+    private final ReservaRepository reservaRepository;
+    private final TurnoRepository turnoRepository;
+    private final ClienteRepository clienteRepository;
+    private final PersonaRepository personaRepository;
+    private final ReembolsoRepository reembolsoRepository;
+    private final PenalizacionRepository penalizacionRepository;
+    private final SuscripcionRepository suscripcionRepository;
+    private final CancelacionRepository cancelacionRepository;
+    private final ListaEsperaRepository listaEsperaRepository;
+    private final EmailService emailService;
+    
     @Autowired
-    private ReservaRepository reservaRepository;
-    @Autowired
-    private TurnoRepository turnoRepository;
-    @Autowired
-    private ClienteRepository clienteRepository;
-    @Autowired
-    private PersonaRepository personaRepository;
-
-    @Autowired
-    private ReembolsoRepository reembolsoRepository;
-    @Autowired
-    private PenalizacionRepository penalizacionRepository;
-    @Autowired
-    private SuscripcionRepository suscripcionRepository;
-    @Autowired
-    private CancelacionRepository cancelacionRepository;
-    @Autowired
-    private ListaEsperaRepository listaEsperaRepository;
+    public ReservaService(ReservaRepository reservaRepository, TurnoRepository turnoRepository, 
+    		ClienteRepository clienteRepository, PersonaRepository personaRepository, 
+    		ReembolsoRepository reembolsoRepository, PenalizacionRepository penalizacionRepository,
+    		SuscripcionRepository suscripcionRepository, CancelacionRepository cancelacionRepository, 
+    		ListaEsperaRepository listaEsperaRepository, EmailService emailService
+    		) {
+		this.reservaRepository = reservaRepository;
+        this.turnoRepository = turnoRepository;
+        this.clienteRepository = clienteRepository;
+        this.personaRepository = personaRepository;
+		this.reembolsoRepository = reembolsoRepository;
+        this.penalizacionRepository = penalizacionRepository;
+        this.suscripcionRepository = suscripcionRepository;
+        this.cancelacionRepository = cancelacionRepository;
+        this.listaEsperaRepository = listaEsperaRepository;
+		this.emailService = emailService;
+    }
 
     // =================================================================================
     // 1. CREACIÓN DE RESERVA INDIVIDUAL (Fusionado: Seguridad + MercadoPago)
@@ -321,7 +336,9 @@ public class ReservaService {
 
                 // Llama al método unificado. Ignoramos el Map que retorna porque acá es automático.
                 crearReservaYCobrar(turno, clienteAsignado);
-
+                
+                this.emailService.notificarListaEspera(clienteAsignado, turno);
+                
                 espera.setEstado(EstadoListaEspera.ASIGNADO);
                 listaEsperaRepository.save(espera);
             }
