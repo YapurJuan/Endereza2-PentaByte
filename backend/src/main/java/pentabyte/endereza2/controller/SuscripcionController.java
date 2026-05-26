@@ -1,7 +1,8 @@
 package pentabyte.endereza2.controller;
 
 import java.util.Map;
-
+import java.util.List;
+import pentabyte.endereza2.dto.SubsDetalles;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -41,5 +42,12 @@ public class SuscripcionController {
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
+    }
+
+    @GetMapping("/subsDelCliente/{dni}")
+    public ResponseEntity<?> subsDelCliente(@PathVariable String dni){
+            List<SubsDetalles> lista = suscripcionService.armarListaSubs(dni);
+            return ResponseEntity.ok(lista);
+
     }
 }

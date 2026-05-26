@@ -14,7 +14,7 @@ import { RegistrarPagosReservas } from './pages/registrar-pagos-reservas/registr
 import { AdministrarTurnos } from './components/administrar-turnos/administrar-turnos';
 import { TurnoFormComponent } from './components/turno-form/turno-form';
 import { Component } from '@angular/core';
-
+import { RealizarPackReservas } from './pages/realizar-pack-reservas/realizar-pack-reservas';
 // Guards integrados de tu rama de pruebas
 import { loginGuard } from './guards/login-guard';
 import { authGuard } from './guards/auth-guard';
@@ -34,7 +34,7 @@ export const routes: Routes = [
   { path: 'reservar', component: ReservaClienteComponent, canActivate: [authGuard] },
   { path: 'historial-reservas', component: HistorialReservasComponent, canActivate: [authGuard] },
   { path: 'registrar-pagos', component: RegistrarPagosReservas, canActivate: [authGuard] },
-  { path: 'reservar-pack', component: ReservarPack, canActivate: [authGuard] },
+  { path: 'reservar-pack', component: RealizarPackReservas, canActivate: [authGuard] },
   
 
   // 3. Panel de Administrador (Protegido con adminGuard)
