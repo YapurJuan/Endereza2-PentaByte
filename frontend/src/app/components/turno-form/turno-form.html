@@ -68,12 +68,17 @@
         <label for="actividadId" class="block text-sm font-medium text-gray-700 mb-1">Actividad</label>
         <select id="actividadId" formControlName="actividadId"
             class="w-full p-3 border rounded-md bg-gray-50 text-gray-800 focus:outline-none focus:ring-2 
-                   border-gray-400 focus:border-[#e30613] focus:ring-[#e30613]/70">
+                   border-gray-400 focus:border-[#e30613] focus:ring-[#e30613]/70
+                   disabled:bg-gray-200 disabled:text-gray-500 disabled:cursor-not-allowed">
           <option value="" disabled selected>Seleccione la actividad kinesiología</option>
           <option *ngFor="let actividad of actividades" [value]="actividad.id">
             {{ actividad.nombre }}
           </option>
         </select>
+
+        <p *ngIf="isEditMode" class="text-gray-400 text-[11px] mt-1 italic">
+          * La actividad de un turno existente no puede modificarse para resguardar las reservas de los pacientes.
+        </p>
 
         <div *ngIf="actividadIdCtrl?.invalid && (actividadIdCtrl?.dirty || actividadIdCtrl?.touched)" class="text-red-500 text-xs mt-1">
           <span *ngIf="actividadIdCtrl?.errors?.['required']">* La actividad es obligatoria.</span>

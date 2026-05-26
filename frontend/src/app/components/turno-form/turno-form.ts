@@ -107,6 +107,8 @@ export class TurnoFormComponent implements OnInit {
             actividadId: turnoViejo.actividadId,
             encargadoId: turnoViejo.encargadoId
           });
+          //¡LÍNEA NUEVA! Deshabilitamos el select de actividad en modo edición
+          this.turnoForm.get('actividadId')?.disable();
         },
         error: (err) => this.toastr.error('No se pudo recuperar el turno a modificar')
       });
@@ -174,7 +176,7 @@ export class TurnoFormComponent implements OnInit {
   get encargadoIdCtrl() { return this.turnoForm.get('encargadoId'); }
 
   crearDTO(): TurnoDTO {
-    const formValue = this.turnoForm.value;
+    const formValue = this.turnoForm.getRawValue();
 
     // Formateamos la fecha del <input type="datetime-local"> al formato ISO que Java espera ("YYYY-MM-DDTHH:mm:ss")
     // El input nativo devuelve "YYYY-MM-DDTHH:mm", le agregamos los segundos manualmente para blindar el LocalDateTime
