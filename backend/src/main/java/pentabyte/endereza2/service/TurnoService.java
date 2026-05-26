@@ -389,4 +389,30 @@ public class TurnoService {
                 .orElseThrow(() -> new TurnoNoEncontradoException("Turno no encontrado o inactivo con ID: " + id));
         return TurnoDTO.fromEntity(encontrado);
     }
+    
+
+    public List<TurnoDTO> obtenerTurnosDisponiblesParaAngular(Long actividadId) {
+        // 1. Buscamos la fecha actual
+        LocalDateTime ahora = LocalDateTime.now();
+
+        // 2. Buscamos los turnos futuros
+        List<Turno> turnos = turnoRepository.findByActividadIdAndActivoTrueAndFechaHoraAfterOrderByFechaHoraAsc(actividadId, ahora);
+
+        // 3. Convertimos a DTO y calculamos los cupos reales
+        return turnos.stream().map(turno -> {
+            // Contamos cuántas reservas existen para este turno
+            long ocupados = reservaRepository.countByTurnoIdAndActivoTrue(turno.getId());
+
+            // Calculamos la disponibilidad real
+            int disponibles = turno.getCupo() - (int) ocupados;
+
+            // Creamos el DTO
+            TurnoDTO dto = TurnoDTO.fromEntity(turno);
+
+            // Le inyectamos el cálculo al DTO (evitamos números negativos)
+            dto.setCuposDisponibles(disponibles < 0 ? 0 : disponibles);
+
+            return dto;
+        }).toList();
+    }
 }

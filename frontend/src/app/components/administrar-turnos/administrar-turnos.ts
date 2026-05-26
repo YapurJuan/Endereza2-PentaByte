@@ -28,6 +28,10 @@ export class AdministrarTurnos implements OnInit {
   turnos$!: Observable<any[]>; 
   actividades$!: Observable<any[]>;
 
+  // Variables de control de estado y sincronización
+  idActividadSeleccionada: number | null = null;
+  fechaCalendario: string = '';
+
   // AGREGADO: Configuración para el filtro horizontal por días de la semana
   diasSemana = [
     { nombre: 'Lunes', valor: 1 },
@@ -71,7 +75,8 @@ export class AdministrarTurnos implements OnInit {
     const idActividad = Number(elementoSelect.value);
 
     if (idActividad) {
-      this.diaSeleccionado$.next(1); // AGREGADO: Reseteamos el filtro al cambiar de actividad
+      this.idActividadSeleccionada = idActividad; // Guardamos el ID para mostrar el calendario
+      this.diaSeleccionado$.next(1); // Reseteamos el filtro al cambiar de actividad
       this.actualizarFlujoTurnos(idActividad);
     }
   }
@@ -90,6 +95,14 @@ export class AdministrarTurnos implements OnInit {
   // AGREGADO: Método auxiliar para cruzar los turnos del servidor con el día seleccionado
   private actualizarFlujoTurnos(idActividad: number): void {
     this.turnos$ = this.turnoService.listarTurnosPorActividad(idActividad);
+
+    // Función auxiliar para obtener la fecha local en formato YYYY-MM-DD sin que se rompa por el UTC
+    const formatearFechaLocal = (fecha: Date) => {
+      const year = fecha.getFullYear();
+      const month = String(fecha.getMonth() + 1).padStart(2, '0');
+      const day = String(fecha.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    };
     
     // Combinamos los turnos del servidor, el día seleccionado y la semana paginada
     this.turnosFiltrados$ = combineLatest([
@@ -102,7 +115,11 @@ export class AdministrarTurnos implements OnInit {
         
         // Obtener la fecha exacta del día seleccionado para la semana paginada
         const fechaObjetivo = this.getFechaPorDiaYOffset(dia, offsetSemana);
-        const fechaObjetivoStr = fechaObjetivo.toISOString().split('T')[0]; // Formato YYYY-MM-DD
+        const fechaObjetivoStr = formatearFechaLocal(fechaObjetivo);
+
+        // incronización (Botones -> Calendario):
+        // Cada vez que cambia el día o la semana por botón, actualizamos la fecha del input calendar
+        this.fechaCalendario = fechaObjetivoStr;
 
         return turnos.filter(turno => {
           let fechaStr = turno.fechaHora;
@@ -110,7 +127,7 @@ export class AdministrarTurnos implements OnInit {
             fechaStr = fechaStr.replace('T', ' ');
           }
           const fechaTurno = new Date(fechaStr);
-          const fechaTurnoStr = fechaTurno.toISOString().split('T')[0];
+          const fechaTurnoStr = formatearFechaLocal(fechaTurno);
 
           // Filtramos exactamente por el año-mes-día correspondiente a ese casillero
           return fechaTurnoStr === fechaObjetivoStr;
@@ -122,6 +139,59 @@ export class AdministrarTurnos implements OnInit {
   // AGREGADO: Manejador del click de los botones de los días
   seleccionarDia(valorDia: number): void {
     this.diaSeleccionado$.next(valorDia);
+  }
+
+  // 🚀 Sincronización (Calendario -> Botones)
+  onFechaCalendarioChange(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (!input.value) return;
+
+    // Parseamos manualmente "YYYY-MM-DD" para evitar desajustes de huso horario (UTC)
+    const [year, month, day] = input.value.split('-').map(Number);
+    const fechaSeleccionada = new Date(year, month - 1, day);
+
+    // Obtener el día de la semana (0 = Domingo, 1 = Lunes, ..., 6 = Sábado)
+    let diaSemana = fechaSeleccionada.getDay();
+    if (diaSemana === 0) diaSemana = 7; // Normalizamos Domingo a 7
+
+    // Validación por si eligen fin de semana ya que tu grilla solo muestra Lunes a Viernes
+    if (diaSemana > 5) {
+      this.toastr.warning('La grilla de turnos solo muestra de Lunes a Viernes. Redireccionando al Lunes de esa semana.', 'Día no Laboral');
+      diaSemana = 1; // Forzamos a que se posicione en el Lunes de esa semana elegida
+    }
+
+    // Calculamos el lunes de la semana de la fecha seleccionada
+    const distanciaAlLunesSel = 1 - diaSemana;
+    const lunesSemanaSeleccionada = new Date(year, month - 1, day + distanciaAlLunesSel);
+    lunesSemanaSeleccionada.setHours(0, 0, 0, 0);
+
+    // Calculamos el lunes de la semana actual real (Hoy)
+    const hoy = new Date();
+    const diaActual = hoy.getDay();
+    const distanciaAlLunesHoy = diaActual === 0 ? -6 : 1 - diaActual;
+    const lunesSemanaActual = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + distanciaAlLunesHoy);
+    lunesSemanaActual.setHours(0, 0, 0, 0);
+
+    // Calculamos la diferencia matemática exacta en semanas
+    const diffTime = lunesSemanaSeleccionada.getTime() - lunesSemanaActual.getTime();
+    const offsetSemana = Math.round(diffTime / (1000 * 60 * 60 * 24 * 7));
+
+    // Emitimos los nuevos valores a los BehaviorSubjects reactivos
+    this.diaSeleccionado$.next(diaSemana);
+    this.desplazamientoSemana$.next(offsetSemana);
+  }
+
+  // Fuerza a abrir el calendario nativo al hacer clic en cualquier parte de la caja
+  abrirSelectorFecha(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    // Comprobamos si el navegador soporta esta función moderna
+    if (typeof input.showPicker === 'function') {
+      try {
+        input.showPicker();
+      } catch (error) {
+        // Fallback silencioso por si algún navegador estricto lo bloquea
+      }
+    }
   }
 
   // Método helper para calcular la fecha exacta de un día de la semana según el desplazamiento

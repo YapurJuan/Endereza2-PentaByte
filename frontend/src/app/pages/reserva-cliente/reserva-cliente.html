@@ -2,20 +2,22 @@
   <div class="reserva-card">
     
     <div class="reserva-header">
-      <h2>Nueva Reserva</h2>
-      <p>Selecciona tu actividad y el horario preferido.</p>
+      <h2>Realizar Reserva</h2>
+      <p>Selecciona tu actividad, fecha y horario preferido.</p>
     </div>
 
+<<<<<<< HEAD
     <form class="reserva-form">
+=======
+    <div class="reserva-form">
+>>>>>>> feb8124895432370788aaaf40c2286926419fbe9
       
       <div class="form-group">
         <label for="actividad">1. Actividad</label>
         <select 
           id="actividad" 
-          name="actividad" 
           [(ngModel)]="actividadSeleccionadaId" 
           (change)="onActividadChange()"
-          required
           class="form-control"
         >
           <option value="" disabled selected>Elige una actividad...</option>
@@ -44,25 +46,49 @@
       </div>
 
       <div class="form-group" *ngIf="turnosDelDia && turnosDelDia.length > 0">
-        <label>3. Horarios Disponibles</label>
+        <label>3. Turnos Disponibles</label>
         
-        <div class="horarios-grid">
-          <button 
-            *ngFor="let turno of turnosDelDia"
-            type="button"
-            (click)="seleccionarTurno(turno)"
-            class="btn-horario"
-            [class.activo]="turno === turnoSeleccionado"
-          >
-            {{ turno.horaFormateada || turno.fechaHora }} 
-          </button>
+        <div class="lista-turnos">
+          <div *ngFor="let turno of turnosDelDia" class="turno-card-item">
+            
+            <div class="turno-info">
+              <span class="turno-dia">{{ turno.fechaTexto }}</span>
+              <span class="turno-hora">{{ turno.horaFormateada }} hs</span>
+              
+              <span class="turno-cupo" [ngClass]="{'sin-cupo': turno.cupo === 0}">
+                {{ turno.cupo > 0 ? 'Cupos disponibles: ' + turno.cupo : 'Sin cupos disponibles' }}
+              </span>
+            </div>
+
+            <div class="turno-accion">
+              <button 
+                *ngIf="turno.cupo > 0"
+                type="button" 
+                class="btn-principal btn-sm"
+                (click)="reservarTurno(turno)"
+              >
+                Reservar
+              </button>
+
+              <button 
+                *ngIf="turno.cupo === 0"
+                type="button" 
+                class="btn-secundario btn-sm"
+                (click)="ingresarListaEspera(turno)"
+              >
+                Ingresar a Lista de Espera
+              </button>
+            </div>
+
+          </div>
         </div>
       </div>
 
-      <div class="mensaje-vacio" *ngIf="turnosDelDia && turnosDelDia.length === 0">
+      <div class="mensaje-vacio" *ngIf="turnosDelDia && turnosDelDia.length === 0 && actividadSeleccionadaId">
         <p>No hay turnos para esta fecha.</p>
       </div>
 
+<<<<<<< HEAD
       <div class="mt-6 border-t border-gray-200 pt-6" *ngIf="turnoSeleccionado">
         
         <div class="flex flex-col gap-4">
@@ -115,5 +141,8 @@
       </div>
 
     </form>
+=======
+    </div>
+>>>>>>> feb8124895432370788aaaf40c2286926419fbe9
   </div>
 </div>

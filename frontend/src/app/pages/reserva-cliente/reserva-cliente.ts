@@ -38,10 +38,16 @@ export class ReservaClienteComponent implements OnInit {
 
   // --- CONSTRUCTOR ---
   constructor(
+<<<<<<< HEAD
     private reservaService: ReservaService,
     private pagoService: PagoService, 
     private toastr: ToastrService,
     private router: Router 
+=======
+    private reservaService: ReservaService, // Para hacer peticiones (GET, POST) a tu backend
+    private toastr: ToastrService,           // Para mostrar los carteles verdes o rojos
+    private router: Router
+>>>>>>> feb8124895432370788aaaf40c2286926419fbe9
   ) {}
 
   ngOnInit() {
@@ -91,19 +97,37 @@ export class ReservaClienteComponent implements OnInit {
     return new Date(fechaJava);
   }
 
+<<<<<<< HEAD
   onFechaSeleccionada(event: any) {
     const fechaElegida = event.value; 
     this.turnoSeleccionado = null; 
     this.reserva.turnoId = ''; 
+=======
+  // Se ejecuta cuando el usuario hace clic en un día del calendario
+  // 1. MODIFICAMOS onFechaSeleccionada PARA AGREGAR EL TEXTO DEL DÍA
+  onFechaSeleccionada(event: any) {
+    const fechaElegida = event.value; 
+    this.turnoSeleccionado = null;    
+    this.reserva.turnoId = '';        
+>>>>>>> feb8124895432370788aaaf40c2286926419fbe9
 
     if (!fechaElegida || !this.turnosFiltrados) {
       this.turnosDelDia = [];
       return;
     }
 
+<<<<<<< HEAD
     this.turnosDelDia = this.turnosFiltrados
       .filter(turno => {
         const fechaTurno = this.parsearFecha(turno.fechaHora);
+=======
+    const dias = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+    const meses = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+
+    this.turnosDelDia = this.turnosFiltrados
+      .filter(turno => {
+        const fechaTurno = this.parsearFecha(turno.fechaHora); 
+>>>>>>> feb8124895432370788aaaf40c2286926419fbe9
         return fechaTurno.getFullYear() === fechaElegida.getFullYear() &&
                fechaTurno.getMonth() === fechaElegida.getMonth() &&
                fechaTurno.getDate() === fechaElegida.getDate();
@@ -113,16 +137,43 @@ export class ReservaClienteComponent implements OnInit {
         const horas = fecha.getHours().toString().padStart(2, '0');
         const minutos = fecha.getMinutes().toString().padStart(2, '0');
         
+        // Creamos un texto amigable para el día
+        const diaNombre = dias[fecha.getDay()];
+        const mesNombre = meses[fecha.getMonth()];
+        const fechaTexto = `${diaNombre} ${fecha.getDate()} de ${mesNombre}`;
+        
         return {
+<<<<<<< HEAD
           ...turno,
           horaFormateada: `${horas}:${minutos}`
+=======
+          ...turno, 
+          horaFormateada: `${horas}:${minutos}`, 
+          fechaTexto: fechaTexto, // Agregamos la fecha formateada
+          cupo: turno.cuposDisponibles !== undefined ? turno.cuposDisponibles : turno.cupo // Aseguramos que exista la variable cupo
+>>>>>>> feb8124895432370788aaaf40c2286926419fbe9
         };
       });
   }
 
+<<<<<<< HEAD
   seleccionarTurno(turno: any) {
     this.turnoSeleccionado = turno; 
     this.reserva.turnoId = turno.id; 
+=======
+  // 2. REEMPLAZAMOS seleccionarTurno y onSubmit POR ESTAS DOS FUNCIONES DIRECTAS
+  reservarTurno(turno: any) {
+    this.reserva.turnoId = turno.id;
+    this.enviarReserva();
+  }
+
+  ingresarListaEspera(turno: any) {
+    this.reserva.turnoId = turno.id;
+    // Aquí puedes llamar a un endpoint distinto si tienes uno, 
+    // o enviar un flag extra en tu objeto reserva. Por ahora mostramos un aviso.
+    this.toastr.info('Te has anotado en la lista de espera para las ' + turno.horaFormateada, 'Lista de Espera');
+    // this.reservaService.agregarListaEspera(this.reserva)...
+>>>>>>> feb8124895432370788aaaf40c2286926419fbe9
   }
 
   filtroFechasDisponibles = (d: Date | null): boolean => {
@@ -140,15 +191,23 @@ export class ReservaClienteComponent implements OnInit {
     });
   }
 
+<<<<<<< HEAD
   // --- ENVÍO DE DATOS (RESERVA + SALTO A MERCADO PAGO) ---
   onSubmit(quierePagarAhora: boolean) {
     const token = localStorage.getItem('token_endereza2'); 
+=======
+  // --- ENVÍO DE DATOS ---
+  // 3. LA LÓGICA DE ENVÍO QUE ANTES ESTABA EN onSubmit
+  enviarReserva() {
+    const token = localStorage.getItem('token_endereza2');
+>>>>>>> feb8124895432370788aaaf40c2286926419fbe9
     
     if (!token || token === 'null' || token === 'undefined') {
       this.toastr.error('Debes iniciar sesión para reservar.', 'Sesión Requerida');
       return;
     }
 
+<<<<<<< HEAD
     this.cargando = true; // Bloqueamos el botón mientras procesamos
 
     this.reservaService.crearReserva(this.reserva).subscribe({
@@ -186,6 +245,16 @@ export class ReservaClienteComponent implements OnInit {
         this.cargando = false; // Desbloqueamos si hay error
         let mensajeError = 'Hubo un problema al procesar la reserva.';
         
+=======
+    this.reservaService.crearReserva(this.reserva).subscribe({
+      next: (respuesta) => {
+        const mensajeExito = respuesta?.mensaje || '¡Reserva confirmada con éxito!';
+        this.toastr.success(mensajeExito, 'Excelente');
+        this.router.navigate(['/historial-reservas']);
+      },
+      error: (err) => {
+        let mensajeError = 'Hubo un problema al procesar la reserva.';
+>>>>>>> feb8124895432370788aaaf40c2286926419fbe9
         if (err.error && typeof err.error === 'string') {
           mensajeError = err.error;
         } else if (err.error?.mensaje) {

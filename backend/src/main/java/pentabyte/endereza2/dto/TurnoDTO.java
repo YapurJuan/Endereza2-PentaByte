@@ -36,15 +36,23 @@ public class TurnoDTO {
 	private Long salaId;
 
 	private String groupId;
+
+	private Integer cuposDisponibles;
 	
 	// Método estático para convertir de Entidad a DTO fácilmente
     public static TurnoDTO fromEntity(Turno turno) {
-        return new TurnoDTO(
-                turno.getId(),
-        		turno.getCupo(), turno.getFechaHora(), 
-        		turno.getEncargado().getId(), turno.getActividad().getId(), 
-        		turno.getSala().getId(),
-				turno.getGroupId());
-    }
+		TurnoDTO dto = new TurnoDTO();
+		dto.setId(turno.getId());
+		dto.setCupo(turno.getCupo());
+		dto.setFechaHora(turno.getFechaHora());
+		dto.setEncargadoId(turno.getEncargado().getId());
+		dto.setActividadId(turno.getActividad().getId());
+		dto.setSalaId(turno.getSala().getId());
+		dto.setGroupId(turno.getGroupId());
+
+		// cuposDisponibles no lo seteamos acá, porque lo calcula el TurnoService luego
+
+		return dto;
+	}
 }
 

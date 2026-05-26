@@ -262,6 +262,7 @@ public class ReservaService {
     // =================================================================================
     // 3. OBTENER DETALLE (El de tu compañero, es más seguro)
     // =================================================================================
+    @Transactional(readOnly = true)
     public ReservaDetalleDTO obtenerDetalleReserva(Long id, String dni) {
         Reserva reserva = reservaRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Reserva no encontrada con ID: " + id));
@@ -370,7 +371,7 @@ public class ReservaService {
     public void gestionarListaEsperaOCupo(Turno turno) {
         long cuposUsados = reservaRepository.countByTurnoIdAndActivoTrue(turno.getId());
 
-        if (cuposUsados == turno.getCupo()) {
+        if (cuposUsados < turno.getCupo()) {
             Optional<ListaEspera> proximoEnEspera = listaEsperaRepository
                     .findFirstByTurnoIdAndEstadoOrderByFechaHoraAsc(turno.getId(), EstadoListaEspera.PENDIENTE);
 
@@ -423,25 +424,25 @@ public class ReservaService {
         return GenericResponseDTO.success("Se agregó correctamente a lista de espera.");
     }
 
-
+    @Transactional(readOnly = true)
     public List<ReservaPendiente> getReservas(String dni) throws Exception {
         // 1. Buscamos a la persona y validamos
-            Persona persona = personaRepository.findByDni(dni).orElse(null);        
-            if (persona == null) {
-                throw new Exception("No existe una persona con ese DNI");
-            }
+        Persona persona = personaRepository.findByDni(dni).orElse(null);
+        if (persona == null) {
+            throw new EntityNotFoundException("No existe una persona con ese DNI");
+        }
 
         // 2. Buscamos al cliente y validamos
         Cliente cliente = clienteRepository.findByPersona(persona);
         if (cliente == null) {
-            throw new Exception("La persona existe pero no está registrada como cliente");
+            throw new RuntimeException("La persona existe pero no está registrada como cliente");
         }
 
         // 3. Buscamos las reservas (Corregido el error de tipeo AreservaRepository)
         List<Reserva> reservas = reservaRepository.findByClienteAndEstadoPago(cliente, EstadoPago.NO_PAGO);
         
         if (reservas.isEmpty()) {
-            throw new Exception("El cliente no tiene reservas pendientes de pago");
+            throw new RuntimeException("El cliente no tiene reservas pendientes de pago");
         }
 
         // 4. Transformamos la lista de Entidades a DTOs para evitar el bucle infinito
@@ -459,6 +460,7 @@ public class ReservaService {
         }).toList(); // .toList() funciona perfecto en Java 17
     }
 
+    @Transactional(readOnly = true)
     public List<ReservaDetalleDTO> obtenerMisReservas(String dni) {
         Cliente cliente = clienteRepository.findByPersonaDni(dni)
                 .orElseThrow(() -> new RuntimeException("Cliente no encontrado"));
