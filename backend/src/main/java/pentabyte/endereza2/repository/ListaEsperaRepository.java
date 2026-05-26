@@ -21,6 +21,8 @@ public interface ListaEsperaRepository extends JpaRepository<ListaEspera,Long> {
 	    List<ListaEspera> findByTurnoIdOrdenadoPorPrioridad(@Param("turnoId") Long turnoId);
 	
 	void deleteBySuscripcionId(Long suscripcionId);
+	
+	List<ListaEspera> findBySuscripcionId(Long suscripcionId);
 
     Optional<ListaEspera> findFirstByTurnoIdAndEstadoOrderByFechaHoraAsc(Long turnoId, EstadoListaEspera estado);
 

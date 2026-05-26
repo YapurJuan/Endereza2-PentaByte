@@ -26,4 +26,8 @@ public class Cancelacion {
     @ManyToOne
     @JoinColumn(name = "reserva_id")
     private Reserva reserva;
+    
+    @ManyToOne
+    @JoinColumn(name = "suscripcion_id", nullable = true)
+    private Suscripcion suscripcion;
 }

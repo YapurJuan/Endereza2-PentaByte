@@ -290,8 +290,9 @@ public class ReservaService {
         Cliente cliente = clienteRepository.findByPersonaDni(dni)
                 .orElseThrow(() -> new RuntimeException("Cliente no encontrado"));
 
-        Reserva reserva = reservaRepository.findById(request.getReservaId())
-                .orElseThrow(() -> new RuntimeException("Reserva no encontrada"));
+        Reserva reserva = reservaRepository.findById(request.getIdTarget())
+                .orElseThrow(() -> new RuntimeException("Reserva no encontrada")); 
+
 
         boolean estaPago = EstadoPago.PAGO == reserva.getEstadoPago();
         darDeBajaReserva(cliente, reserva);
@@ -352,7 +353,7 @@ public class ReservaService {
         reserva.setActivo(false);
     }
 
-    private void gestionarListaEsperaOCupo(Turno turno) {
+    public void gestionarListaEsperaOCupo(Turno turno) {
         long cuposUsados = reservaRepository.countByTurnoIdAndActivoTrue(turno.getId());
 
         if (cuposUsados == turno.getCupo()) {

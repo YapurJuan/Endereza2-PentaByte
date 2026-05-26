@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import pentabyte.endereza2.dto.CancelacionRequestDTO;
 import pentabyte.endereza2.dto.ConfirmarSuscripcionDTO;
 import pentabyte.endereza2.dto.SuscripcionDraftDTO;
 import pentabyte.endereza2.service.SuscripcionService;
@@ -48,6 +49,22 @@ public class SuscripcionController {
             Map<String, Object> resultado = suscripcionService.confirmarSuscripcionMensual(orden, dni);
             
             return ResponseEntity.ok(resultado); // Angular recibe { "mensaje": "...", "suscripcionId": 5 }
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
+    }
+    @PostMapping("/cancelar")
+    public ResponseEntity<?> cancelarSuscripcion(
+            @RequestBody CancelacionRequestDTO request, 
+            @AuthenticationPrincipal UserDetails userDetails) {
+        try {
+            String dni = userDetails.getUsername(); 
+
+            // Mandamos el DTO de compensaciones directo al servicio
+            Map<String, Object> resultado = suscripcionService.cancelarSuscripcionCompleta(request, dni);
+            
+            return ResponseEntity.ok(resultado);
+
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
