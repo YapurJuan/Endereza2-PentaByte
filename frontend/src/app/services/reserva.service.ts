@@ -53,7 +53,7 @@ export class ReservaService {
     // 5. Metodo para cancelar mi reserva
   cancelarReserva(reservaId: number, tipoCompensacion: string): Observable<any> {
     const requestBody = {
-      reservaId: reservaId,
+      idTarget: reservaId,
       tipoCompensacion: tipoCompensacion // Puede ser 'CREDITO' o 'DINERO'
     }
     return this.http.post<any>(`${this.baseUrl}/reservas/cancelar`, requestBody);
