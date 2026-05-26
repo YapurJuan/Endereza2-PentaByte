@@ -5,9 +5,13 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 
 import pentabyte.endereza2.entity.Cliente;
+import pentabyte.endereza2.entity.Persona;
 import pentabyte.endereza2.entity.Reserva;
 import pentabyte.endereza2.entity.Turno;
 import pentabyte.endereza2.enums.EstadoPago;
+import pentabyte.endereza2.repository.PersonaRepository;
+
+import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
@@ -15,10 +19,12 @@ import java.util.List;
 public class EmailService {
 
     private final JavaMailSender mailSender;
+    private final PersonaRepository personaRepository;
 
     // Spring inyecta automáticamente el MailSender usando las propiedades de Mailtrap
-    public EmailService(JavaMailSender mailSender) {
+    public EmailService(JavaMailSender mailSender, PersonaRepository personaRepository) {
         this.mailSender = mailSender;
+        this.personaRepository = personaRepository;
     }
 
     public void notificarEliminacionTurno(Reserva reserva) {
@@ -65,7 +71,7 @@ public class EmailService {
         SimpleMailMessage message = new SimpleMailMessage();
         message.setFrom("no-reply@endereza2.com");
         message.setTo(emailCliente);
-        message.setSubject("Cancelación de Turno - Endereza2");
+        message.setSubject("Modificación de Turno - Endereza2");
         
         StringBuilder textoModificacion = new StringBuilder();
         if(cambioEncargado) {
@@ -105,10 +111,10 @@ public class EmailService {
     	SimpleMailMessage message = new SimpleMailMessage();
         message.setFrom("no-reply@endereza2.com");
         message.setTo(emailCliente);
-        message.setSubject("Cancelación de Turno - Endereza2");
+        message.setSubject("Asignación de Turno - Endereza2");
         
         message.setText("Hola " + nombreCliente + ",\n\n" +
-                "Te informamos que , por estar anotado en la lista de espera, " +
+                "Te informamos que, por estar anotado en la lista de espera, " +
                 "se te asignó un turno para la actividad '" + nombreActividad + "' el día " + fechaTurno + "\n\n" +
                 "Por favor, ingresá a la aplicación o acercate al centro kinesiologico para efectuar el pago. \n\n" +
                 "Gracias por tu atención.\n\n" +
@@ -116,5 +122,35 @@ public class EmailService {
 
         // Despachamos el correo hacia la bandeja de Mailtrap
         mailSender.send(message);
+    }
+    
+    public void notificarReembolsoDineroReserva(Reserva reserva) {
+    	DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy 'a las' HH:mm 'hs'");
+    	
+    	String nombreYApellidoCliente = reserva.getCliente().getPersona().getNombre() + " " + reserva.getCliente().getPersona().getApellido();
+    	String dniCliente = reserva.getCliente().getPersona().getDni();
+    	String nombreActividad = reserva.getTurno().getActividad().getNombre();
+        String fechaTurno = reserva.getTurno().getFechaHora().format(formatter);
+        BigDecimal costo = reserva.getCosto();
+        
+        List<Persona> administradores = this.personaRepository.findByRoles_Nombre("ROL_ADMIN");
+        
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setFrom("no-reply@endereza2.com");
+        message.setSubject("Solicitud de Reembolso - Endereza2");
+        
+        for (Persona admin : administradores) {
+        	message.setTo(admin.getEmail());
+        	message.setText("Hola " + admin.getNombre() + ",\n\n" +
+                    "Te informamos que el cliente " + nombreYApellidoCliente + " ,DNI: " + dniCliente + 
+                    " ha solicitado un reembolso por su cancelación de un turno para la actividad '" + 
+                    nombreActividad + "' el día " + fechaTurno + ".\n\n" +
+                    "El total a reembolsar es de $ " + costo + ". \n\n" +
+                    "Gracias por tu atención.\n\n" +
+                    "Saludos,\nEl equipo de Endereza2.");
+
+            // Despachamos el correo hacia la bandeja de Mailtrap
+            mailSender.send(message);
+        }
     }
 }

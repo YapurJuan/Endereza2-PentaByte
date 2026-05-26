@@ -294,6 +294,7 @@ public class ReservaService {
             } else if (TipoReembolso.DINERO == tipo) {
                 reembolso.setTipoReembolso(TipoReembolso.DINERO);
                 mensajeRespuesta = "Cancelación registrada con éxito. Tu solicitud de reembolso monetario quedó pendiente de aprobación.";
+                this.emailService.notificarReembolsoDineroReserva(reserva);
             } else {
                 reembolso.setTipoReembolso(TipoReembolso.SIN_REEMBOLSO);
                 mensajeRespuesta = "Cancelación registrada con éxito. No se otorgará ninguna devolución monetaria";
