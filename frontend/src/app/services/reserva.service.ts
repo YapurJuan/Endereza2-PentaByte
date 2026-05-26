@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { ReservaDetalle } from '../models/reserva-detalle'; 
 
@@ -7,7 +7,6 @@ import { ReservaDetalle } from '../models/reserva-detalle';
   providedIn: 'root'
 })
 export class ReservaService {
-  
   
   private baseUrl = 'http://localhost:8080/api';
 
@@ -25,7 +24,13 @@ export class ReservaService {
 
   // 3. Envía la reserva final
   crearReserva(reservaData: any): Observable<any> {
-    return this.http.post(`${this.baseUrl}/reservas/realizarReservaCliente`, reservaData);
+    const token = localStorage.getItem('token_endereza2'); 
+    let headers = new HttpHeaders();
+    if (token && token !== 'null' && token !== 'undefined') {
+      headers = headers.set('Authorization', `Bearer ${token}`);
+    }
+    // ¡Ojo de no olvidarte de mandar el objeto { headers }!
+    return this.http.post(`${this.baseUrl}/reservas/realizarReservaCliente`, reservaData, { headers: headers });
   }
 
   // 4. Metodo para el detalle y QR
@@ -41,8 +46,14 @@ export class ReservaService {
     };
     return this.http.post<any>(`${this.baseUrl}/reservas/cancelar`, requestBody);
   }
+
   // 6. Obtener el historial de mis reservas
   obtenerMisReservas(): Observable<any[]> {
     return this.http.get<any[]>(`${this.baseUrl}/reservas/mis-reservas`);
+  }
+
+  // 7. Ingresar a Lista de Espera (NUEVO)
+  ingresarListaEspera(reservaData: any): Observable<any> {
+    return this.http.post<any>(`${this.baseUrl}/reservas/ingresarListaEspera`, reservaData);
   }
 }
