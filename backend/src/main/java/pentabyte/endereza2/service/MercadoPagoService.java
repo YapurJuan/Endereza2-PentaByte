@@ -44,9 +44,9 @@ public class MercadoPagoService {
 
             // B. URLs de retorno apuntando a tu Angular
             PreferenceBackUrlsRequest backUrls = PreferenceBackUrlsRequest.builder()
-                    .success(frontendUrl + "/mis-reservas?estado=exitoso")
-                    .pending(frontendUrl + "/mis-reservas?estado=pendiente")
-                    .failure(frontendUrl + "/mis-reservas?estado=fallido") 
+                    .success("https://www.google.com")
+                    .pending("https://www.google.com")
+                    .failure("https://www.google.com") 
                     .build();
 
             // C. Empaquetamos todo conectando dinámicamente el webhook
