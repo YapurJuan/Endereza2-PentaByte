@@ -58,11 +58,7 @@ export class ReservaService {
     }
     return this.http.post<any>(`${this.baseUrl}/reservas/cancelar`, requestBody);
   }
-<<<<<<< HEAD
-  
-=======
 
->>>>>>> frontend/pagos-reserva
   // 6. Obtener el historial de mis reservas
   obtenerMisReservas(): Observable<any[]> {
     return this.http.get<any[]>(`${this.baseUrl}/reservas/mis-reservas`);

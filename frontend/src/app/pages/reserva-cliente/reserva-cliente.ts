@@ -171,7 +171,7 @@ export class ReservaClienteComponent implements OnInit {
                 this.toastr.error('Mercado Pago no generó el enlace de pago.', 'Error');
               }
             },
-            error: (err) => {
+            error: (err: any) => {
               this.cargando = false;
               this.toastr.error('Falló la conexión con Mercado Pago.', 'Error');
             }
