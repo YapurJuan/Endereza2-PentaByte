@@ -1,6 +1,8 @@
 package pentabyte.endereza2.repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -9,8 +11,8 @@ import org.springframework.stereotype.Repository;
 import pentabyte.endereza2.entity.Cliente;
 import pentabyte.endereza2.entity.Reserva;
 import pentabyte.endereza2.enums.EstadoPago;
-@Repository
 
+@Repository
 public interface ReservaRepository extends JpaRepository<Reserva, Long> {
     // 1. Verificar si el cliente ya tiene una reserva activa para ese turno (Baja Lógica)
     boolean existsByTurnoIdAndClienteIdAndActivoTrue(Long turnoId, Long clienteId);
@@ -20,7 +22,13 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
 
     boolean existsByActivoTrueAndTurnoIdAndClienteId(Long turnoId, Long clienteId);
 
-    List<Reserva> findByClienteId(Long clienteId);
+    
+    long countByTurnoIdAndActivoTrueAndPendienteFalse(Long turnoId);
+    
+    boolean existsByTurnoIdAndClienteIdAndPendienteFalse(Long turnoId, Long clienteId);
+
+    // 2. Buscador de fantasmas: Traemos la reserva pendiente para ese turno específico
+    Optional<Reserva> findByTurnoIdAndClienteIdAndPendienteTrue(Long turnoId, Long clienteId);
 
     //JOIN FETCH precarga las relaciones conflictivas
     @Query("SELECT DISTINCT r FROM Reserva r " +
@@ -33,11 +41,20 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
 
     boolean existsByTurnoIdAndClienteId(Long turnoId, Long clienteId);
 
+    // El método que charlamos recién para la lista
+    List<Reserva> findByClienteId(Long clienteId);
 
     List<Reserva> findByClienteAndEstadoPago(Cliente cliente,EstadoPago estadoPago);
 
     // 🛠️ MÉTODO 2: Para contar cuántas reservas activas tiene ya ese turno
+    
+    void deleteBySuscripcionId(Long suscripcionId);
+    
+    List<Reserva> findByPendienteTrueAndFechaCreacionBefore(LocalDateTime limite);
+    List<Reserva> findBySuscripcionId(Long suscripcionId);
     long countByTurnoId(Long idTurno);
 
     boolean existsByTurnoIdAndActivoTrue(long idTurno);
+    
+
 }

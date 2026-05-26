@@ -40,5 +40,11 @@ public interface TurnoRepository extends JpaRepository<Turno,Long> {
 
 
    List<Turno> findByActividadId(Long actividadId);
+   
+   
+   @Query("SELECT t FROM Turno t WHERE t.actividad.id = :actividadId AND t.activo = true AND t.fechaHora >= :hoy " +
+          "AND t.id IN (SELECT MIN(t2.id) FROM Turno t2 WHERE t2.actividad.id = :actividadId " +
+          "AND t2.activo = true AND t2.fechaHora >= :hoy GROUP BY t2.groupId)")
+   List<Turno> findTurnosBasePorActividadAgrupados(@Param("actividadId") Long actividadId, @Param("hoy") LocalDateTime hoy);
 
 }

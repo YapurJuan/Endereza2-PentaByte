@@ -13,4 +13,6 @@ public interface ReembolsoRepository extends JpaRepository<Reembolso, Long> {
     // Navegamos: r (Reembolso) -> reserva -> cliente -> id
     @Query("SELECT r FROM Reembolso r WHERE r.reserva.cliente.id = :idCliente AND r.utilizado = false AND r.tipoReembolso = 'CREDITO'")
     List<Reembolso> buscarCreditosDisponibles(@Param("idCliente") Long idCliente);
+
+    void deleteByReservaId(Long reservaId);
 }

@@ -60,6 +60,9 @@ public class Suscripcion {
     @Column(nullable = false)
     private boolean activo = true;
     
+    @Column(nullable = false, columnDefinition = "boolean default true")
+    private boolean pendiente = true;
+    
     public BigDecimal getMontoPagado() {
         if (this.pagos == null || this.pagos.isEmpty()) {
             return BigDecimal.ZERO;

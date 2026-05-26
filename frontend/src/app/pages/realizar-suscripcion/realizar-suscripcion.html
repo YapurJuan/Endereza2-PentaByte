@@ -10,31 +10,69 @@
 
     <form [formGroup]="suscripcionForm" (ngSubmit)="enviarSuscripcion()" class="p-8 space-y-8">
       
-      <div class="space-y-2">
-        <label class="block text-sm font-semibold text-gray-700">1. Seleccioná la Actividad</label>
-        <select formControlName="actividadId" (change)="onActividadChange()"
-                class="w-full border border-gray-300 rounded-lg shadow-sm py-2.5 px-3 focus:border-red-800 focus:ring focus:ring-red-200 transition-colors bg-white">
-          <option value="" disabled>Elegí una especialidad...</option>
-          <option *ngFor="let act of actividades" [value]="act.id">
+      <div class="flex flex-col gap-2">
+        <label class="text-sm font-semibold text-gray-700">Seleccioná la Actividad</label>
+        <select formControlName="actividadId" (change)="onActividadChange($event)" 
+                class="w-full border border-gray-300 rounded-lg py-2 px-3 bg-white cursor-pointer focus:border-red-800 focus:ring-1 focus:ring-red-800 outline-none">
+          <option value="" disabled selected>Elegí una actividad de Endereza2...</option>
+          <option *ngFor="let act of (actividades$ | async)" [value]="act.id">
             {{ act.nombre }}
           </option>
         </select>
       </div>
 
-      <div class="space-y-3">
-        <label class="block text-sm font-semibold text-gray-700">2. Elegí tus días y horarios fijos</label>
-        <p class="text-xs text-gray-500">Podés seleccionar más de un turno manteniendo presionado Ctrl (o arrastrando en mobile).</p>
-        
-        <select multiple formControlName="turnosIds" 
-                class="w-full border border-gray-300 rounded-lg shadow-sm py-2 px-3 focus:border-red-800 focus:ring focus:ring-red-200 transition-colors h-36 bg-white">
-          <option *ngFor="let turno of turnosDisponibles" [value]="turno.id">
-            {{ turno.dia }} a las {{ turno.hora }} hs (Cupos restantes: {{ turno.cupo }})
+      <div class="flex flex-col gap-2" *ngIf="suscripcionForm.get('actividadId')?.value">
+        <label class="text-sm font-semibold text-gray-700">Seleccioná tu Horario Habitual Deseado</label>
+        <select formControlName="turnoBaseId" 
+                class="w-full border border-gray-300 rounded-lg py-2 px-3 bg-white cursor-pointer focus:border-red-800 focus:ring-1 focus:ring-red-800 outline-none">
+          <option value="" disabled selected>Elegí tu frecuencia ideal mensual...</option>
+          <option *ngFor="let tb of (turnosBase$ | async)" [value]="tb.id">
+            {{ (tb.fechaHora | date:'EEEE':'':'es-AR') | uppercase }} a las {{ tb.fechaHora | date:'HH:mm' }} hs
           </option>
         </select>
-        
-        <div *ngIf="turnosDisponibles.length === 0 && suscripcionForm.get('actividadId')?.value" 
-             class="text-sm text-amber-700 bg-amber-50 p-3 rounded-lg border border-amber-200">
-          <i class="fa-solid fa-triangle-exclamation"></i> No hay turnos fijos configurados para esta actividad.
+      </div>
+
+      <div *ngIf="draftActivo" class="space-y-6 border-t border-gray-100 pt-6 animate-fade-in">
+        <h3 class="text-lg font-bold text-gray-700">
+          Calendario generado para <span class="text-red-800 capitalize">{{ draftActivo.mesNombre | lowercase }}</span>:
+        </h3>
+
+        <div class="space-y-2" *ngIf="draftActivo.turnosDisponibles.length > 0">
+          <label class="block text-xs font-bold text-green-700 uppercase tracking-wider">✔️ Fechas Fijas Confirmadas Automáticamente</label>
+          <div class="grid grid-cols-1 gap-2">
+            <div *ngFor="let t of draftActivo.turnosDisponibles" class="flex items-center gap-3 bg-green-50/50 p-3 rounded-lg border border-green-100">
+              <input type="checkbox" checked (change)="toggleReserva(t.id, $any($event.target).checked)" class="w-4 h-4 text-red-800 rounded border-gray-300 focus:ring-red-800">
+              <span class="text-sm text-gray-700 font-medium">
+                {{ (t.fechaHora | date:'EEEE d':'':'es-AR') | uppercase }} de {{ draftActivo.mesNombre }} a las {{ t.fechaHora | date:'HH:mm' }} hs
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2" *ngIf="draftActivo.turnosSinCupo.length > 0">
+          <label class="block text-xs font-bold text-amber-700 uppercase tracking-wider">⚠️ Días sin cupo inmediato en tu horario preferido</label>
+          <p class="text-xs text-gray-500">Tildá la casilla si querés que el sistema te anote en la Lista de Espera para esa semana:</p>
+          <div class="grid grid-cols-1 gap-2">
+            <div *ngFor="let t of draftActivo.turnosSinCupo" class="flex items-center gap-3 bg-amber-50/50 p-3 rounded-lg border border-amber-100">
+              <input type="checkbox" (change)="toggleListaEspera(t.id, $any($event.target).checked)" class="w-4 h-4 text-amber-700 rounded border-gray-300 focus:ring-amber-50">
+              <span class="text-sm text-gray-700">
+                {{ (t.fechaHora | date:'EEEE d':'':'es-AR') | uppercase }} a las {{ t.fechaHora | date:'HH:mm' }} hs <b class="text-amber-800">(Anotarse en espera)</b>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2" *ngIf="draftActivo.opcionesAlternativas.length > 0">
+          <label class="block text-xs font-bold text-blue-700 uppercase tracking-wider">🔄 Alternativas con cupo para compensar semanas huérfanas</label>
+          <p class="text-xs text-gray-500">Seleccioná qué turnos alternativos te convienen para no perder clases ese mes:</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div *ngFor="let t of draftActivo.opcionesAlternativas" class="flex items-center gap-3 bg-blue-50/40 p-3 rounded-lg border border-blue-100">
+              <input type="checkbox" (change)="toggleReserva(t.id, $any($event.target).checked)" class="w-4 h-4 text-blue-800 rounded border-gray-300">
+              <span class="text-xs text-gray-700">
+                {{ (t.fechaHora | date:'EEE d, HH:mm':'':'es-AR') | uppercase }} hs (Cupos: {{ t.cupo }})
+              </span>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -45,10 +83,12 @@
         
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div class="flex-1 text-sm text-gray-600 space-y-1.5">
-            <p>Se congelará el precio por los próximos 30 días de servicio.</p>
+            <p *ngIf="turnosSeleccionadosAReservar.size > 0" class="text-xs text-gray-500 italic">
+              Cálculo: {{ turnosSeleccionadosAReservar.size }} clase(s) efectiva(s) reservada(s) x {{ costoSuscripcion | currency:'ARS':'symbol':'1.2-2':'es-AR' }} base.
+            </p>
             <div class="inline-flex items-center gap-2 text-xs font-medium text-red-800 bg-red-50 px-2.5 py-1.5 rounded-md border border-red-100">
               <i class="fa-solid fa-circle-info"></i>
-              <span>Pago completo por adelantado. Sin cargos extras ni señas.</span>
+              <span>Las listas de espera se procesarán automáticamente a costo $0.</span>
             </div>
           </div>
 
@@ -56,7 +96,7 @@
             <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">Total a abonar</label>
             <div class="relative">
               <span class="absolute left-3 top-2.5 text-gray-500 font-bold">$</span>
-              <input type="text" [value]="costoSuscripcion | number:'1.2-2'" readonly disabled
+              <input type="text" [value]="totalAPagar | number:'1.2-2'" readonly disabled
                      class="w-full pl-8 pr-4 py-2.5 bg-gray-100 border border-gray-300 text-gray-800 font-bold text-lg rounded-lg cursor-not-allowed shadow-inner">
             </div>
           </div>
@@ -68,7 +108,7 @@
                 class="px-6 py-2.5 rounded-full font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 transition-colors">
           Volver
         </button>
-        <button type="submit" [disabled]="suscripcionForm.invalid"
+        <button type="submit" [disabled]="suscripcionForm.invalid || !draftActivo"
                 class="px-6 py-2.5 rounded-full font-medium text-white bg-red-800 hover:bg-red-900 shadow-md disabled:bg-gray-300 disabled:cursor-not-allowed transition-all flex items-center gap-2">
           <i class="fa-solid fa-credit-card"></i> Proceder al Pago
         </button>

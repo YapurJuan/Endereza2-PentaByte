@@ -26,3 +26,9 @@ export interface Turno {
   actividad: any;   
   encargado: any;   
 }
+
+export interface TurnoDosDTO{
+  id: number;
+  fechaHora: Date;
+  cupo: number;
+}

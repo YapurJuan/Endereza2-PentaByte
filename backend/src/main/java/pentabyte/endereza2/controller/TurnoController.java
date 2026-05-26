@@ -86,4 +86,22 @@ public class TurnoController {
     public ResponseEntity<List<TurnoDTO>> listaTurnosPack(@PathVariable long idActividad){
         return ResponseEntity.ok(List.of());
     }
+
+    
+    @GetMapping("/actividad/{actividadId}/base")
+    public ResponseEntity<List<TurnoDTO>> obtenerTurnosBasePorActividad(@PathVariable Long actividadId) {
+        // 1. Generamos la fecha actual en el momento exacto de la petición
+        LocalDateTime hoy = LocalDateTime.now();
+        
+        // 2. Llamamos al método del repositorio que armamos con la @Query
+        List<Turno> turnosBase = turnoRepository.findTurnosBasePorActividadAgrupados(actividadId, hoy);
+        
+        // 3. Convertimos la lista de Entidades a DTOs usando el método que ya tenés creado
+        List<TurnoDTO> dtos = turnosBase.stream()
+                                        .map(TurnoDTO::fromEntity)
+                                        .toList();
+        
+        // 4. Retornamos la lista limpia con un estado 200 OK
+        return ResponseEntity.ok(dtos);
+    }
 }

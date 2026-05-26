@@ -18,21 +18,22 @@ import java.util.stream.Collectors;
 import pentabyte.endereza2.dto.CancelacionRequestDTO;
 import pentabyte.endereza2.dto.GenericResponseDTO;
 import pentabyte.endereza2.dto.ReservaDetalleDTO;
-import pentabyte.endereza2.entity.Actividad;
-
-import pentabyte.endereza2.entity.Persona; 
 import pentabyte.endereza2.dto.ReservaPendiente;
 
+import pentabyte.endereza2.entity.Actividad;
+import pentabyte.endereza2.entity.Reserva;
+import pentabyte.endereza2.entity.Cliente; 
+import pentabyte.endereza2.entity.Persona;
+import pentabyte.endereza2.entity.Reembolso;
 import pentabyte.endereza2.entity.Cancelacion;
-import pentabyte.endereza2.entity.Cliente;
 import pentabyte.endereza2.entity.ListaEspera;
 import pentabyte.endereza2.entity.Penalizacion;
-import pentabyte.endereza2.entity.Reembolso;
-import pentabyte.endereza2.entity.Reserva;
 import pentabyte.endereza2.entity.Turno;
+
 import pentabyte.endereza2.enums.EstadoListaEspera;
 import pentabyte.endereza2.enums.EstadoPago;
 import pentabyte.endereza2.enums.TipoReembolso;
+
 import pentabyte.endereza2.repository.CancelacionRepository;
 import pentabyte.endereza2.repository.ClienteRepository;
 import pentabyte.endereza2.repository.ListaEsperaRepository;
@@ -83,13 +84,14 @@ public class ReservaService {
 
         Long clienteId = cliente.getId();
 
-        boolean yaReservado = reservaRepository.existsByTurnoIdAndClienteId(turnoid, clienteId);
+        boolean yaReservado = reservaRepository.existsByTurnoIdAndClienteIdAndActivoTrue(turnoid, clienteId);
         if (yaReservado) {
             throw new RuntimeException("Ya tienes una reserva activa para este turno.");
         }
 
-        long cuposUsados = reservaRepository.countByTurnoIdAndActivoTrue(turnoid);
-        if (cuposUsados >= turno.getCupo()) {
+        // CAMBIO: Contamos cupos excluyendo fantasmas
+        long cuposUsados = reservaRepository.countByTurnoIdAndActivoTrueAndPendienteFalse(turnoid);
+        if (cuposUsados >= turno.getCupo()) { 
             throw new RuntimeException("No hay cupos disponibles para este turno.");
         }
 
@@ -99,12 +101,26 @@ public class ReservaService {
     private Map<String, Object> crearReservaYCobrar(Turno turno, Cliente cliente) {
         Actividad actividadActual = turno.getActividad();
 
-        Reserva reserva = new Reserva();
-        reserva.setTurno(turno);
-        reserva.setCliente(cliente);
+        // LA MAGIA DEL RECICLAJE ACÁ TAMBIÉN
+        Optional<Reserva> pendienteOpt = reservaRepository
+                .findByTurnoIdAndClienteIdAndPendienteTrue(turno.getId(), cliente.getId());
+        
+        Reserva reserva;
+        if (pendienteOpt.isPresent()) {
+            reserva = pendienteOpt.get(); // ¡Reciclamos!
+        } else {
+            reserva = new Reserva();
+            reserva.setTurno(turno);
+            reserva.setCliente(cliente);
+        }
+
+        // Seteamos los datos base (sin descuento de pack)
         reserva.setCosto(actividadActual.getCosto());
-        reserva.setAsistencia(false);
+        reserva.setAsistencia(false); 
+        
+        // ¡ATENCIÓN! Como es individual, LA ACTIVAMOS y le sacamos lo pendiente
         reserva.setActivo(true);
+        reserva.setPendiente(false);
 
         Map<String, Object> respuesta = new HashMap<>();
         List<Reembolso> reembolsosDisponibles = reembolsoRepository.buscarCreditosDisponibles(cliente.getId());
@@ -154,14 +170,22 @@ public class ReservaService {
             if (!t.getActivo() || !t.getActividad().isActivo()) {
                 throw new RuntimeException("El turno " + t.getId() + " ya no se encuentra disponible.");
             }
+            
+            // Verificamos si YA TIENE este turno reservado de verdad (ignora los pendientes)
+            boolean yaReservadoReal = reservaRepository.existsByTurnoIdAndClienteIdAndPendienteFalse(id, cliente.getId());
+            if (yaReservadoReal) {
+                throw new RuntimeException("Ya tienes una reserva confirmada para el turno " + t.getId());
+            }
 
-            long cuposUsados = reservaRepository.countByTurnoIdAndActivoTrue(id);
+            // Validamos cupos (ignorando a los fantasmas)
+            long cuposUsados = reservaRepository.countByTurnoIdAndActivoTrueAndPendienteFalse(id);
             if (cuposUsados >= t.getCupo()) {
                 throw new RuntimeException("El turno " + t.getId() + " ya no tiene cupos disponibles.");
             }
             turnosAAsignar.add(t);
         }
 
+        // Lógica de descuentos (Idéntica a la tuya)
         boolean tienePenalizacionActiva = penalizacionRepository.existsByClienteIdAndActivoTrue(cliente.getId());
         double porcentajeDescuento = 0.0;
 
@@ -181,25 +205,43 @@ public class ReservaService {
         List<Long> idsReservasCreadas = new ArrayList<>();
         BigDecimal multiplicador = BigDecimal.valueOf(1.0 - porcentajeDescuento);
 
+        // LA MAGIA DEL RECICLAJE TURNO POR TURNO
         for (Turno turno : turnosAAsignar) {
             BigDecimal precioBaseActividad = turno.getActividad().getCosto();
             BigDecimal precioConDescuento = precioBaseActividad.multiply(multiplicador);
 
-            Reserva reserva = new Reserva();
-            reserva.setTurno(turno);
-            reserva.setCliente(cliente);
-            reserva.setCosto(precioConDescuento);
-            reserva.setEstadoPago(EstadoPago.NO_PAGO);
-            reserva.setActivo(true);
-            reserva.setAsistencia(false);
+            // Buscamos si existe un carrito abandonado para ESTE turno
+            Optional<Reserva> pendienteOpt = reservaRepository
+                .findByTurnoIdAndClienteIdAndPendienteTrue(turno.getId(), cliente.getId());
+            
+            Reserva reserva;
+            if (pendienteOpt.isPresent()) {
+                // RECICLAMOS!
+                reserva = pendienteOpt.get();
+                System.out.println("Reciclando reserva pendiente ID: " + reserva.getId());
+            } else {
+                // CREAMOS DE CERO!
+                reserva = new Reserva();
+                reserva.setTurno(turno);
+                reserva.setCliente(cliente);
+            }
 
+            // En ambos casos, le pisamos los datos para actualizarlos a la decisión de HOY
+            reserva.setCosto(precioConDescuento); 
+            reserva.setEstadoPago(EstadoPago.NO_PAGO); 
+            reserva.setAsistencia(false);
+            
+            // Siguen siendo fantasmas porque es un Pack y deben pagar la seña
+            reserva.setPendiente(true); 
+            reserva.setActivo(false); 
+            
             reserva = reservaRepository.save(reserva);
             idsReservasCreadas.add(reserva.getId());
         }
 
         Map<String, Object> respuesta = new HashMap<>();
-        respuesta.put("mensaje", "Pack de " + turnosAAsignar.size() + " clases reservado con éxito.");
-        respuesta.put("reservaIds", idsReservasCreadas);
+        respuesta.put("mensaje", "Pack de " + turnosAAsignar.size() + " clases generado. Aguardando pago.");
+        respuesta.put("reservaIds", idsReservasCreadas); 
 
         return respuesta;
     }
@@ -248,8 +290,9 @@ public class ReservaService {
         Cliente cliente = clienteRepository.findByPersonaDni(dni)
                 .orElseThrow(() -> new RuntimeException("Cliente no encontrado"));
 
-        Reserva reserva = reservaRepository.findById(request.getReservaId())
-                .orElseThrow(() -> new RuntimeException("Reserva no encontrada"));
+        Reserva reserva = reservaRepository.findById(request.getIdTarget())
+                .orElseThrow(() -> new RuntimeException("Reserva no encontrada")); 
+
 
         boolean estaPago = EstadoPago.PAGO == reserva.getEstadoPago();
         darDeBajaReserva(cliente, reserva);
@@ -310,7 +353,7 @@ public class ReservaService {
         reserva.setActivo(false);
     }
 
-    private void gestionarListaEsperaOCupo(Turno turno) {
+    public void gestionarListaEsperaOCupo(Turno turno) {
         long cuposUsados = reservaRepository.countByTurnoIdAndActivoTrue(turno.getId());
 
         if (cuposUsados == turno.getCupo()) {
@@ -364,6 +407,42 @@ public class ReservaService {
         return GenericResponseDTO.success("Se agregó correctamente a lista de espera.");
     }
 
+
+    public List<ReservaPendiente> getReservas(String dni) throws Exception {
+        // 1. Buscamos a la persona y validamos
+            Persona persona = personaRepository.findByDni(dni).orElse(null);        
+            if (persona == null) {
+                throw new Exception("No existe una persona con ese DNI");
+            }
+
+        // 2. Buscamos al cliente y validamos
+        Cliente cliente = clienteRepository.findByPersona(persona);
+        if (cliente == null) {
+            throw new Exception("La persona existe pero no está registrada como cliente");
+        }
+
+        // 3. Buscamos las reservas (Corregido el error de tipeo AreservaRepository)
+        List<Reserva> reservas = reservaRepository.findByClienteAndEstadoPago(cliente, EstadoPago.NO_PAGO);
+        
+        if (reservas.isEmpty()) {
+            throw new Exception("El cliente no tiene reservas pendientes de pago");
+        }
+
+        // 4. Transformamos la lista de Entidades a DTOs para evitar el bucle infinito
+        return reservas.stream().map(reserva -> {
+            ReservaPendiente dto = new ReservaPendiente();
+            dto.setId(reserva.getId());
+            dto.setMonto(reserva.getCosto());
+            
+            // Navegamos por los objetos para sacar solo el texto de la actividad y la fecha
+            // (Ajustá los getters según cómo se llamen en tus clases Turno y Actividad)
+            dto.setActividad(reserva.getTurno().getActividad().getNombre());
+            dto.setFecha(reserva.getTurno().getFechaHora());
+            
+            return dto;
+        }).toList(); // .toList() funciona perfecto en Java 17
+    }
+
     public List<ReservaDetalleDTO> obtenerMisReservas(String dni) {
         Cliente cliente = clienteRepository.findByPersonaDni(dni)
                 .orElseThrow(() -> new RuntimeException("Cliente no encontrado"));
@@ -383,40 +462,5 @@ public class ReservaService {
             }
             return dto;
         }).collect(Collectors.toList());
-    }
-
-    public List<ReservaPendiente> getReservas(String dni) throws Exception {
-        // 1. Buscamos a la persona y validamos
-        Persona persona = personaRepository.findByDni(dni).orElse(null);
-        if (persona == null) {
-            throw new Exception("No existe una persona con ese DNI");
-        }
-
-        // 2. Buscamos al cliente y validamos
-        Cliente cliente = clienteRepository.findByPersona(persona);
-        if (cliente == null) {
-            throw new Exception("La persona existe pero no está registrada como cliente");
-        }
-
-        // 3. Buscamos las reservas (Corregido el error de tipeo AreservaRepository)
-        List<Reserva> reservas = reservaRepository.findByClienteAndEstadoPago(cliente, EstadoPago.NO_PAGO);
-
-        if (reservas.isEmpty()) {
-            throw new Exception("El cliente no tiene reservas pendientes de pago");
-        }
-
-        // 4. Transformamos la lista de Entidades a DTOs para evitar el bucle infinito
-        return reservas.stream().map(reserva -> {
-            ReservaPendiente dto = new ReservaPendiente();
-            dto.setId(reserva.getId());
-            dto.setMonto(reserva.getCosto());
-
-            // Navegamos por los objetos para sacar solo el texto de la actividad y la fecha
-            // (Ajustá los getters según cómo se llamen en tus clases Turno y Actividad)
-            dto.setActividad(reserva.getTurno().getActividad().getNombre());
-            dto.setFecha(reserva.getTurno().getFechaHora());
-
-            return dto;
-        }).toList(); // .toList() funciona perfecto en Java 17
     }
 }

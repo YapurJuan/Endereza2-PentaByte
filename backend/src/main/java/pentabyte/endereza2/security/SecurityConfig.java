@@ -73,6 +73,7 @@ public class SecurityConfig {
 
                         .requestMatchers("/api/reservas/pack/**").permitAll()
 
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         // 🔒 EL RESTO PROTEGIDO (Para que el usuario necesite su Token)
                         .requestMatchers("/api/pagos/**").authenticated()
 
