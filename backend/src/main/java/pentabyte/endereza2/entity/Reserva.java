@@ -8,6 +8,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.*;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
@@ -25,6 +26,7 @@ public class Reserva {
 
     private BigDecimal costo;
     private Boolean asistencia;
+    private LocalDateTime fechaCreacion;
 
     @Column(nullable = false, columnDefinition = "boolean default true")
     private boolean pendiente = true;
@@ -51,6 +53,13 @@ public class Reserva {
     // nullable = true representa el (0,1): la reserva puede no tener suscripción
     private Suscripcion suscripcion;
 
+    @Column(nullable = false)
+    private boolean activo = true;
+    
+    public Reserva() {
+    	this.fechaCreacion = LocalDateTime.now();
+    }
+
     
     public BigDecimal getMontoPagado() {
         if (this.pagos == null || this.pagos.isEmpty()) {
@@ -66,8 +75,5 @@ public class Reserva {
         }
         return this.costo.subtract(getMontoPagado());
     }
-
-    @Column(nullable = false)
-    private boolean activo = true;
 
 }

@@ -11,6 +11,7 @@ import pentabyte.endereza2.entity.Suscripcion;
 import pentabyte.endereza2.repository.ListaEsperaRepository;
 import pentabyte.endereza2.repository.ReservaRepository;
 import pentabyte.endereza2.repository.SuscripcionRepository;
+import pentabyte.endereza2.repository.ReembolsoRepository;
 
 @Service
 public class LimpiezaContratosService {
@@ -18,13 +19,17 @@ public class LimpiezaContratosService {
     private final ReservaRepository reservaRepository;
     private final SuscripcionRepository suscripcionRepository;
     private final ListaEsperaRepository listaEsperaRepository;
+    private final ReembolsoRepository reembolsoRepository;
+    
 
     public LimpiezaContratosService(ReservaRepository reservaRepository, 
                                     SuscripcionRepository suscripcionRepository,
-                                    ListaEsperaRepository listaEsperaRepository) {
+                                    ListaEsperaRepository listaEsperaRepository,
+                                    ReembolsoRepository reembolsoRepository) {
         this.reservaRepository = reservaRepository;
         this.suscripcionRepository = suscripcionRepository;
         this.listaEsperaRepository = listaEsperaRepository;
+        this.reembolsoRepository = reembolsoRepository;
     }
 
     // El reloj corre cada 5 minutos (300.000 milisegundos)
@@ -45,6 +50,9 @@ public class LimpiezaContratosService {
         List<Reserva> reservasAbandonadas = reservaRepository.findByPendienteTrueAndFechaCreacionBefore(limiteTiempo);
 
         if (!reservasAbandonadas.isEmpty()) {
+        	for (Reserva r : reservasAbandonadas) {
+                reembolsoRepository.deleteByReservaId(r.getId()); 
+            }
             reservaRepository.deleteAll(reservasAbandonadas);
             System.out.println("🗑️ Se eliminaron " + reservasAbandonadas.size() + " reservas/packs abandonados por falta de pago.");
         }
@@ -55,6 +63,14 @@ public class LimpiezaContratosService {
         List<Suscripcion> suscripcionesAbandonadas = suscripcionRepository.findByPendienteTrueAndFechaInicioBefore(limiteTiempo);
 
         for (Suscripcion sub : suscripcionesAbandonadas) {
+        	// Buscamos las reservas que cuelgan de esta suscripción antes de borrarlas en lote
+            List<Reserva> reservasDeLaSuscripcion = reservaRepository.findBySuscripcionId(sub.getId());
+            
+            // 🚀 Blindaje: Borramos reembolsos fantasmas asociados a estas reservas
+            for (Reserva r : reservasDeLaSuscripcion) {
+                reembolsoRepository.deleteByReservaId(r.getId());
+            }
+        	
             // Borramos primero los hijos (Reservas y Listas de espera atadas a esta suscripción)
             reservaRepository.deleteBySuscripcionId(sub.getId());
             listaEsperaRepository.deleteBySuscripcionId(sub.getId());
