@@ -167,8 +167,6 @@ public class ReservaService {
             if (!t.getActivo() || !t.getActividad().isActivo()) {
                 throw new RuntimeException("El turno " + t.getId() + " ya no se encuentra disponible.");
             }
-
-            long cuposUsados = reservaRepository.countByTurnoIdAndActivoTrue(id);
             
             // Verificamos si YA TIENE este turno reservado de verdad (ignora los pendientes)
             boolean yaReservadoReal = reservaRepository.existsByTurnoIdAndClienteIdAndPendienteFalse(id, cliente.getId());
@@ -208,14 +206,6 @@ public class ReservaService {
         for (Turno turno : turnosAAsignar) {
             BigDecimal precioBaseActividad = turno.getActividad().getCosto();
             BigDecimal precioConDescuento = precioBaseActividad.multiply(multiplicador);
-
-            Reserva reserva = new Reserva();
-            reserva.setTurno(turno);
-            reserva.setCliente(cliente);
-            reserva.setCosto(precioConDescuento);
-            reserva.setEstadoPago(EstadoPago.NO_PAGO);
-            reserva.setActivo(true);
-            reserva.setAsistencia(false);
 
             // Buscamos si existe un carrito abandonado para ESTE turno
             Optional<Reserva> pendienteOpt = reservaRepository
