@@ -93,6 +93,12 @@ public class TurnoService {
         Sala nuevaSala = salaRepository.findById(dto.getSalaId())
                 .orElseThrow(() -> new RuntimeException("Sala no encontrada"));
         
+        Long reservasHechas = this.reservaRepository.countByTurnoIdAndActivoTrue(id);
+        
+        if(dto.getCupo() < reservasHechas) {
+        	throw new RuntimeException("No se puede modificar el turno. El nuevo cupo es menor a la cantidad de reservas ya realizadas para el turno");
+        }
+        
         boolean cambioEncargado = !nuevoEncargado.getId().equals(turno.getEncargado().getId());
         boolean cambioSala = !nuevaSala.getId().equals(turno.getSala().getId());
         boolean cambioFechaHora = !dto.getFechaHora().equals(turno.getFechaHora());
@@ -157,6 +163,12 @@ public class TurnoService {
         
         Sala nuevaSala = salaRepository.findById(dto.getSalaId())
                 .orElseThrow(() -> new RuntimeException("Sala no encontrada"));
+        
+        Long reservasHechas = this.reservaRepository.countByTurnoIdAndActivoTrue(id);
+        
+        if(dto.getCupo() < reservasHechas) {
+        	throw new RuntimeException("No se puede modificar el turno. El nuevo cupo es menor a la cantidad de reservas ya realizadas para el turno");
+        }
 
         Duration diferenciaTiempo = Duration.between(fechaOriginal, dto.getFechaHora());
         
