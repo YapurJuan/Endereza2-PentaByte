@@ -27,6 +27,7 @@ import pentabyte.endereza2.entity.Suscripcion;
 import pentabyte.endereza2.entity.Turno;
 import pentabyte.endereza2.enums.EstadoListaEspera;
 import pentabyte.endereza2.enums.EstadoPago;
+import pentabyte.endereza2.repository.CancelacionRepository;
 import pentabyte.endereza2.repository.ClienteRepository;
 import pentabyte.endereza2.repository.ListaEsperaRepository;
 import pentabyte.endereza2.repository.ReservaRepository;
@@ -40,17 +41,23 @@ public class SuscripcionService {
     private final ReservaRepository reservaRepository;
     private final ListaEsperaRepository listaEsperaRepository;
     private final ClienteRepository clienteRepository;
-
+    private final CancelacionRepository cancelacionRepository;
+    private final ReservaService reservaService;
+    
     public SuscripcionService(TurnoRepository turnoRepository, 
                               SuscripcionRepository suscripcionRepository,
                               ReservaRepository reservaRepository, 
                               ListaEsperaRepository listaEsperaRepository,
-                              ClienteRepository clienteRepository) {
+                              ClienteRepository clienteRepository,
+                              ReservaService reservaService,
+                              CancelacionRepository cancelacionRepository) {
         this.turnoRepository = turnoRepository;
         this.suscripcionRepository = suscripcionRepository;
         this.reservaRepository = reservaRepository;
         this.listaEsperaRepository = listaEsperaRepository;
         this.clienteRepository = clienteRepository;
+        this.cancelacionRepository = cancelacionRepository;
+        this.reservaService = reservaService;
     }
 
     public SuscripcionDraftDTO simularSuscripcionMensual(Long turnoBaseId) {
@@ -237,6 +244,68 @@ public class SuscripcionService {
         Map<String, Object> respuesta = new HashMap<>();
         respuesta.put("mensaje", "Suscripción lista. Aguardando pago de seña.");
         respuesta.put("suscripcionId", suscripcion.getId()); 
+        
+        return respuesta;
+    }
+    @Transactional
+    public Map<String, Object> cancelarSuscripcionCompleta(Long suscripcionId, String dni) {
+        
+        // 1. Validaciones iniciales
+        Suscripcion suscripcion = suscripcionRepository.findById(suscripcionId)
+                .orElseThrow(() -> new RuntimeException("Suscripción no encontrada con ID: " + suscripcionId));
+
+        if (!suscripcion.getCliente().getPersona().getDni().equals(dni)) {
+            throw new RuntimeException("Acceso denegado: No tienes permiso para cancelar esta suscripción.");
+        }
+
+        if (!suscripcion.isActivo()) {
+            throw new RuntimeException("Esta suscripción ya se encuentra cancelada.");
+        }
+
+        // 2. Desactivar el contrato padre
+        suscripcion.setActivo(false);
+        suscripcionRepository.save(suscripcion);
+
+        LocalDateTime ahora = LocalDateTime.now();
+        int clasesFuturasLiberadas = 0;
+
+        // 3. Liberar Reservas Hijas (Solo las futuras)
+        List<Reserva> reservasHijas = reservaRepository.findBySuscripcionId(suscripcionId);
+        for (Reserva reserva : reservasHijas) {
+            // Solo cancelamos las que no hayan pasado todavía
+            if (reserva.isActivo() && reserva.getTurno().getFechaHora().isAfter(ahora)) {
+                reserva.setActivo(false);
+                reservaRepository.save(reserva);
+                clasesFuturasLiberadas++;
+
+                // Usamos el método público del ReservaService para que la lista de espera avance
+                reservaService.gestionarListaEsperaOCupo(reserva.getTurno());
+            }
+        }
+
+        // 4. Limpiar sus posiciones en Lista de Espera (si estaba esperando algún turno en particular)
+        List<ListaEspera> listasEsperaAsociadas = listaEsperaRepository.findBySuscripcionId(suscripcionId);
+        for (ListaEspera espera : listasEsperaAsociadas) {
+            if (espera.getEstado() == EstadoListaEspera.PENDIENTE) {
+                espera.setEstado(EstadoListaEspera.CANCELADO);
+                listaEsperaRepository.save(espera);
+            }
+        }
+
+        // 5. Registrar UN ÚNICO evento de cancelación para auditoría
+        pentabyte.endereza2.entity.Cancelacion cancelacionSuscripcion = new pentabyte.endereza2.entity.Cancelacion();
+        cancelacionSuscripcion.setFecha(ahora);
+        cancelacionSuscripcion.setCliente(suscripcion.getCliente());
+        cancelacionSuscripcion.setSuscripcion(suscripcion); // Guardamos la referencia al padre
+        cancelacionSuscripcion.setUtilizada(false);
+        cancelacionSuscripcion.setCredito(false); // Las suscripciones no dan crédito al cancelar
+        
+        cancelacionRepository.save(cancelacionSuscripcion);
+
+        // 6. Respuesta final (Sin lógicas de penalización)
+        Map<String, Object> respuesta = new HashMap<>();
+        respuesta.put("mensaje", "Suscripción cancelada exitosamente. Se han liberado " + clasesFuturasLiberadas + " turnos futuros.");
+        respuesta.put("suscripcionId", suscripcionId);
         
         return respuesta;
     }

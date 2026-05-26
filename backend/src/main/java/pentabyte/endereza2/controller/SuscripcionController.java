@@ -52,4 +52,24 @@ public class SuscripcionController {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
     }
+    @PostMapping("/cancelar")
+    public ResponseEntity<?> cancelarSuscripcion(
+            @RequestBody Map<String, Long> payload, 
+            @AuthenticationPrincipal UserDetails userDetails) {
+        try {
+            // 1. Sacamos el ID que nos manda Angular en el JSON { "suscripcionId": X }
+            Long suscripcionId = payload.get("suscripcionId");
+            
+            // 2. Extraemos el DNI del usuario logueado por seguridad
+            String dni = userDetails.getUsername(); 
+
+            // 3. Llamamos a la magia del servicio
+            Map<String, Object> resultado = suscripcionService.cancelarSuscripcionCompleta(suscripcionId, dni);
+            
+            return ResponseEntity.ok(resultado);
+
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+        }
+    }
 }

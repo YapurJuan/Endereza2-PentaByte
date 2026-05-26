@@ -1,15 +1,28 @@
 package pentabyte.endereza2.entity;
 
-import jakarta.persistence.*;
-import lombok.*;
-import pentabyte.endereza2.enums.EstadoPago;
-
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
-import java.util.stream.*;
-import java.math.BigDecimal;
+
+import org.hibernate.annotations.CreationTimestamp;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
+import lombok.Getter;
+import lombok.Setter;
+import pentabyte.endereza2.enums.EstadoPago;
 
 @Getter
 @Setter
@@ -28,6 +41,10 @@ public class Reserva {
 
     @Column(nullable = false, columnDefinition = "boolean default true")
     private boolean pendiente = true;
+    
+    @CreationTimestamp
+    @Column(updatable = false)
+    private LocalDateTime fechaCreacion;
     
     @JsonIgnore
     @ManyToOne

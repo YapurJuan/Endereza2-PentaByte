@@ -347,7 +347,7 @@ public class ReservaService {
         reserva.setActivo(false);
     }
 
-    private void gestionarListaEsperaOCupo(Turno turno) {
+    public void gestionarListaEsperaOCupo(Turno turno) {
         long cuposUsados = reservaRepository.countByTurnoIdAndActivoTrue(turno.getId());
 
         if (cuposUsados == turno.getCupo()) {
