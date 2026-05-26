@@ -17,19 +17,24 @@ import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import pentabyte.endereza2.dto.CancelacionRequestDTO;
 import pentabyte.endereza2.dto.ConfirmarSuscripcionDTO;
 import pentabyte.endereza2.dto.SuscripcionDraftDTO;
 import pentabyte.endereza2.dto.TurnoDosDTO;
+import pentabyte.endereza2.entity.Cancelacion;
 import pentabyte.endereza2.entity.Cliente;
 import pentabyte.endereza2.entity.ListaEspera;
+import pentabyte.endereza2.entity.Reembolso;
 import pentabyte.endereza2.entity.Reserva;
 import pentabyte.endereza2.entity.Suscripcion;
 import pentabyte.endereza2.entity.Turno;
 import pentabyte.endereza2.enums.EstadoListaEspera;
 import pentabyte.endereza2.enums.EstadoPago;
+import pentabyte.endereza2.enums.TipoReembolso;
 import pentabyte.endereza2.repository.CancelacionRepository;
 import pentabyte.endereza2.repository.ClienteRepository;
 import pentabyte.endereza2.repository.ListaEsperaRepository;
+import pentabyte.endereza2.repository.ReembolsoRepository;
 import pentabyte.endereza2.repository.ReservaRepository;
 import pentabyte.endereza2.repository.SuscripcionRepository;
 import pentabyte.endereza2.repository.TurnoRepository;
@@ -43,6 +48,7 @@ public class SuscripcionService {
     private final ClienteRepository clienteRepository;
     private final CancelacionRepository cancelacionRepository;
     private final ReservaService reservaService;
+    private final ReembolsoRepository reembolsoRepository;
     
     public SuscripcionService(TurnoRepository turnoRepository, 
                               SuscripcionRepository suscripcionRepository,
@@ -50,7 +56,8 @@ public class SuscripcionService {
                               ListaEsperaRepository listaEsperaRepository,
                               ClienteRepository clienteRepository,
                               ReservaService reservaService,
-                              CancelacionRepository cancelacionRepository) {
+                              CancelacionRepository cancelacionRepository,
+                              ReembolsoRepository reembolsoRepository) {
         this.turnoRepository = turnoRepository;
         this.suscripcionRepository = suscripcionRepository;
         this.reservaRepository = reservaRepository;
@@ -58,6 +65,7 @@ public class SuscripcionService {
         this.clienteRepository = clienteRepository;
         this.cancelacionRepository = cancelacionRepository;
         this.reservaService = reservaService;
+        this.reembolsoRepository = reembolsoRepository;
     }
 
     public SuscripcionDraftDTO simularSuscripcionMensual(Long turnoBaseId) {
@@ -248,42 +256,56 @@ public class SuscripcionService {
         return respuesta;
     }
     @Transactional
-    public Map<String, Object> cancelarSuscripcionCompleta(Long suscripcionId, String dni) {
+    public Map<String, Object> cancelarSuscripcionCompleta(CancelacionRequestDTO request, String dni) {
+        Long suscripcionId = request.getIdTarget();
         
-        // 1. Validaciones iniciales
         Suscripcion suscripcion = suscripcionRepository.findById(suscripcionId)
                 .orElseThrow(() -> new RuntimeException("Suscripción no encontrada con ID: " + suscripcionId));
 
         if (!suscripcion.getCliente().getPersona().getDni().equals(dni)) {
             throw new RuntimeException("Acceso denegado: No tienes permiso para cancelar esta suscripción.");
         }
-
         if (!suscripcion.isActivo()) {
             throw new RuntimeException("Esta suscripción ya se encuentra cancelada.");
         }
 
-        // 2. Desactivar el contrato padre
+        LocalDateTime ahora = LocalDateTime.now();
+
+        // ----------------------------------------------------------------------------------
+        // 🧮 CÁLCULO DE ANTICIPACIÓN (Contra la clase más próxima a comenzar)
+        // ----------------------------------------------------------------------------------
+        List<Reserva> reservasHijas = reservaRepository.findBySuscripcionId(suscripcionId);
+        
+        // Buscamos cuál es la fecha del turno activo más cercano en el futuro
+        Optional<LocalDateTime> proximaClaseFecha = reservasHijas.stream()
+                .filter(Reserva::isActivo)
+                .map(r -> r.getTurno().getFechaHora())
+                .filter(fecha -> fecha.isAfter(ahora))
+                .min(LocalDateTime::compareTo);
+
+        boolean conAnticipacion = false;
+        if (proximaClaseFecha.isPresent()) {
+            long horasRestantes = java.time.Duration.between(ahora, proximaClaseFecha.get()).toHours();
+            conAnticipacion = horasRestantes >= 48; // 👈 Validamos las 48 horas obligatorias
+        }
+
+        // ----------------------------------------------------------------------------------
+        // 🛠️ PROCESO DE BAJA (Apagar padre, hijos y listas de espera)
+        // ----------------------------------------------------------------------------------
         suscripcion.setActivo(false);
         suscripcionRepository.save(suscripcion);
 
-        LocalDateTime ahora = LocalDateTime.now();
-        int clasesFuturasLiberadas = 0;
-
-        // 3. Liberar Reservas Hijas (Solo las futuras)
-        List<Reserva> reservasHijas = reservaRepository.findBySuscripcionId(suscripcionId);
+        int clasesLiberadas = 0;
         for (Reserva reserva : reservasHijas) {
-            // Solo cancelamos las que no hayan pasado todavía
             if (reserva.isActivo() && reserva.getTurno().getFechaHora().isAfter(ahora)) {
                 reserva.setActivo(false);
                 reservaRepository.save(reserva);
-                clasesFuturasLiberadas++;
+                clasesLiberadas++;
 
-                // Usamos el método público del ReservaService para que la lista de espera avance
                 reservaService.gestionarListaEsperaOCupo(reserva.getTurno());
             }
         }
 
-        // 4. Limpiar sus posiciones en Lista de Espera (si estaba esperando algún turno en particular)
         List<ListaEspera> listasEsperaAsociadas = listaEsperaRepository.findBySuscripcionId(suscripcionId);
         for (ListaEspera espera : listasEsperaAsociadas) {
             if (espera.getEstado() == EstadoListaEspera.PENDIENTE) {
@@ -292,19 +314,55 @@ public class SuscripcionService {
             }
         }
 
-        // 5. Registrar UN ÚNICO evento de cancelación para auditoría
-        pentabyte.endereza2.entity.Cancelacion cancelacionSuscripcion = new pentabyte.endereza2.entity.Cancelacion();
+        // Guardamos el registro de la cancelación en el historial de auditoría (Sin penalizar)
+        Cancelacion cancelacionSuscripcion = new Cancelacion();
         cancelacionSuscripcion.setFecha(ahora);
         cancelacionSuscripcion.setCliente(suscripcion.getCliente());
-        cancelacionSuscripcion.setSuscripcion(suscripcion); // Guardamos la referencia al padre
+        cancelacionSuscripcion.setSuscripcion(suscripcion);
         cancelacionSuscripcion.setUtilizada(false);
-        cancelacionSuscripcion.setCredito(false); // Las suscripciones no dan crédito al cancelar
-        
+        cancelacionSuscripcion.setCredito(request.getTipoCompensacion() == TipoReembolso.CREDITO);
         cancelacionRepository.save(cancelacionSuscripcion);
 
-        // 6. Respuesta final (Sin lógicas de penalización)
+        // ----------------------------------------------------------------------------------
+        // 💰 APLICACIÓN DE COMPENSACIONES SEGÚN ANTICIPACIÓN Y ESTADO DE PAGO
+        // ----------------------------------------------------------------------------------
+        String mensajeRespuesta = "Suscripción cancelada exitosamente. Se liberaron " + clasesLiberadas + " turnos futuros.";
+        TipoReembolso tipo = request.getTipoCompensacion();
+        EstadoPago estadoPago = suscripcion.getEstadoPago();
+
+        if (conAnticipacion) {
+            boolean estaPagoCompleto = (EstadoPago.PAGO == estadoPago);
+            boolean estaSeniado = (EstadoPago.SENIADO == estadoPago);
+
+            if (TipoReembolso.CREDITO == tipo && estaPagoCompleto) {
+                // Generamos crédito si pagó la totalidad
+                Reembolso reembolso = new Reembolso();
+                reembolso.setSuscripcion(suscripcion);
+                reembolso.setTipoReembolso(TipoReembolso.CREDITO);
+                reembolso.setUtilizado(false);
+                reembolsoRepository.save(reembolso);
+                mensajeRespuesta += " Se te ha otorgado un Crédito a favor de la suscripción.";
+
+            } else if (TipoReembolso.DINERO == tipo && (estaPagoCompleto || estaSeniado)) {
+                // Generamos devolución monetaria si pagó todo o la seña
+                Reembolso reembolso = new Reembolso();
+                reembolso.setSuscripcion(suscripcion);
+                reembolso.setTipoReembolso(TipoReembolso.DINERO);
+                reembolso.setUtilizado(false);
+                reembolsoRepository.save(reembolso);
+                mensajeRespuesta += " Tu solicitud de reembolso monetario quedó registrada y pendiente de aprobación.";
+
+            } else {
+                // Eligió SIN_REEMBOLSO o no cumplía con los estados de pago requeridos
+                mensajeRespuesta += " No se otorgará ninguna devolución por condiciones de pago o elección propia.";
+            }
+        } else {
+            // Fuera de término (< 48 horas)
+            mensajeRespuesta += " Cancelación registrada fuera de término (menos de 48 hs para la próxima clase). No se otorgan devoluciones ni créditos.";
+        }
+
         Map<String, Object> respuesta = new HashMap<>();
-        respuesta.put("mensaje", "Suscripción cancelada exitosamente. Se han liberado " + clasesFuturasLiberadas + " turnos futuros.");
+        respuesta.put("mensaje", mensajeRespuesta);
         respuesta.put("suscripcionId", suscripcionId);
         
         return respuesta;

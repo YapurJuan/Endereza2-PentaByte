@@ -5,7 +5,7 @@ import pentabyte.endereza2.enums.TipoReembolso;
 
 @Data
 public class CancelacionRequestDTO {
-    private long reservaId;
+    private long idTarget;
     private TipoReembolso tipoCompensacion;
     
 }

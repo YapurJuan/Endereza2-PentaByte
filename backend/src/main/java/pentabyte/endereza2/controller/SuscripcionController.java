@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import pentabyte.endereza2.dto.CancelacionRequestDTO;
 import pentabyte.endereza2.dto.ConfirmarSuscripcionDTO;
 import pentabyte.endereza2.dto.SuscripcionDraftDTO;
 import pentabyte.endereza2.service.SuscripcionService;
@@ -54,17 +55,13 @@ public class SuscripcionController {
     }
     @PostMapping("/cancelar")
     public ResponseEntity<?> cancelarSuscripcion(
-            @RequestBody Map<String, Long> payload, 
+            @RequestBody CancelacionRequestDTO request, 
             @AuthenticationPrincipal UserDetails userDetails) {
         try {
-            // 1. Sacamos el ID que nos manda Angular en el JSON { "suscripcionId": X }
-            Long suscripcionId = payload.get("suscripcionId");
-            
-            // 2. Extraemos el DNI del usuario logueado por seguridad
             String dni = userDetails.getUsername(); 
 
-            // 3. Llamamos a la magia del servicio
-            Map<String, Object> resultado = suscripcionService.cancelarSuscripcionCompleta(suscripcionId, dni);
+            // Mandamos el DTO de compensaciones directo al servicio
+            Map<String, Object> resultado = suscripcionService.cancelarSuscripcionCompleta(request, dni);
             
             return ResponseEntity.ok(resultado);
 

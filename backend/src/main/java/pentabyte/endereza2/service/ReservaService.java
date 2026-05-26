@@ -285,7 +285,7 @@ public class ReservaService {
         Cliente cliente = clienteRepository.findByPersonaDni(dni)
                 .orElseThrow(() -> new RuntimeException("Cliente no encontrado"));
                 
-        Reserva reserva = reservaRepository.findById(request.getReservaId())
+        Reserva reserva = reservaRepository.findById(request.getIdTarget())
                 .orElseThrow(() -> new RuntimeException("Reserva no encontrada")); 
 
         boolean estaPago = EstadoPago.PAGO == reserva.getEstadoPago();
