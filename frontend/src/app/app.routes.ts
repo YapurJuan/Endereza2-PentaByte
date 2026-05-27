@@ -12,6 +12,7 @@ import { HistorialReservasComponent } from './pages/historial-reservas/historial
 import { CrearActividad } from './pages/crear-actividad/crear-actividad';
 import { RegistrarPagosReservas } from './pages/registrar-pagos-reservas/registrar-pagos-reservas';
 import { Component } from '@angular/core';
+import { RealizarPackReservas } from './pages/realizar-pack-reservas/realizar-pack-reservas';
 import { TurnoFormComponent } from './components/turno-form/turno-form';
 import { AdministrarTurnos } from './components/administrar-turnos/administrar-turnos';
 
@@ -34,7 +35,7 @@ export const routes: Routes = [
   { path: 'reservar', component: ReservaClienteComponent, canActivate: [authGuard] },
   { path: 'historial-reservas', component: HistorialReservasComponent, canActivate: [authGuard] },
   { path: 'registrar-pagos', component: RegistrarPagosReservas, canActivate: [authGuard] },
-  { path: 'reservar-pack', component: ReservarPack, canActivate: [authGuard] },
+  { path: 'reservar-pack', component: RealizarPackReservas, canActivate: [authGuard] },
   
 
   // 3. Panel de Administrador (Protegido con adminGuard)

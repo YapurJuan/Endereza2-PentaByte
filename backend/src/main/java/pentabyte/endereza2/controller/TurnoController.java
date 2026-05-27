@@ -10,7 +10,8 @@ import pentabyte.endereza2.entity.Turno;
 import pentabyte.endereza2.service.TurnoService;
 import pentabyte.endereza2.repository.TurnoRepository;
 import pentabyte.endereza2.dto.TurnoDTO;
-
+import pentabyte.endereza2.repository.ReservaRepository;
+import org.springframework.security.access.prepost.PreAuthorize;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -18,10 +19,13 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/turnos") // <-- Su propia ruta base
 public class TurnoController {
-	private final TurnoService turnoService;
-	private final TurnoRepository turnoRepository;
-	
-	// Inyección por constructor
+
+    private final TurnoService turnoService;
+    private final TurnoRepository turnoRepository;
+
+    @Autowired
+    private ReservaRepository reservaRepository;
+
     @Autowired
     public TurnoController(TurnoService turnoService, TurnoRepository turnoRepository) {
         this.turnoService = turnoService;

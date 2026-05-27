@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -26,9 +27,10 @@ import java.util.List;
 import java.util.Map;
 import pentabyte.endereza2.entity.Reserva;
 import pentabyte.endereza2.dto.ReservaPendiente;
-
+import org.springframework.security.access.prepost.PreAuthorize;
 @RestController
 @RequestMapping("/api/reservas")
+@CrossOrigin(origins = "http://localhost:4200")
 public class ReservaController {
 
     @Autowired
@@ -58,6 +60,7 @@ public class ReservaController {
     // ====================================================================================
     // 1.5 Crear Reserva de Pack (Actualizado: Usa el DNI del Token)
     // ====================================================================================
+    @PreAuthorize("hasAuthority('ROL_CLIENTE')")
     @PostMapping("/pack")
     public ResponseEntity<?> reservarPack(
             @RequestBody ReservaPackRequest request,

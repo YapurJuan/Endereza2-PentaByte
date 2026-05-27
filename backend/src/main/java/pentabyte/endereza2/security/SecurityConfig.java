@@ -46,6 +46,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         //  Las rutas que no piden tokens:
                         .requestMatchers("/api/actividades/getDetallesActividad").permitAll()
+                        .requestMatchers("/api/suscripciones/subsDelCliente/**").permitAll()
                         .requestMatchers("/api/clientes/registrarse").permitAll()
                         .requestMatchers("/api/dev/mock-login").permitAll()
                         .requestMatchers("/api/actividades/lista-actividades").permitAll()
@@ -70,7 +71,9 @@ public class SecurityConfig {
                      // 🔓 EL WEBHOOK SIEMPRE ABIERTO (Para que Mercado Pago pueda entrar)
                         .requestMatchers("/api/pagos/webhook").permitAll() 
 
+                        .requestMatchers("/api/reservas/pack/**").permitAll()
 
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         // 🔒 EL RESTO PROTEGIDO (Para que el usuario necesite su Token)
                         .requestMatchers("/api/pagos/**").authenticated()
 

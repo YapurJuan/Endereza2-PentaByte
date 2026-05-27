@@ -10,15 +10,20 @@ import lombok.*;
 @Entity // indica a SpringBoot que debe crear una tabla en la BDD
 public class Reembolso {
     
-    @Id
+	@Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Enumerated(EnumType.STRING)
     private TipoReembolso tipoReembolso;   
+    
     private boolean utilizado;
 
     @OneToOne
-    @JoinColumn(name = "reserva_id")
+    @JoinColumn(name = "reserva_id", nullable = true) // 👈 Ahora puede ser null
     private Reserva reserva;    
+
+    @ManyToOne // 👈 AGREGAMOS ESTA RELACIÓN
+    @JoinColumn(name = "suscripcion_id", nullable = true)
+    private Suscripcion suscripcion; 
 }

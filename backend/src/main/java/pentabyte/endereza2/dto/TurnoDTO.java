@@ -38,7 +38,7 @@ public class TurnoDTO {
 	private String groupId;
 
 	private Integer cuposDisponibles;
-	
+
 	// Método estático para convertir de Entidad a DTO fácilmente
     public static TurnoDTO fromEntity(Turno turno) {
 		TurnoDTO dto = new TurnoDTO();
