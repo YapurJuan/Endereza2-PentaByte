@@ -98,4 +98,14 @@ reservarPack(turnosIds: number[]): Observable<any> {
     // Apunta al endpoint de lista de espera en tu ReservaController
     return this.http.post<any>(`${this.baseUrl}/reservas/ingresarListaEspera`, reservaData, { headers });
   }
+  generarLinkPagoPack(idsReservas: number[], esSena: boolean): Observable<any> {
+    const token = localStorage.getItem('token'); 
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}` 
+    });
+
+    // Pasamos el booleano en la URL y el array en el body
+    return this.http.post<any>(`${this.baseUrl}/reservas/generar-link-pack?esSena=${esSena}`, idsReservas, { headers: headers });
+  }
 }
