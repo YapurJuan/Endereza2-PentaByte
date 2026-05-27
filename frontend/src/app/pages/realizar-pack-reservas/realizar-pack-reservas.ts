@@ -123,7 +123,7 @@ export class RealizarPackReservas implements OnInit {
     }
 
     this.procesandoReserva = true;
-    this.mostrarToast('Registrando tus reservas, aguardá un momento...', 'info');
+    //this.mostrarToast('Registrando tus reservas, aguardá un momento...', 'info');
 
     this.reservaService.reservarPack(this.turnosSeleccionados).subscribe({
       next: (respuestaReserva: any) => {
@@ -165,10 +165,10 @@ export class RealizarPackReservas implements OnInit {
 
   cerrarModalPago(): void {
     this.mostrarModalPago = false;
-    this.mostrarToast('Podrás pagar este pack más tarde desde tu Historial.', 'info');
+    //this.mostrarToast('Podrás pagar este pack más tarde desde tu Historial.', 'info');
     
     // Si cierra el modal, lo redirigimos al historial para que vea sus reservas
-    setTimeout(() => this.router.navigate(['/historial']), 1500);
+    setTimeout(() => this.router.navigate(['/reservar-pack']));
   }
 
   // ==========================================

@@ -73,7 +73,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/pagos/reserva/**").hasAnyAuthority("ROL_SECRETARIO", "ROL_ADMIN")
                         
                         // 🔓 EL WEBHOOK SIEMPRE ABIERTO (Para que Mercado Pago pueda entrar)
-                        .requestMatchers("/api/pagos/webhook").permitAll() 
+                        .requestMatchers("/api/pagos/webhook").permitAll()
+                        .requestMatchers("/api/pagos/generar-link-pack").permitAll()
 
                         .requestMatchers("/api/reservas/pack/**").permitAll()
 
