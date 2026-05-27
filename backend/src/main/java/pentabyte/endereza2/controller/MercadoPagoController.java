@@ -59,9 +59,19 @@ public class MercadoPagoController {
             return ResponseEntity.badRequest().body("La actividad de esta reserva ya no está disponible.");
         }
         
+        // 👇 MISMA VALIDACIÓN: Si la reserva ya no es un "fantasma" pendiente
+        if (!reserva.isPendiente()) {
+            return ResponseEntity.badRequest().body("Esta reserva ya está confirmada y no requiere generar un nuevo link de pago.");
+        }
+        
+        // Freno en seco si ya está pagada
+        if (reserva.getEstadoPago() == EstadoPago.PAGO) {
+            return ResponseEntity.badRequest().body("Esta reserva ya se encuentra abonada en su totalidad.");
+        }
+        
         BigDecimal montoACobrar = reserva.getMontoRestante(); 
         if (montoACobrar.compareTo(BigDecimal.ZERO) <= 0) {
-            return ResponseEntity.badRequest().body("Esta reserva ya está pagada al 100% (o pertenece a una suscripción).");
+            return ResponseEntity.badRequest().body("Esta reserva no tiene saldo pendiente a cobrar.");
         }
 
         String tituloCobro = "Reserva #" + reserva.getId() + " - " + reserva.getTurno().getActividad().getNombre();
@@ -84,12 +94,8 @@ public class MercadoPagoController {
 
         List<Reserva> reservasPack = reservaRepository.findAllById(idsReservas);
 
-        // =========================================================================
         // HILANDO FINO: Filtramos las reservas que hayan sido dadas de baja 
-        // o cuyos turnos/actividades hayan sido cancelados por el administrador.
-        // =========================================================================
         List<Reserva> reservasValidas = reservasPack.stream()
-                // .filter(Reserva::isActivo) // <-- Descomentalo si NO usaste @SQLRestriction en Reserva
                 .filter(r -> r.getTurno() != null && r.getTurno().getActivo())
                 .filter(r -> r.getTurno().getActividad() != null && r.getTurno().getActividad().isActivo())
                 .toList();
@@ -98,28 +104,34 @@ public class MercadoPagoController {
             return ResponseEntity.badRequest().body("Las reservas indicadas fueron canceladas o los turnos ya no están disponibles.");
         }
 
+        // 👇 NUEVA VALIDACIÓN: Freno si ABSOLUTAMENTE TODAS ya están pagadas
+        boolean todasPagadas = reservasValidas.stream().allMatch(r -> r.getEstadoPago() == EstadoPago.PAGO);
+        if (todasPagadas) {
+            return ResponseEntity.badRequest().body("Todas las reservas de este pack ya se encuentran pagadas.");
+        }
+
         // 1. Usamos la lista LIMPIA (reservasValidas) para sumar la plata
+        // CORRECCIÓN: Cambiado a != PAGO para incluir tanto NO_PAGO como SENIADO
         BigDecimal costoTotal = reservasValidas.stream()
-                .filter(r -> r.getEstadoPago() == EstadoPago.NO_PAGO) 
+                .filter(r -> r.getEstadoPago() != EstadoPago.PAGO) 
                 .map(Reserva::getMontoRestante) 
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         if (costoTotal.compareTo(BigDecimal.ZERO) <= 0) {
-            return ResponseEntity.badRequest().body("Este pack ya no tiene saldo a pagar.");
+            return ResponseEntity.badRequest().body("Este pack ya no tiene saldo pendiente a cobrar.");
         }
 
         BigDecimal montoACobrar = costoTotal;
-        // 2. Actualizamos el título para que refleje la cantidad real de clases a cobrar
         String tituloCobro = "Pack de " + reservasValidas.size() + " clases";
 
         if (esSena) {
-            // Seguridad matemática: Redondeamos hacia arriba
             montoACobrar = costoTotal.divide(new BigDecimal("2"), java.math.RoundingMode.HALF_UP);
             tituloCobro = "SEÑA - " + tituloCobro;
         }
 
-        // 3. Mandamos a Mercado Pago SOLO los IDs de las reservas válidas
+        // 3. Mandamos a Mercado Pago SOLO los IDs de las reservas que NO están pagadas aún
         String refIds = reservasValidas.stream()
+                .filter(r -> r.getEstadoPago() != EstadoPago.PAGO)
                 .map(r -> String.valueOf(r.getId()))
                 .collect(Collectors.joining("-"));
 
@@ -131,8 +143,8 @@ public class MercadoPagoController {
 
         return ResponseEntity.ok(respuesta);
     }
-    // =========================================================================
-    // 2. ENDPOINT PARA GENERAR LINK DE LA SUSCRIPCIÓN MENSUAL
+ // =========================================================================
+    // ENDPOINT PARA GENERAR LINK DE LA SUSCRIPCIÓN MENSUAL
     // =========================================================================
     @PostMapping("/generar-link-suscripcion/{idSuscripcion}")
     public ResponseEntity<?> generarLinkPagoSuscripcion(
@@ -141,16 +153,25 @@ public class MercadoPagoController {
             
         Suscripcion suscripcion = suscripcionRepository.findById(idSuscripcion).orElseThrow();
         
-        // HILANDO FINO: Verificamos el borrado lógico
+        // HILANDO FINO: Verificamos el borrado lógico general
         if (!suscripcion.isActivo() && !suscripcion.isPendiente()) {
             return ResponseEntity.badRequest().body("Esta suscripción fue dada de baja.");
         }
 
-        // ¡MAGIA! Ya no iteramos sobre las reservas. La suscripción sabe su deuda.
+        // 👇 LA VALIDACIÓN QUE PEDISTE: Si existe pero ya NO está pendiente, bloqueamos el link
+        if (!suscripcion.isPendiente()) {
+            return ResponseEntity.badRequest().body("Esta suscripción ya fue confirmada y no se encuentra pendiente de pago.");
+        }
+
+        // Freno en seco por estado de pago (por doble seguridad)
+        if (suscripcion.getEstadoPago() == EstadoPago.PAGO) {
+            return ResponseEntity.badRequest().body("Este abono mensual ya se encuentra pagado en su totalidad.");
+        }
+
         BigDecimal montoACobrar = suscripcion.getMontoRestante();
 
         if (montoACobrar.compareTo(BigDecimal.ZERO) <= 0) {
-            return ResponseEntity.badRequest().body("Esta suscripción ya está pagada al 100%.");
+            return ResponseEntity.badRequest().body("Esta suscripción no tiene saldo pendiente a cobrar.");
         }
 
         String tituloCobro = "Suscripción Mensual #" + suscripcion.getId() + " - " + suscripcion.getCliente().getPersona().getNombre();
