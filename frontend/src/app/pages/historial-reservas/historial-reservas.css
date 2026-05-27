@@ -359,7 +359,6 @@
   right: 30px;
   min-width: 250px;
   max-width: 350px;
-  background-color: #ffffff;
   border-radius: 8px;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
   display: flex;
@@ -367,18 +366,21 @@
   padding: 12px 16px;
   z-index: 10000;
   animation: deslizarDesdeDerecha 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-  border-left: 5px solid #0f0101; /* Color por defecto oscuro */
+  /* Fondo blanco y borde removidos de acá para que no pisen los colores dinámicos */
 }
 
-/* Colores según el tipo de mensaje */
+/* Colores de fondo completos según el tipo de mensaje */
 .toast-container.success {
-  border-left-color: #10b981; /* Verde */
+  background-color: #10b981; /* Verde éxito */
+  color: #ffffff;            /* Letra blanca para contrastar */
 }
 .toast-container.error {
-  border-left-color: #e30613; /* Rojo principal */
+  background-color: #e30613; /* Rojo principal del centro */
+  color: #ffffff;            /* Letra blanca */
 }
 .toast-container.info {
-  border-left-color: #0f0101; /* Oscuro */
+  background-color: #1e293b; /* Gris oscuro / azulado prolijo */
+  color: #ffffff;            /* Letra blanca */
 }
 
 /* Icono y texto */
@@ -389,7 +391,7 @@
 
 .toast-mensaje {
   margin: 0;
-  color: #0f0101;
+  color: inherit;            /* Hereda automáticamente el texto blanco del contenedor activo */
   font-size: 0.95rem;
   font-weight: bold;
   line-height: 1.4;
