@@ -55,7 +55,7 @@
               <span class="turno-hora">{{ turno.horaFormateada }} hs</span>
               
               <span class="turno-cupo" [ngClass]="{'sin-cupo': turno.cupo === 0}">
-                {{ turno.cupo > 0 ? 'Cupos disponibles: ' + turno.cupo : 'Sin cupos disponibles' }}
+                {{ turno.cupo > 0 ? 'Cupos disponibles: ' + turno.cuposDisponibles : 'Sin cupos disponibles' }}
               </span>
             </div>
 

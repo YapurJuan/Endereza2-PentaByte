@@ -77,7 +77,7 @@
               <p class="text-lg text-slate-700 m-0 mb-3">{{ turno.fechaHora | date :'HH:mm' }} hs</p>
               <p class="text-sm font-bold text-slate-500 m-0">Cupos Libres:</p>
               <p class="text-lg text-slate-700 m-0" [ngClass]="{'text-red-500 font-bold': estaLleno(turno)}">
-                {{ estaLleno(turno) ? 'Agotado' : (turno.lugaresLibres + ' / ' + turno.cupo) }}
+                {{ estaLleno(turno) ? 'Agotado' : (turno.cuposDisponibles + ' / ' + turno.cupo) }}
               </p>
             </div>
           </div>
