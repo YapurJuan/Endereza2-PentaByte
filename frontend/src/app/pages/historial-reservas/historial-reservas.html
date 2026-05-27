@@ -266,7 +266,11 @@
 
 <div *ngIf="toastVisible" 
      class="toast-container" 
-     [ngClass]="{'toast-success': toastTipo === 'success', 'toast-error': toastTipo === 'error', 'toast-info': toastTipo === 'info'}"
-     style="position: fixed; bottom: 20px; right: 20px; padding: 15px 25px; border-radius: 8px; color: white; z-index: 9999; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: opacity 0.3s; background-color: {{ toastTipo === 'success' ? '#7BA67E' : (toastTipo === 'error' ? '#dc2626' : '#3b82f6') }};">
+     [ngClass]="{
+       'bg-[#7BA67E]': toastTipo === 'success', 
+       'bg-red-600': toastTipo === 'error', 
+       'bg-blue-500': toastTipo === 'info'
+     }"
+     style="position: fixed; bottom: 20px; right: 20px; padding: 15px 25px; border-radius: 8px; color: white; z-index: 9999; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: opacity 0.3s;">
   {{ toastMensaje }}
 </div>
