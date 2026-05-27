@@ -5,7 +5,7 @@ import { RouterLink } from '@angular/router'; // 👈 Agregá esto arriba
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule,RouterLink],
+  imports: [CommonModule],
   templateUrl: './home.html',
   styleUrl: './home.css'
 })

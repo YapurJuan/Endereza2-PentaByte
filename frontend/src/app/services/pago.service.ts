@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 // 1. Creamos una interfaz para mapear el PagoResponseDTO de tu Java
@@ -58,6 +58,8 @@ export class PagoService {
       headers = headers.set('Authorization', `Bearer ${token}`);
     }
 
-    return this.http.post<PagoResponseDTO>(`${this.apiUrl}/generar-link-suscripcion/${suscripcionId}?esSena=${esSena}`, {}, { headers });
+    // 👇 CORRECCIÓN: Cambiamos ?esSena= por ?sena= para que coincida con Java
+    // (Y agregale /pagos si tu apiUrl llega solo hasta /api)
+    return this.http.post<PagoResponseDTO>(`${this.apiUrl}/generar-link-suscripcion/${suscripcionId}?sena=${esSena}`, {}, { headers });
   }
 }

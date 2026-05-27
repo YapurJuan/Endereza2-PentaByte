@@ -51,6 +51,8 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
     void deleteBySuscripcionId(Long suscripcionId);
     
     List<Reserva> findByPendienteTrueAndFechaCreacionBefore(LocalDateTime limite);
+    
+    List<Reserva> findByEstadoPagoAndFechaCreacionBefore(EstadoPago estado, LocalDateTime limite);
     List<Reserva> findBySuscripcionId(Long suscripcionId);
     long countByTurnoId(Long idTurno);
 

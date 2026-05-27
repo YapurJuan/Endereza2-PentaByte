@@ -1,8 +1,10 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms'; // <--- ¡NUEVO IMPORT NECESARIO PARA LOS FILTROS!
+import { FormsModule } from '@angular/forms'; 
 import { Router } from '@angular/router'; 
 import { ReservaService } from '../../services/reserva.service'; 
+import { PagoService } from '../../services/pago.service'; // Asegurate de que la ruta sea correcta
+import { ToastrService } from 'ngx-toastr';
 
 export interface ReservaListaDTO {
   id: number; 
@@ -25,23 +27,23 @@ export interface ReservaDetalleDTO {
 @Component({
   selector: 'app-historial-reservas',
   standalone: true,
-  imports: [CommonModule, FormsModule], // <--- ¡AGREGAMOS FormsModule AQUÍ!
+  imports: [CommonModule, FormsModule], 
   templateUrl: './historial-reservas.html',
   styleUrls: ['./historial-reservas.css']
 })
 export class HistorialReservasComponent implements OnInit {
   
   misReservas: ReservaListaDTO[] = [];
-  reservasFiltradas: ReservaListaDTO[] = []; // <--- NUEVA VARIABLE PARA MOSTRAR EN PANTALLA
+  reservasFiltradas: ReservaListaDTO[] = []; 
   
   cargando: boolean = true;
   errorMensaje: string | null = null;
 
   // --- VARIABLES DE LOS FILTROS ---
   filtroTexto: string = '';
-  filtroEstado: string = 'TODOS'; // TODOS, ACTIVO, CANCELADA
-  filtroPago: string = 'TODOS';   // TODOS, PAGO, NO_PAGO
-  ordenFecha: string = 'DESC';    // DESC (Más recientes primero), ASC (Más antiguas primero)
+  filtroEstado: string = 'TODOS'; 
+  filtroPago: string = 'TODOS';   
+  ordenFecha: string = 'DESC';    
 
   // --- VARIABLES PARA MODALES Y TOAST ---
   reservaACancelar: number | null = null;
@@ -55,9 +57,12 @@ export class HistorialReservasComponent implements OnInit {
   toastTipo: 'success' | 'error' | 'info' = 'info';
   private toastTimeout: any;
 
+  // 👇 LA SOLUCIÓN AL ERROR: Inyectamos PagoService y ToastrService 👇
   constructor(
     private reservaService: ReservaService,
-    private router: Router 
+    private router: Router,
+    private pagoService: PagoService,
+    private toastr: ToastrService 
   ) {}
 
   ngOnInit(): void {
@@ -108,7 +113,7 @@ export class HistorialReservasComponent implements OnInit {
     this.reservaService.obtenerMisReservas().subscribe({
       next: (datos: ReservaListaDTO[]) => {
         this.misReservas = datos;
-        this.aplicarFiltros(); // <-- Aplicamos filtros iniciales (ordena descendente por defecto)
+        this.aplicarFiltros(); 
         this.cargando = false;
       },
       error: (err) => {
@@ -136,14 +141,33 @@ export class HistorialReservasComponent implements OnInit {
     this.reservaSeleccionada = null;
   }
 
-  pagar(id: number): void {
-    this.mostrarToast('Redirigiendo a la pasarela de pago...', 'info');
+  // 👇 El método de pago que armamos, ahora sin errores 👇
+  pagar(reservaId: number): void {
+    this.cargando = true; // Mostramos el spinner mientras MP genera el link
+
+    this.pagoService.generarLinkPago(reservaId).subscribe({
+      next: (respuestaMP: any) => {
+        const linkDePago = respuestaMP.initPoint; 
+        
+        if (linkDePago) {
+          window.location.href = linkDePago; // ¡Salto directo a Mercado Pago!
+        } else {
+          this.cargando = false;
+          this.toastr.error('Mercado Pago no devolvió el enlace.', 'Error'); 
+        }
+      },
+      error: (err) => {
+        this.cargando = false;
+        console.error('🕵️‍♂️ ERROR DETALLADO DE MP:', err);
+        this.toastr.error('Falló la conexión con la pasarela de pagos.', 'Error');
+      }
+    });
   }
 
   // --- LÓGICA DEL MODAL DE CANCELACIÓN ---
   abrirModalCancelacion(reserva: ReservaListaDTO): void {
     this.reservaACancelar = reserva.id;
-    this.estadoPagoACancelar = reserva.estadoPago; // <--- GUARDAMOS EL ESTADO DE PAGO AQUÍ
+    this.estadoPagoACancelar = reserva.estadoPago; 
 
     const fechaReserva = new Date(reserva.fechaHora);
     const ahora = new Date();
@@ -154,7 +178,7 @@ export class HistorialReservasComponent implements OnInit {
 
   cerrarModal(): void {
     this.reservaACancelar = null;
-    this.estadoPagoACancelar = ''; // <--- Limpiamos la variable al cerrar
+    this.estadoPagoACancelar = ''; 
   }
 
   actualizarSeleccion(event: any): void {
@@ -186,4 +210,5 @@ export class HistorialReservasComponent implements OnInit {
     if (this.toastTimeout) clearTimeout(this.toastTimeout);
     this.toastTimeout = setTimeout(() => { this.toastVisible = false; }, 3500);
   }
+  
 }
