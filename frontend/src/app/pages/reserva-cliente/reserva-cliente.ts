@@ -1,4 +1,3 @@
-// --- IMPORTACIONES ---
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -27,7 +26,6 @@ import { Router } from '@angular/router';
 })
 export class ReservaClienteComponent implements OnInit {
   
-  // --- VARIABLES DE ESTADO ---
   reserva = { turnoId: '' };
   actividadSeleccionadaId = '';
   listaActividades: any[] = [];
@@ -37,7 +35,6 @@ export class ReservaClienteComponent implements OnInit {
   cargando: boolean = false; // La usamos para bloquear el botón de pago
   mostrarModalReserva: boolean = false;
 
-  // --- CONSTRUCTOR ---
   constructor(
     private reservaService: ReservaService,
     private pagoService: PagoService, 
@@ -60,7 +57,6 @@ export class ReservaClienteComponent implements OnInit {
     });
   }
 
-  // --- LÓGICA DE INTERFAZ ---
   onActividadChange() {
     this.reserva.turnoId = ''; 
     this.turnosFiltrados = [];
@@ -128,11 +124,9 @@ export class ReservaClienteComponent implements OnInit {
 
   filtroFechasDisponibles = (d: Date | null): boolean => {
     const fechaCalendario = d || new Date();
-
     if (!this.turnosFiltrados || this.turnosFiltrados.length === 0) {
       return false; 
     }
-
     return this.turnosFiltrados.some(turno => {
       const fechaTurno = this.parsearFecha(turno.fechaHora);
       return fechaTurno.getFullYear() === fechaCalendario.getFullYear() &&
@@ -162,11 +156,9 @@ export class ReservaClienteComponent implements OnInit {
           
           this.pagoService.generarLinkPago(idGenerado).subscribe({
             next: (respuestaMP: any) => {
-              // Obtenemos el link de pago que armó tu Java
               const linkDePago = respuestaMP.initPoint; 
-              
               if (linkDePago) {
-                window.location.href = linkDePago; // Salto directo a MP
+                window.location.href = linkDePago; 
               } else {
                 this.cargando = false;
                 this.toastr.error('Mercado Pago no generó el enlace de pago.', 'Error');
@@ -184,7 +176,7 @@ export class ReservaClienteComponent implements OnInit {
         }
       },
       error: (err) => {
-        this.cargando = false; // Desbloqueamos si hay error
+        this.cargando = false; 
         let mensajeError = 'Hubo un problema al procesar la reserva.';
         
         if (err.error && typeof err.error === 'string') {
@@ -201,14 +193,17 @@ export class ReservaClienteComponent implements OnInit {
     });
   }
 
-  // --- LISTA DE ESPERA ---
-  ingresarListaEspera() {
+  // Se ejecuta de inmediato al tocar el botón amarillo si el turno no tiene cupos
+  ingresarListaEsperaDirecto(turno: any) {
     const token = localStorage.getItem('token_endereza2');
     
     if (!token || token === 'null' || token === 'undefined') {
       this.toastr.error('Debes iniciar sesión para anotarte en la lista de espera.', 'Sesión Requerida');
       return;
     }
+
+    // Seteamos temporalmente el ID del turno sin cupo
+    this.reserva.turnoId = turno.id;
 
     this.reservaService.ingresarListaEspera(this.reserva).subscribe({
       next: (respuesta: any) => {
@@ -231,11 +226,5 @@ export class ReservaClienteComponent implements OnInit {
 
   cerrarModal() {
     this.mostrarModalReserva = false;
-  }
-
-  ingresarListaEsperaDirecto(turno: any) {
-    this.turnoSeleccionado = turno;
-    this.reserva.turnoId = turno.id;
-    this.ingresarListaEspera(); // Llamamos a tu función actual
   }
 }

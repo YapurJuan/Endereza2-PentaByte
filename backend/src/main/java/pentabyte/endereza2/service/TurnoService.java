@@ -1,11 +1,11 @@
 package pentabyte.endereza2.service;
 
-
 import org.springframework.stereotype.Service;
 
 import pentabyte.endereza2.entity.Turno;
 import pentabyte.endereza2.repository.TurnoRepository;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.time.LocalDateTime;
@@ -37,6 +37,7 @@ import pentabyte.endereza2.service.EmailService;
 
 import pentabyte.endereza2.exception.EncargadoOcupadoException;
 import pentabyte.endereza2.exception.SalaOcupadaException;
+import pentabyte.endereza2.exception.ActividadNoEncontradaException;
 import pentabyte.endereza2.exception.CupoInvalidoException;
 import pentabyte.endereza2.exception.TurnoNoEncontradoException;
 
@@ -51,19 +52,21 @@ public class TurnoService {
 	private final EmailService emailService;
 	private final ReembolsoRepository reembolsoRepository;
 
-	 @Autowired
-     public TurnoService(TurnoRepository turnoRepository, SalaRepository salaRepository, PersonaRepository personaRepository,
-	    		ActividadRepository actividadRepository, ReservaRepository reservaRepository,
-	    		EmailService emailService, ReembolsoRepository reembolsoRepository) {
-         this.turnoRepository = turnoRepository;
-         this.salaRepository = salaRepository;
-         this.personaRepository = personaRepository;
-         this.actividadRepository = actividadRepository;
-         this.reservaRepository = reservaRepository;
-         this.emailService = emailService;
-         this.reembolsoRepository = reembolsoRepository;
-     }
-
+	@Autowired
+    public TurnoService(TurnoRepository turnoRepository, SalaRepository salaRepository, 
+    		PersonaRepository personaRepository, ActividadRepository actividadRepository,
+    		ReservaRepository reservaRepository, EmailService emailService, 
+    		ReembolsoRepository reembolsoRepository) {
+        this.turnoRepository = turnoRepository;
+        this.salaRepository = salaRepository;
+        this.personaRepository = personaRepository;
+        this.actividadRepository = actividadRepository;
+		this.reservaRepository = reservaRepository;
+		this.emailService = emailService;
+		this.reembolsoRepository = reembolsoRepository;
+    }
+	
+	
     public Turno buscarPorId(Long idTurno) {
 
         return turnoRepository.findById(idTurno)
@@ -81,11 +84,25 @@ public class TurnoService {
         Persona nuevoEncargado = personaRepository.findById(dto.getEncargadoId())
                 .orElseThrow(() -> new RuntimeException("Encargado no encontrado"));
         Actividad nuevaActividad = actividadRepository.findById(dto.getActividadId())
-                .orElseThrow(() -> new RuntimeException("Actividad no encontrada"));
+                .orElseThrow(() -> new ActividadNoEncontradaException("Actividad no encontrada"));
+        
+        if(nuevaActividad != turno.getActividad()) {
+        	throw new RuntimeException("No se puede modificar la actividad a la que corresponde un turno");
+        }
+        
         Sala nuevaSala = salaRepository.findById(dto.getSalaId())
                 .orElseThrow(() -> new RuntimeException("Sala no encontrada"));
         
-        turno.setActividad(nuevaActividad);
+        Long reservasHechas = this.reservaRepository.countByTurnoIdAndActivoTrue(id);
+        
+        if(dto.getCupo() < reservasHechas) {
+        	throw new RuntimeException("No se puede modificar el turno. El nuevo cupo es menor a la cantidad de reservas ya realizadas para el turno");
+        }
+        
+        boolean cambioEncargado = !nuevoEncargado.getId().equals(turno.getEncargado().getId());
+        boolean cambioSala = !nuevaSala.getId().equals(turno.getSala().getId());
+        boolean cambioFechaHora = !dto.getFechaHora().equals(turno.getFechaHora());
+        
         turno.setEncargado(nuevoEncargado);
         turno.setSala(nuevaSala);
         turno.setCupo(dto.getCupo());
@@ -94,7 +111,26 @@ public class TurnoService {
         // Lo desvinculamos de su grupo recurrente para que sea una excepción independiente
         turno.setGroupId(null);
         
-        this.validarYGuardar(turno, "modificar");
+        boolean cambio = this.validarYGuardar(turno, "modificar");
+        
+        if(cambio) {
+        	// trae de la BBDD las reservas hechas para el turno a eliminar
+        	List<Reserva> reservas = reservaRepository.findByTurnoId(turno.getId());
+        	
+        	// envia un email para cada reserva de la lista
+        	for (Reserva r : reservas) {
+        		//Despachamos el mail al cliente mediante Mailtrap
+    	        // Como tu EmailService ya evalúa internamente r.getEstadoPago(), 
+    	        // el texto del reembolso se acopla solo de forma automática.
+    	        try {
+    	            this.emailService.notificarModificacionTurno(cambioEncargado, cambioSala,cambioFechaHora, r, turno);
+    	        } catch (Exception e) {
+    	            // Capturamos cualquier error de envío para evitar que un problema de Mailtrap 
+    	            // nos tire abajo la transacción de la base de datos (Rollback)
+    	            System.err.println("Error al enviar email de cancelación para la reserva ID: " + r.getId() + " - " + e.getMessage());
+    	        }
+        	}
+        }
         
         return turno;
    	}
@@ -102,11 +138,9 @@ public class TurnoService {
     @Transactional
     @PreAuthorize("hasAuthority('ROL_ADMIN')")
     public void modificarRecurrentes(Long id, TurnoDTO dto) {
-        // 1. Buscamos el turno base que sirve de referencia
         Turno turnoBase = turnoRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Turno no encontrado con ID: " + id));
 
-        // Si por alguna razón el turno no tiene groupId (ej. registros viejos en la BD)
         if (turnoBase.getGroupId() == null) {
             turnoBase.setGroupId(java.util.UUID.randomUUID().toString());
             turnoRepository.save(turnoBase);
@@ -114,32 +148,69 @@ public class TurnoService {
 
         LocalDateTime fechaOriginal = turnoBase.getFechaHora();
 
-        // 2. Buscamos directamente por el groupId. Ya no dependemos de filtros manuales de sala, hora o día
-         List<Turno> ocurrencias = turnoRepository.findByGroupIdAndActivoTrueAndFechaHoraAfterOrderByFechaHoraAsc(
+        List<Turno> ocurrencias = turnoRepository.findByGroupIdAndActivoTrueAndFechaHoraAfterOrderByFechaHoraAsc(
                 turnoBase.getGroupId(), fechaOriginal.minusSeconds(1));
 
-        // 3. Cargamos las nuevas entidades
         Persona nuevoEncargado = personaRepository.findById(dto.getEncargadoId())
                 .orElseThrow(() -> new RuntimeException("Encargado no encontrado"));
         Actividad nuevaActividad = actividadRepository.findById(dto.getActividadId())
                 .orElseThrow(() -> new RuntimeException("Actividad no encontrada"));
+        
+        // Corregido a .getId().equals() por seguridad de JPA proxies
+        if (!nuevaActividad.getId().equals(turnoBase.getActividad().getId())) {
+            throw new RuntimeException("No se puede modificar la actividad a la que corresponde un turno");
+        }
+        
         Sala nuevaSala = salaRepository.findById(dto.getSalaId())
                 .orElseThrow(() -> new RuntimeException("Sala no encontrada"));
+        
+        Long reservasHechas = this.reservaRepository.countByTurnoIdAndActivoTrue(id);
+        
+        if(dto.getCupo() < reservasHechas) {
+        	throw new RuntimeException("No se puede modificar el turno. El nuevo cupo es menor a la cantidad de reservas ya realizadas para el turno");
+        }
 
-        // 4. Calculamos el desplazamiento de tiempo (Soporta cambios de hora, minutos y de día de la semana)
         Duration diferenciaTiempo = Duration.between(fechaOriginal, dto.getFechaHora());
+        
+        boolean cambioEncargado = !nuevoEncargado.getId().equals(turnoBase.getEncargado().getId());
+        boolean cambioSala = !nuevaSala.getId().equals(turnoBase.getSala().getId());
+        boolean cambioFechaHora = !dto.getFechaHora().equals(turnoBase.getFechaHora());
 
-        // 5. Aplicamos los cambios a cada ocurrencia
+        // 📋 Lista temporal para acumular las reservas afectadas
+        List<Reserva> todasLasReservasAfectadas = new ArrayList<>();
+
+        // ==========================================
+        // PASO 1: PROCESAR Y VALIDAR TODO (Fase Crítica de BD)
+        // ==========================================
         for (Turno t : ocurrencias) {
+            // Antes de pisar el turno, nos guardamos sus reservas asociadas
+            List<Reserva> reservasDelTurno = reservaRepository.findByTurnoId(t.getId());
+            todasLasReservasAfectadas.addAll(reservasDelTurno);
+
             t.setCupo(dto.getCupo());
             t.setEncargado(nuevoEncargado);
             t.setSala(nuevaSala);
-            t.setActividad(nuevaActividad);
-
-			// Le sumamos la diferencia calculada a la fecha de cada ocurrencia
             t.setFechaHora(t.getFechaHora().plus(diferenciaTiempo));
             
-            this.validarYGuardar(t, "modificar");
+            // Si esto tira una excepción (ej: SalaOcupada), frena el bucle,
+            // salta el Rollback de la BD y NO se envió ningún mail todavía.
+            this.validarYGuardar(t, "modificar"); 
+        }
+
+        // ==========================================
+        // PASO 2: NOTIFICAR (Fase Segura)
+        // ==========================================
+        // Si el código llegó acá, significa que la BD no tiró ningún error
+        // y la transacción se va a consolidar (Commit) exitosamente al terminar el método.
+        for (Reserva r : todasLasReservasAfectadas) {
+            try {
+                // Pasamos el turno de la reserva (que ya tiene los setters con los datos nuevos)
+                this.emailService.notificarModificacionTurno(
+                    cambioEncargado, cambioSala, cambioFechaHora, r, r.getTurno()
+                );
+            } catch (Exception e) {
+                System.err.println("Error al enviar email de modificación recurrente para reserva ID: " + r.getId() + " - " + e.getMessage());
+            }
         }
     }
 
@@ -161,17 +232,28 @@ public class TurnoService {
         // 2. Buscamos directamente por el groupId. Ya no dependemos de filtros manuales de sala, hora o día
         List<Turno> ocurrencias = turnoRepository.findByGroupIdAndActivoTrueAndFechaHoraAfterOrderByFechaHoraAsc(
                 turnoBase.getGroupId(), fechaOriginal.minusSeconds(1));
-
+        
+        // lista para acumular reservas por si hay rollback de la transaccion
+        List<Reserva> todasReservas = new ArrayList<Reserva>();
 		// 3. Eliminamos cada ocurrencia
         for (Turno t : ocurrencias) {
-            this.eliminarOcurrencia(t.getId());
+        	// Ejecutamos la lógica de negocio y acumulamos las reservas afectadas
+        	List<Reserva> reservasAfectadas = this.procesarEliminacionOcurrencia(t.getId());
+        	todasReservas.addAll(reservasAfectadas);
+        }
+        
+        // Si llegó acá, la BD ya está lista para hacer el Commit y no va a fallar.
+        for (Reserva r : todasReservas) {
+            try {
+                this.emailService.notificarEliminacionTurno(r);
+            } catch (Exception e) {
+                System.err.println("Error al enviar email de cancelación para la reserva ID: " + r.getId() + " - " + e.getMessage());
+            }
         }
 	}
     
-    @Transactional
-    @PreAuthorize("hasAuthority('ROL_ADMIN')")
-    public void eliminarOcurrencia(Long id){
-    	// busco si el turno existe
+	public List<Reserva> procesarEliminacionOcurrencia(Long id){
+		// busco si el turno existe
     	Turno ocurrencia = turnoRepository.findById(id)
     			.orElseThrow(() -> new TurnoNoEncontradoException("Turno no encontrado con ID: " + id));
     	
@@ -201,6 +283,28 @@ public class TurnoService {
 		// hago borrado logico
 		ocurrencia.setActivo(false);
     	turnoRepository.save(ocurrencia);
+    	
+    	return reservas;
+	}
+	
+    @Transactional
+    @PreAuthorize("hasAuthority('ROL_ADMIN')")
+    public void eliminarOcurrencia(Long id){
+    	List<Reserva> reservasAfectadas = this.procesarEliminacionOcurrencia(id);
+    	
+    	for(Reserva r : reservasAfectadas) {
+			
+			//Despachamos el mail al cliente mediante Mailtrap
+	        // Como tu EmailService ya evalúa internamente r.getEstadoPago(), 
+	        // el texto del reembolso se acopla solo de forma automática.
+	        try {
+	            this.emailService.notificarEliminacionTurno(r);
+	        } catch (Exception e) {
+	            // Capturamos cualquier error de envío para evitar que un problema de Mailtrap 
+	            // nos tire abajo la transacción de la base de datos (Rollback)
+	            System.err.println("Error al enviar email de cancelación para la reserva ID: " + r.getId() + " - " + e.getMessage());
+	        }
+    	}
     }
     
     @Transactional
@@ -254,7 +358,7 @@ public class TurnoService {
     	return turnoBase;
     }
     
-    private void validarYGuardar(Turno turno, String op) {
+    private boolean validarYGuardar(Turno turno, String op) {
     	List<Turno> busqueda = turnoRepository.findByFechaHoraAndActivoTrue(turno.getFechaHora());
     	
     	if(!busqueda.isEmpty()) {
@@ -276,6 +380,7 @@ public class TurnoService {
 		}
     	
     	turnoRepository.save(turno);
+    	return true;
     }
 
     public TurnoDTO findTurnoById(Long id) {
@@ -295,11 +400,9 @@ public class TurnoService {
 
         // 3. Convertimos a DTO y calculamos los cupos reales
         return turnos.stream().map(turno -> {
-            // Contamos cuántas reservas existen para este turno
-            long ocupados = reservaRepository.countByTurnoIdAndActivoTrue(turno.getId());
-
-            // Calculamos la disponibilidad real
-            int disponibles = turno.getCupo() - (int) ocupados;
+            
+            long cuposUsados = reservaRepository.countByTurnoIdAndActivoTrueAndPendienteFalse(turno.getId());
+            int disponibles = turno.getCupo() - (int) cuposUsados;
 
             // Creamos el DTO
             TurnoDTO dto = TurnoDTO.fromEntity(turno);

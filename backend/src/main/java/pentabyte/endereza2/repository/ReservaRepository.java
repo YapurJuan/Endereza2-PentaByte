@@ -18,6 +18,7 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
     boolean existsByTurnoIdAndClienteIdAndActivoTrue(Long turnoId, Long clienteId);
 
     // 2. Contar solo los cupos que están REALMENTE ocupados (Baja Lógica)
+    long countByTurnoIdAndPendienteTrue(Long turnoId);
     long countByTurnoIdAndActivoTrue(Long turnoId);
 
     boolean existsByActivoTrueAndTurnoIdAndClienteId(Long turnoId, Long clienteId);

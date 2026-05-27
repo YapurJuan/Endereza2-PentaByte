@@ -13,11 +13,12 @@
         <select 
           id="actividad" 
           [(ngModel)]="actividadSeleccionadaId" 
+          name="actividadSeleccionadaId"
           (change)="onActividadChange()"
           class="form-control"
         >
           <option value="" disabled selected>Elige una actividad...</option>
-          <option *ngFor="let act of listaActividades" [ngValue]="act.id">
+          <option *ngFor="let act of listaActividades" [value]="act.id">
             {{ act.nombre }}
           </option>
         </select>
@@ -45,7 +46,9 @@
         <label>3. Turnos Disponibles</label>
         
         <div class="lista-turnos">
-          <div *ngFor="let turno of turnosDelDia" class="turno-card-item">
+          <div *ngFor="let turno of turnosDelDia" 
+               class="turno-card-item" 
+               [ngClass]="{'border-blue-500 bg-blue-50/50': turnoSeleccionado?.id === turno.id}">
             
             <div class="turno-info">
               <span class="turno-dia">{{ turno.fechaTexto }}</span>
@@ -63,11 +66,11 @@
                 class="btn-principal btn-sm"
                 (click)="abrirModal(turno)"
               >
-                Reservar
+                {{ turnoSeleccionado?.id === turno.id ? 'Seleccionado ✓' : 'Seleccionar' }}
               </button>
 
               <button 
-                *ngIf="turno.cupo === 0"
+                *ngIf="turno.cupo <= 0"
                 type="button" 
                 class="btn-secundario btn-sm"
                 (click)="ingresarListaEsperaDirecto(turno)"
