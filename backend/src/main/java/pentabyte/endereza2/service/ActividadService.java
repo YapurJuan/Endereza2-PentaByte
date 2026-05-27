@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import pentabyte.endereza2.dto.ActividadDTO;
 import pentabyte.endereza2.entity.Actividad;
+import pentabyte.endereza2.entity.Turno;
 import pentabyte.endereza2.exception.ActividadExistenteException;
 import pentabyte.endereza2.exception.ActividadNoEncontradaException; // Import the new exception
 import pentabyte.endereza2.exception.CostoSuscripcionInvalidoException;
@@ -24,11 +25,14 @@ public class ActividadService {
 
 	private final ActividadRepository actividadRepository;
 	private final TurnoRepository turnoRepository; // 1. INYECTAR EL REPOSITORIO DE TURNOS
+	private final TurnoService turnoService;
 
-	
-	public ActividadService(ActividadRepository actividadRepository, TurnoRepository turnoRepository) {
+
+	public ActividadService(ActividadRepository actividadRepository, TurnoRepository turnoRepository,
+	                        TurnoService turnoService) {
 		this.turnoRepository = turnoRepository; // 2. ASIGNARLO EN EL CONSTRUCTOR
 		this.actividadRepository = actividadRepository;
+		this.turnoService = turnoService;
 	}
 
 	public List<ActividadDTO> listarTodas() {
@@ -93,6 +97,10 @@ public class ActividadService {
 		actividadRepository.save(actividad);
 
 		// 3. Borrado lógico en cascada de todos sus turnos asociados
-		turnoRepository.desactivarTurnosPorActividadId(id);
+		List<Turno> turnos = turnoRepository.findByActividadIdAndActivoTrue(id);
+
+		for(Turno t : turnos) {
+			this.turnoService.eliminarOcurrencia(t.getId());
+		}
 	}
 }

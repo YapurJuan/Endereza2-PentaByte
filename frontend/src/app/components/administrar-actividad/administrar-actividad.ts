@@ -3,6 +3,7 @@ import { ActividadService } from '../../services/actividad.service';
 import { Observable } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { ToastrService } from 'ngx-toastr';
 
 @Component({
   selector: 'app-administrar-actividad',
@@ -25,6 +26,7 @@ export class AdministrarActividad {
 
   constructor(
     private actividadService : ActividadService,
+    private toastr: ToastrService,
     private fb: FormBuilder
   ){
     // Inicializamos el formulario de edición con sus validaciones
@@ -62,7 +64,7 @@ export class AdministrarActividad {
           this.cerrarModalEliminar();
           this.cargarActividades(); // Recargamos la lista automáticamente
         },
-        error: (err) => console.error('Error al eliminar:', err)
+        error: (err) => this.toastr.error(err.error?.message ,'Error')
       });
     }
   }
@@ -93,7 +95,7 @@ export class AdministrarActividad {
           this.cerrarModalEditar();
           this.cargarActividades(); // Refrescamos la vista con los nuevos datos
         },
-        error: (err) => console.error('Error al actualizar:', err)
+        error: (err) => this.toastr.error(err.error?.message ,'Error')
       });
     }
   }
