@@ -2,24 +2,23 @@
   <div class="reserva-card">
     
     <div class="reserva-header">
-      <h2>Nueva Reserva</h2>
-      <p>Selecciona tu actividad y el horario preferido.</p>
+      <h2>Realizar Reserva</h2>
+      <p>Selecciona tu actividad, fecha y horario preferido.</p>
     </div>
 
-    <form class="reserva-form">
+    <div class="reserva-form">
       
       <div class="form-group">
         <label for="actividad">1. Actividad</label>
         <select 
           id="actividad" 
-          name="actividad" 
           [(ngModel)]="actividadSeleccionadaId" 
+          name="actividadSeleccionadaId"
           (change)="onActividadChange()"
-          required
           class="form-control"
         >
           <option value="" disabled selected>Elige una actividad...</option>
-          <option *ngFor="let act of listaActividades" [ngValue]="act.id">
+          <option *ngFor="let act of listaActividades" [value]="act.id">
             {{ act.nombre }}
           </option>
         </select>
@@ -44,76 +43,94 @@
       </div>
 
       <div class="form-group" *ngIf="turnosDelDia && turnosDelDia.length > 0">
-        <label>3. Horarios Disponibles</label>
+        <label>3. Turnos Disponibles</label>
         
-        <div class="horarios-grid">
-          <button 
-            *ngFor="let turno of turnosDelDia"
-            type="button"
-            (click)="seleccionarTurno(turno)"
-            class="btn-horario"
-            [class.activo]="turno === turnoSeleccionado"
-          >
-            {{ turno.horaFormateada || turno.fechaHora }} 
-          </button>
+        <div class="lista-turnos">
+          <div *ngFor="let turno of turnosDelDia" 
+               class="turno-card-item" 
+               [ngClass]="{'border-blue-500 bg-blue-50/50': turnoSeleccionado?.id === turno.id}">
+            
+            <div class="turno-info">
+              <span class="turno-dia">{{ turno.fechaTexto }}</span>
+              <span class="turno-hora">{{ turno.horaFormateada }} hs</span>
+              
+              <span class="turno-cupo" [ngClass]="{'sin-cupo': turno.cupo === 0}">
+                {{ turno.cupo > 0 ? 'Cupos disponibles: ' + turno.cupo : 'Sin cupos disponibles' }}
+              </span>
+            </div>
+
+            <div class="turno-accion">
+              <button 
+                *ngIf="turno.cupo > 0"
+                type="button" 
+                class="btn-principal btn-sm"
+                (click)="abrirModal(turno)"
+              >
+                Reservar
+              </button>
+
+              <button 
+                *ngIf="turno.cupo <= 0"
+                type="button" 
+                class="btn-secundario btn-sm"
+                (click)="ingresarListaEsperaDirecto(turno)"
+              >
+                Ingresar a Lista de Espera
+              </button>
+            </div>
+
+          </div>
         </div>
       </div>
 
-      <div class="mensaje-vacio" *ngIf="turnosDelDia && turnosDelDia.length === 0">
+      <div class="mensaje-vacio" *ngIf="turnosDelDia && turnosDelDia.length === 0 && actividadSeleccionadaId">
         <p>No hay turnos para esta fecha.</p>
       </div>
 
-      <div class="mt-6 border-t border-gray-200 pt-6" *ngIf="turnoSeleccionado">
+    </div>
+  </div>
+</div>
+
+<div *ngIf="mostrarModalReserva" class="modal-overlay">
+  <div class="modal-container">
+    
+    <div class="modal-header">
+      <h3>Confirmar Reserva</h3>
+      <button type="button" class="modal-close" (click)="cerrarModal()">&times;</button>
+    </div>
+
+    <div class="modal-body">
+      
+      <div class="modal-resumen">
+        <p>Estás por agendar tu turno para el día:</p>
+        <p class="modal-fecha-resaltada">
+          {{ turnoSeleccionado?.fechaHora | date:'EEEE dd/MM/yyyy' }} a las {{ turnoSeleccionado?.fechaHora | date:'HH:mm' }} hs
+        </p>
+      </div>
+
+      <p class="modal-texto-pregunta">¿Cómo deseas proceder con tu reserva?</p>
+
+      <div class="modal-acciones">
         
-        <div class="flex flex-col gap-4">
-          
-          <button 
-            type="button" 
-            (click)="onSubmit(false)"
-            [disabled]="cargando"
-            class="w-full bg-white text-blue-600 border border-blue-600 hover:bg-blue-50 font-semibold py-2.5 px-4 rounded-lg transition-colors duration-200 disabled:opacity-50"
-          >
-            Solo Reservar
-          </button>
-          
-          <button 
-            type="button" 
-            (click)="onSubmit(true)"
-            [disabled]="cargando"
-            class="w-full bg-blue-600 text-white hover:bg-blue-700 font-semibold py-2.5 px-4 rounded-lg transition-colors duration-200 shadow-sm disabled:opacity-50 flex justify-center items-center gap-2"
-          >
-            <span *ngIf="!cargando">Confirmar y Pagar</span>
-            <span *ngIf="cargando">Redirigiendo a Mercado Pago... ⏳</span>
-          </button>
+        <button 
+          type="button" 
+          class="btn-principal" 
+          (click)="onSubmit(true)"
+        >
+          Confirmar y Pagar
+        </button>
 
-          </div>
-
-        <div *ngIf="turnoSeleccionado.cuposDisponibles !== undefined && turnoSeleccionado.cuposDisponibles <= 0" class="flex flex-col gap-4 mt-4">
-          <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-md">
-            <div class="flex">
-              <div class="ml-3">
-                <p class="text-sm text-amber-800 font-bold">
-                  ¡Horario completo!
-                </p>
-                <p class="text-sm text-amber-700 mt-1">
-                  Este turno ya no tiene cupos, pero podés anotarte en la lista de espera. Te avisaremos automáticamente si alguien cancela.
-                </p>
-              </div>
-            </div>
-          </div>
-          
-          <button 
-            type="button" 
-            (click)="ingresarListaEspera()"
-            [disabled]="cargando"
-            class="w-full bg-amber-500 text-white hover:bg-amber-600 font-semibold py-2.5 px-4 rounded-lg transition-colors duration-200 shadow-sm disabled:opacity-50"
-          >
-            Ingresar a Lista de Espera
-          </button>
-        </div>
+        <button 
+          type="button" 
+          class="btn-secundario" 
+          (click)="onSubmit(false)"
+        >
+          Solo Reservar
+        </button>
 
       </div>
 
-    </form>
+    </div>
+
   </div>
 </div>

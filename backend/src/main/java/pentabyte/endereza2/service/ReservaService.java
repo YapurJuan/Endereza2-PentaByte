@@ -34,6 +34,7 @@ import pentabyte.endereza2.enums.EstadoListaEspera;
 import pentabyte.endereza2.enums.EstadoPago;
 import pentabyte.endereza2.enums.TipoReembolso;
 
+import pentabyte.endereza2.repository.ActividadRepository;
 import pentabyte.endereza2.repository.CancelacionRepository;
 import pentabyte.endereza2.repository.ClienteRepository;
 import pentabyte.endereza2.repository.ListaEsperaRepository;
@@ -41,31 +42,43 @@ import pentabyte.endereza2.repository.PenalizacionRepository;
 import pentabyte.endereza2.repository.PersonaRepository;
 import pentabyte.endereza2.repository.ReembolsoRepository;
 import pentabyte.endereza2.repository.ReservaRepository;
+import pentabyte.endereza2.repository.SalaRepository;
 import pentabyte.endereza2.repository.SuscripcionRepository;
 import pentabyte.endereza2.repository.TurnoRepository;
 
+import pentabyte.endereza2.service.EmailService;
+
 @Service
 public class ReservaService {
-
+    private final ReservaRepository reservaRepository;
+    private final TurnoRepository turnoRepository;
+    private final ClienteRepository clienteRepository;
+    private final PersonaRepository personaRepository;
+    private final ReembolsoRepository reembolsoRepository;
+    private final PenalizacionRepository penalizacionRepository;
+    private final SuscripcionRepository suscripcionRepository;
+    private final CancelacionRepository cancelacionRepository;
+    private final ListaEsperaRepository listaEsperaRepository;
+    private final EmailService emailService;
+    
     @Autowired
-    private ReservaRepository reservaRepository;
-    @Autowired
-    private TurnoRepository turnoRepository;
-    @Autowired
-    private ClienteRepository clienteRepository;
-    @Autowired
-    private PersonaRepository personaRepository;
-
-    @Autowired
-    private ReembolsoRepository reembolsoRepository;
-    @Autowired
-    private PenalizacionRepository penalizacionRepository;
-    @Autowired
-    private SuscripcionRepository suscripcionRepository;
-    @Autowired
-    private CancelacionRepository cancelacionRepository;
-    @Autowired
-    private ListaEsperaRepository listaEsperaRepository;
+    public ReservaService(ReservaRepository reservaRepository, TurnoRepository turnoRepository, 
+    		ClienteRepository clienteRepository, PersonaRepository personaRepository, 
+    		ReembolsoRepository reembolsoRepository, PenalizacionRepository penalizacionRepository,
+    		SuscripcionRepository suscripcionRepository, CancelacionRepository cancelacionRepository, 
+    		ListaEsperaRepository listaEsperaRepository, EmailService emailService
+    		) {
+		this.reservaRepository = reservaRepository;
+        this.turnoRepository = turnoRepository;
+        this.clienteRepository = clienteRepository;
+        this.personaRepository = personaRepository;
+		this.reembolsoRepository = reembolsoRepository;
+        this.penalizacionRepository = penalizacionRepository;
+        this.suscripcionRepository = suscripcionRepository;
+        this.cancelacionRepository = cancelacionRepository;
+        this.listaEsperaRepository = listaEsperaRepository;
+		this.emailService = emailService;
+    }
 
     // =================================================================================
     // 1. CREACIÓN DE RESERVA INDIVIDUAL (Fusionado: Seguridad + MercadoPago)
@@ -249,6 +262,7 @@ public class ReservaService {
     // =================================================================================
     // 3. OBTENER DETALLE (El de tu compañero, es más seguro)
     // =================================================================================
+    @Transactional(readOnly = true)
     public ReservaDetalleDTO obtenerDetalleReserva(Long id, String dni) {
         Reserva reserva = reservaRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Reserva no encontrada con ID: " + id));
@@ -324,6 +338,7 @@ public class ReservaService {
             } else if (TipoReembolso.DINERO == tipo) {
                 reembolso.setTipoReembolso(TipoReembolso.DINERO);
                 mensajeRespuesta = "Cancelación registrada con éxito. Tu solicitud de reembolso monetario quedó pendiente de aprobación.";
+                this.emailService.notificarReembolsoDineroReserva(reserva);
             } else {
                 reembolso.setTipoReembolso(TipoReembolso.SIN_REEMBOLSO);
                 mensajeRespuesta = "Cancelación registrada con éxito. No se otorgará ninguna devolución monetaria";
@@ -356,7 +371,7 @@ public class ReservaService {
     public void gestionarListaEsperaOCupo(Turno turno) {
         long cuposUsados = reservaRepository.countByTurnoIdAndActivoTrue(turno.getId());
 
-        if (cuposUsados == turno.getCupo()) {
+        if (cuposUsados < turno.getCupo()) {
             Optional<ListaEspera> proximoEnEspera = listaEsperaRepository
                     .findFirstByTurnoIdAndEstadoOrderByFechaHoraAsc(turno.getId(), EstadoListaEspera.PENDIENTE);
 
@@ -366,7 +381,9 @@ public class ReservaService {
 
                 // Llama al método unificado. Ignoramos el Map que retorna porque acá es automático.
                 crearReservaYCobrar(turno, clienteAsignado);
-
+                
+                this.emailService.notificarListaEspera(clienteAsignado, turno);
+                
                 espera.setEstado(EstadoListaEspera.ASIGNADO);
                 listaEsperaRepository.save(espera);
             }
@@ -407,25 +424,25 @@ public class ReservaService {
         return GenericResponseDTO.success("Se agregó correctamente a lista de espera.");
     }
 
-
+    @Transactional(readOnly = true)
     public List<ReservaPendiente> getReservas(String dni) throws Exception {
         // 1. Buscamos a la persona y validamos
-            Persona persona = personaRepository.findByDni(dni).orElse(null);        
-            if (persona == null) {
-                throw new Exception("No existe una persona con ese DNI");
-            }
+        Persona persona = personaRepository.findByDni(dni).orElse(null);
+        if (persona == null) {
+            throw new EntityNotFoundException("No existe una persona con ese DNI");
+        }
 
         // 2. Buscamos al cliente y validamos
         Cliente cliente = clienteRepository.findByPersona(persona);
         if (cliente == null) {
-            throw new Exception("La persona existe pero no está registrada como cliente");
+            throw new RuntimeException("La persona existe pero no está registrada como cliente");
         }
 
         // 3. Buscamos las reservas (Corregido el error de tipeo AreservaRepository)
         List<Reserva> reservas = reservaRepository.findByClienteAndEstadoPago(cliente, EstadoPago.NO_PAGO);
         
         if (reservas.isEmpty()) {
-            throw new Exception("El cliente no tiene reservas pendientes de pago");
+            throw new RuntimeException("El cliente no tiene reservas pendientes de pago");
         }
 
         // 4. Transformamos la lista de Entidades a DTOs para evitar el bucle infinito
@@ -443,6 +460,7 @@ public class ReservaService {
         }).toList(); // .toList() funciona perfecto en Java 17
     }
 
+    @Transactional(readOnly = true)
     public List<ReservaDetalleDTO> obtenerMisReservas(String dni) {
         Cliente cliente = clienteRepository.findByPersonaDni(dni)
                 .orElseThrow(() -> new RuntimeException("Cliente no encontrado"));

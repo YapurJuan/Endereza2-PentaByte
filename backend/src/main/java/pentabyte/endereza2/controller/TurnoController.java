@@ -60,20 +60,13 @@ public class TurnoController {
         turnoService.eliminarOcurrencia(id);
         return ResponseEntity.ok(Map.of("mensaje", "Turno eliminado con éxito."));
     }
-      
-    @PreAuthorize("hasAuthority('ROL_CLIENTE')")
+
+    // Cambiamos a @RequestParam para que coincida con ReservaService y sea más estándar para filtros
     @GetMapping("/disponibles")
     public ResponseEntity<List<TurnoDTO>> obtenerTurnosDisponibles(@RequestParam Long actividadId) {
-        LocalDateTime ahora = LocalDateTime.now();
-        
-        List<TurnoDTO> turnos = turnoRepository.findByActividadIdAndActivoTrueAndFechaHoraAfterOrderByFechaHoraAsc(actividadId, ahora)
-                .stream()
-                .map(t -> {
-                    long reservasActivas = reservaRepository.countByTurnoIdAndActivoTrue(t.getId());
-                    return TurnoDTO.fromEntity(t, reservasActivas);
-                })
-                .toList();
-        
+
+        List<TurnoDTO> turnos = turnoService.obtenerTurnosDisponiblesParaAngular(actividadId);
+
         return ResponseEntity.ok(turnos);
     }
     

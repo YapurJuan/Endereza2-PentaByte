@@ -1,4 +1,3 @@
-// --- IMPORTACIONES ---
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -27,7 +26,6 @@ import { Router } from '@angular/router';
 })
 export class ReservaClienteComponent implements OnInit {
   
-  // --- VARIABLES DE ESTADO ---
   reserva = { turnoId: '' };
   actividadSeleccionadaId = '';
   listaActividades: any[] = [];
@@ -35,8 +33,8 @@ export class ReservaClienteComponent implements OnInit {
   turnosDelDia: any[] = []; 
   turnoSeleccionado: any = null;
   cargando: boolean = false; // La usamos para bloquear el botón de pago
+  mostrarModalReserva: boolean = false;
 
-  // --- CONSTRUCTOR ---
   constructor(
     private reservaService: ReservaService,
     private pagoService: PagoService, 
@@ -59,7 +57,6 @@ export class ReservaClienteComponent implements OnInit {
     });
   }
 
-  // --- LÓGICA DE INTERFAZ ---
   onActividadChange() {
     this.reserva.turnoId = ''; 
     this.turnosFiltrados = [];
@@ -127,11 +124,9 @@ export class ReservaClienteComponent implements OnInit {
 
   filtroFechasDisponibles = (d: Date | null): boolean => {
     const fechaCalendario = d || new Date();
-
     if (!this.turnosFiltrados || this.turnosFiltrados.length === 0) {
       return false; 
     }
-
     return this.turnosFiltrados.some(turno => {
       const fechaTurno = this.parsearFecha(turno.fechaHora);
       return fechaTurno.getFullYear() === fechaCalendario.getFullYear() &&
@@ -161,11 +156,9 @@ export class ReservaClienteComponent implements OnInit {
           
           this.pagoService.generarLinkPago(idGenerado).subscribe({
             next: (respuestaMP: any) => {
-              // Obtenemos el link de pago que armó tu Java
               const linkDePago = respuestaMP.initPoint; 
-              
               if (linkDePago) {
-                window.location.href = linkDePago; // Salto directo a MP
+                window.location.href = linkDePago; 
               } else {
                 this.cargando = false;
                 this.toastr.error('Mercado Pago no generó el enlace de pago.', 'Error');
@@ -179,11 +172,11 @@ export class ReservaClienteComponent implements OnInit {
         } else {
           this.cargando = false;
           this.toastr.success(mensajeExito, 'Excelente');
-          this.router.navigate(['/mis-reservas']);
+          this.router.navigate(['/historial-reservas']);
         }
       },
       error: (err) => {
-        this.cargando = false; // Desbloqueamos si hay error
+        this.cargando = false; 
         let mensajeError = 'Hubo un problema al procesar la reserva.';
         
         if (err.error && typeof err.error === 'string') {
@@ -200,8 +193,8 @@ export class ReservaClienteComponent implements OnInit {
     });
   }
 
-  // --- LISTA DE ESPERA ---
-  ingresarListaEspera() {
+  // Se ejecuta de inmediato al tocar el botón amarillo si el turno no tiene cupos
+  ingresarListaEsperaDirecto(turno: any) {
     const token = localStorage.getItem('token_endereza2');
     
     if (!token || token === 'null' || token === 'undefined') {
@@ -209,16 +202,29 @@ export class ReservaClienteComponent implements OnInit {
       return;
     }
 
+    // Seteamos temporalmente el ID del turno sin cupo
+    this.reserva.turnoId = turno.id;
+
     this.reservaService.ingresarListaEspera(this.reserva).subscribe({
       next: (respuesta: any) => {
         const msj = respuesta?.mensaje || "¡Te agregamos a la lista de espera!";
         this.toastr.success(msj, 'Anotado');
-        this.router.navigate(['/mis-reservas']);
+        this.router.navigate(['/historial-reservas']);
       },
       error: (err) => {
         let msjErr = err.error?.mensaje || "No pudimos agregarte a la lista de espera.";
         this.toastr.error(msjErr, 'Error');
       }
     });
+  }
+
+  abrirModal(turno: any) {
+    this.turnoSeleccionado = turno;
+    this.reserva.turnoId = turno.id; // Aseguramos que el ID vaya al objeto de reserva
+    this.mostrarModalReserva = true;
+  }
+
+  cerrarModal() {
+    this.mostrarModalReserva = false;
   }
 }

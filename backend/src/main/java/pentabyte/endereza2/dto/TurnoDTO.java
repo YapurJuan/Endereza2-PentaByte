@@ -28,31 +28,23 @@ public class TurnoDTO {
     @NotNull(message = "El ID de la sala es obligatorio")
     private Long salaId;
 
-    // Le cambiamos el nombre para que tenga sentido con lo que guarda
-    private Integer lugaresLibres;
+	private String groupId;
 
-    private String groupId;
-    
-    // MÉTODO 1: Mantiene vivo al TurnoService y al resto de tu backend
+	private Integer cuposDisponibles;
+
+	// Método estático para convertir de Entidad a DTO fácilmente
     public static TurnoDTO fromEntity(Turno turno) {
-        return fromEntity(turno, 0L);
-    }
+		TurnoDTO dto = new TurnoDTO();
+		dto.setId(turno.getId());
+		dto.setCupo(turno.getCupo());
+		dto.setFechaHora(turno.getFechaHora());
+		dto.setEncargadoId(turno.getEncargado().getId());
+		dto.setActividadId(turno.getActividad().getId());
+		dto.setSalaId(turno.getSala().getId());
+		dto.setGroupId(turno.getGroupId());
 
-    // MÉTODO 2: El que calcula la disponibilidad en tiempo real
-    public static TurnoDTO fromEntity(Turno turno, Long reservasCalculadas) {
-        // Hacemos el cálculo seguro usando solo getCupo()
-        int reservas = reservasCalculadas != null ? reservasCalculadas.intValue() : 0;
-        int libres = turno.getCupo() - reservas;
-        
-        return new TurnoDTO(
-                turno.getId(),
-                turno.getCupo(), 
-                turno.getFechaHora(), 
-                turno.getEncargado().getId(), 
-                turno.getActividad().getId(), 
-                turno.getSala().getId(),
-                libres < 0 ? 0 : libres, // Si da negativo, clava un 0
-                turno.getGroupId()
-        );
-    }
+		// cuposDisponibles no lo seteamos acá, porque lo calcula el TurnoService luego
+
+		return dto;
+	}
 }

@@ -50,7 +50,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/clientes/registrarse").permitAll()
                         .requestMatchers("/api/dev/mock-login").permitAll()
                         .requestMatchers("/api/actividades/lista-actividades").permitAll()
-                        .requestMatchers("/api/turnos/disponibles/**").permitAll()
+                        // 🛠️ Agregamos la ruta exacta para que el permitAll funcione sin token si es necesario
+                        .requestMatchers("/api/turnos/disponibles", "/api/turnos/disponibles/**").permitAll()
                         .requestMatchers("/api/auth/**").permitAll()
                         //Solo los administradores pueden hacer POST en las actividades
                         .requestMatchers(HttpMethod.POST, "/api/actividades/**").hasAuthority("ROL_ADMIN")
@@ -63,23 +64,24 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.DELETE, "/api/turnos", "/api/turnos/**").hasAuthority("ROL_ADMIN")
                         //Pero quizás los pacientes necesitan hacer GET para ver los disponibles
                         .requestMatchers(HttpMethod.GET, "/api/turnos/**").authenticated()
-                        //Endpoint secretario
-                        .requestMatchers(HttpMethod.GET, "/api/reservas/listaReservas/**").hasAnyAuthority("ROL_SECRETARIO", "ROL_ADMIN")
-                        .requestMatchers(HttpMethod.POST, "/api/pagos/reserva/**").hasAnyAuthority("ROL_SECRETARIO", "ROL_ADMIN")
+
                         // Reglas para personas (encargados)
                         .requestMatchers(HttpMethod.GET, "/api/personas", "/api/personas/**").authenticated()
-                     // 🔓 EL WEBHOOK SIEMPRE ABIERTO (Para que Mercado Pago pueda entrar)
-                        .requestMatchers("/api/pagos/webhook").permitAll() 
+                        
+                        // Endpoint secretario / admin para ver reservas de otros
+                        .requestMatchers(HttpMethod.GET, "/api/reservas/listaReservas/**").hasAnyAuthority("ROL_SECRETARIO", "ROL_ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/pagos/reserva/**").hasAnyAuthority("ROL_SECRETARIO", "ROL_ADMIN")
+                        
+                        // 🔓 EL WEBHOOK SIEMPRE ABIERTO (Para que Mercado Pago pueda entrar)
+                        .requestMatchers("/api/pagos/webhook").permitAll()
+                        .requestMatchers("/api/pagos/generar-link-pack").permitAll()
 
                         .requestMatchers("/api/reservas/pack/**").permitAll()
 
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        // 🔒 EL RESTO PROTEGIDO (Para que el usuario necesite su Token)
+                        
+                        // 🔒 EL RESTO PROTEGIDO
                         .requestMatchers("/api/pagos/**").authenticated()
-
-                        // Reglas para personas (encargados)
-                        .requestMatchers(HttpMethod.GET, "/api/personas", "/api/personas/**").authenticated()
-
                         // Aseguramos que tanto /api/salas como /api/salas/ sub-rutas funcionen
                         .requestMatchers(HttpMethod.GET, "/api/salas", "/api/salas/**").authenticated()
 

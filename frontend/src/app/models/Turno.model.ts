@@ -5,6 +5,7 @@ export interface TurnoDTO {
   id?: number;              
   fechaHora: string;        // Formato ISO: YYYY-MM-DDTHH:mm:ss
   cupo: number;
+  cuposDisponibles?: number;
   salaId: number;
   actividadId: number;
   encargadoId: number;

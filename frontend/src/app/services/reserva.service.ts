@@ -57,7 +57,7 @@ export class ReservaService {
     // 5. Metodo para cancelar mi reserva
   cancelarReserva(reservaId: number, tipoCompensacion: string): Observable<any> {
     const requestBody = {
-      reservaId: reservaId,
+      idTarget: reservaId,
       tipoCompensacion: tipoCompensacion // Puede ser 'CREDITO' o 'DINERO'
     }
     return this.http.post<any>(`${this.baseUrl}/reservas/cancelar`, requestBody);
@@ -75,7 +75,7 @@ reservarPack(turnosIds: number[]): Observable<any> {
     };
 
     // 2. Recuperamos el token
-    const token = localStorage.getItem('token'); 
+    const token = localStorage.getItem('token_endereza2'); 
     
     // 3. Armamos las cabeceras con el Token
     const headers = new HttpHeaders({
@@ -88,6 +88,24 @@ reservarPack(turnosIds: number[]): Observable<any> {
   }
   // 7. Ingresar a Lista de Espera (NUEVO)
   ingresarListaEspera(reservaData: any): Observable<any> {
-    return this.http.post<any>(`${this.baseUrl}/reservas/ingresarListaEspera`, reservaData);
+    const token = localStorage.getItem('token_endereza2'); 
+    let headers = new HttpHeaders();
+    
+    if (token && token !== 'null' && token !== 'undefined') {
+      headers = headers.set('Authorization', `Bearer ${token}`);
+    }
+    
+    // Apunta al endpoint de lista de espera en tu ReservaController
+    return this.http.post<any>(`${this.baseUrl}/reservas/ingresarListaEspera`, reservaData, { headers });
+  }
+  generarLinkPagoPack(idsReservas: number[], esSena: boolean): Observable<any> {
+    const token = localStorage.getItem('token'); 
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}` 
+    });
+
+    // Pasamos el booleano en la URL y el array en el body
+    return this.http.post<any>(`${this.baseUrl}/pagos/generar-link-pack?esSena=${esSena}`, idsReservas, { headers: headers });
   }
 }

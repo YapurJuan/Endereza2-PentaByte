@@ -18,6 +18,9 @@ public class Turno {
 
     private Integer cupo;
     private LocalDateTime fechaHora;
+
+    @Transient
+    private Integer cuposDisponibles;
     
     @JsonIgnore
     @ManyToOne

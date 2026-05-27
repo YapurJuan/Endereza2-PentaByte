@@ -21,6 +21,8 @@ import pentabyte.endereza2.dto.CancelacionRequestDTO;
 import pentabyte.endereza2.dto.ConfirmarSuscripcionDTO;
 import pentabyte.endereza2.dto.SuscripcionDraftDTO;
 import pentabyte.endereza2.dto.TurnoDosDTO;
+import pentabyte.endereza2.dto.SubsDetalles;
+
 import pentabyte.endereza2.entity.Cancelacion;
 import pentabyte.endereza2.entity.Cliente;
 import pentabyte.endereza2.entity.ListaEspera;
@@ -28,9 +30,11 @@ import pentabyte.endereza2.entity.Reembolso;
 import pentabyte.endereza2.entity.Reserva;
 import pentabyte.endereza2.entity.Suscripcion;
 import pentabyte.endereza2.entity.Turno;
+
 import pentabyte.endereza2.enums.EstadoListaEspera;
 import pentabyte.endereza2.enums.EstadoPago;
 import pentabyte.endereza2.enums.TipoReembolso;
+
 import pentabyte.endereza2.repository.CancelacionRepository;
 import pentabyte.endereza2.repository.ClienteRepository;
 import pentabyte.endereza2.repository.ListaEsperaRepository;
@@ -38,8 +42,9 @@ import pentabyte.endereza2.repository.ReembolsoRepository;
 import pentabyte.endereza2.repository.ReservaRepository;
 import pentabyte.endereza2.repository.SuscripcionRepository;
 import pentabyte.endereza2.repository.TurnoRepository;
-import pentabyte.endereza2.dto.SubsDetalles;
-import pentabyte.endereza2.enums.EstadoPago;
+
+import pentabyte.endereza2.service.EmailService;
+
 @Service
 public class SuscripcionService {
 	private final TurnoRepository turnoRepository;
@@ -50,6 +55,7 @@ public class SuscripcionService {
     private final CancelacionRepository cancelacionRepository;
     private final ReservaService reservaService;
     private final ReembolsoRepository reembolsoRepository;
+    private final EmailService emailService;
     
     public SuscripcionService(TurnoRepository turnoRepository, 
                               SuscripcionRepository suscripcionRepository,
@@ -58,7 +64,8 @@ public class SuscripcionService {
                               ClienteRepository clienteRepository,
                               ReservaService reservaService,
                               CancelacionRepository cancelacionRepository,
-                              ReembolsoRepository reembolsoRepository) {
+                              ReembolsoRepository reembolsoRepository,
+                              EmailService emailService) {
         this.turnoRepository = turnoRepository;
         this.suscripcionRepository = suscripcionRepository;
         this.reservaRepository = reservaRepository;
@@ -67,6 +74,7 @@ public class SuscripcionService {
         this.cancelacionRepository = cancelacionRepository;
         this.reservaService = reservaService;
         this.reembolsoRepository = reembolsoRepository;
+        this.emailService = emailService;
     }
 
     public SuscripcionDraftDTO simularSuscripcionMensual(Long turnoBaseId) {
@@ -369,7 +377,7 @@ public class SuscripcionService {
                 reembolso.setUtilizado(false);
                 reembolsoRepository.save(reembolso);
                 mensajeRespuesta += " Tu solicitud de reembolso monetario quedó registrada y pendiente de aprobación.";
-
+                this.emailService.notificarReembolsoDineroSuscripcion(suscripcion, estaPagoCompleto);
             } else {
                 // Eligió SIN_REEMBOLSO o no cumplía con los estados de pago requeridos
                 mensajeRespuesta += " No se otorgará ninguna devolución por condiciones de pago o elección propia.";
