@@ -60,9 +60,9 @@ public class MercadoPagoController {
         }
         
         // 👇 MISMA VALIDACIÓN: Si la reserva ya no es un "fantasma" pendiente
-        if (!reserva.isPendiente()) {
+        /*if (!reserva.isPendiente()) {
             return ResponseEntity.badRequest().body("Esta reserva ya está confirmada y no requiere generar un nuevo link de pago.");
-        }
+        }*/
         
         // Freno en seco si ya está pagada
         if (reserva.getEstadoPago() == EstadoPago.PAGO) {
