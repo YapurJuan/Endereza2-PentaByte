@@ -88,6 +88,14 @@ reservarPack(turnosIds: number[]): Observable<any> {
   }
   // 7. Ingresar a Lista de Espera (NUEVO)
   ingresarListaEspera(reservaData: any): Observable<any> {
-    return this.http.post<any>(`${this.baseUrl}/reservas/ingresarListaEspera`, reservaData);
+    const token = localStorage.getItem('token_endereza2'); 
+    let headers = new HttpHeaders();
+    
+    if (token && token !== 'null' && token !== 'undefined') {
+      headers = headers.set('Authorization', `Bearer ${token}`);
+    }
+    
+    // Apunta al endpoint de lista de espera en tu ReservaController
+    return this.http.post<any>(`${this.baseUrl}/reservas/ingresarListaEspera`, reservaData, { headers });
   }
 }

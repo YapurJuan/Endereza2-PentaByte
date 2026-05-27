@@ -35,6 +35,7 @@ export class ReservaClienteComponent implements OnInit {
   turnosDelDia: any[] = []; 
   turnoSeleccionado: any = null;
   cargando: boolean = false; // La usamos para bloquear el botón de pago
+  mostrarModalReserva: boolean = false;
 
   // --- CONSTRUCTOR ---
   constructor(
@@ -91,24 +92,19 @@ export class ReservaClienteComponent implements OnInit {
     return new Date(fechaJava);
   }
 
-  // Se ejecuta cuando el usuario hace clic en un día del calendario
-  // 1. MODIFICAMOS onFechaSeleccionada PARA AGREGAR EL TEXTO DEL DÍA
   onFechaSeleccionada(event: any) {
     const fechaElegida = event.value; 
-    this.turnoSeleccionado = null;    
-    this.reserva.turnoId = '';        
+    this.turnoSeleccionado = null; 
+    this.reserva.turnoId = ''; 
 
     if (!fechaElegida || !this.turnosFiltrados) {
       this.turnosDelDia = [];
       return;
     }
 
-    const dias = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
-    const meses = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
-
     this.turnosDelDia = this.turnosFiltrados
       .filter(turno => {
-        const fechaTurno = this.parsearFecha(turno.fechaHora); 
+        const fechaTurno = this.parsearFecha(turno.fechaHora);
         return fechaTurno.getFullYear() === fechaElegida.getFullYear() &&
                fechaTurno.getMonth() === fechaElegida.getMonth() &&
                fechaTurno.getDate() === fechaElegida.getDate();
@@ -118,40 +114,18 @@ export class ReservaClienteComponent implements OnInit {
         const horas = fecha.getHours().toString().padStart(2, '0');
         const minutos = fecha.getMinutes().toString().padStart(2, '0');
         
-        // Creamos un texto amigable para el día
-        const diaNombre = dias[fecha.getDay()];
-        const mesNombre = meses[fecha.getMonth()];
-        const fechaTexto = `${diaNombre} ${fecha.getDate()} de ${mesNombre}`;
-        
         return {
-          ...turno, 
-          horaFormateada: `${horas}:${minutos}`, 
-          fechaTexto: fechaTexto, // Agregamos la fecha formateada
-          cupo: turno.cuposDisponibles !== undefined ? turno.cuposDisponibles : turno.cupo // Aseguramos que exista la variable cupo
+          ...turno,
+          horaFormateada: `${horas}:${minutos}`
         };
       });
   }
 
-  // 2. REEMPLAZAMOS seleccionarTurno y onSubmit POR ESTAS DOS FUNCIONES DIRECTAS
-  /*
-  reservarTurno(turno: any) {
-    this.reserva.turnoId = turno.id;
-    this.enviarReserva();
-  }*/
-  /*
-  ingresarListaEspera(turno: any) {
-    this.reserva.turnoId = turno.id;
-    // Aquí puedes llamar a un endpoint distinto si tienes uno, 
-    // o enviar un flag extra en tu objeto reserva. Por ahora mostramos un aviso.
-    this.toastr.info('Te has anotado en la lista de espera para las ' + turno.horaFormateada, 'Lista de Espera');
-    // this.reservaService.agregarListaEspera(this.reserva)...
-  }*/
-  /* metodo viejo
   seleccionarTurno(turno: any) {
     this.turnoSeleccionado = turno; 
     this.reserva.turnoId = turno.id; 
   }
-  */
+
   filtroFechasDisponibles = (d: Date | null): boolean => {
     const fechaCalendario = d || new Date();
 
@@ -167,10 +141,9 @@ export class ReservaClienteComponent implements OnInit {
     });
   }
 
-  // --- ENVÍO DE DATOS ---
-  // 3. LA LÓGICA DE ENVÍO QUE ANTES ESTABA EN onSubmit
+  // --- ENVÍO DE DATOS (RESERVA + SALTO A MERCADO PAGO) ---
   onSubmit(quierePagarAhora: boolean) {
-    const token = localStorage.getItem('token_endereza2');
+    const token = localStorage.getItem('token_endereza2'); 
     
     if (!token || token === 'null' || token === 'undefined') {
       this.toastr.error('Debes iniciar sesión para reservar.', 'Sesión Requerida');
@@ -207,7 +180,7 @@ export class ReservaClienteComponent implements OnInit {
         } else {
           this.cargando = false;
           this.toastr.success(mensajeExito, 'Excelente');
-        this.router.navigate(['/historial-reservas']);
+          this.router.navigate(['/historial-reservas']);
         }
       },
       error: (err) => {
@@ -241,12 +214,28 @@ export class ReservaClienteComponent implements OnInit {
       next: (respuesta: any) => {
         const msj = respuesta?.mensaje || "¡Te agregamos a la lista de espera!";
         this.toastr.success(msj, 'Anotado');
-        this.router.navigate(['/mis-reservas']);
+        this.router.navigate(['/historial-reservas']);
       },
       error: (err) => {
         let msjErr = err.error?.mensaje || "No pudimos agregarte a la lista de espera.";
         this.toastr.error(msjErr, 'Error');
       }
     });
+  }
+
+  abrirModal(turno: any) {
+    this.turnoSeleccionado = turno;
+    this.reserva.turnoId = turno.id; // Aseguramos que el ID vaya al objeto de reserva
+    this.mostrarModalReserva = true;
+  }
+
+  cerrarModal() {
+    this.mostrarModalReserva = false;
+  }
+
+  ingresarListaEsperaDirecto(turno: any) {
+    this.turnoSeleccionado = turno;
+    this.reserva.turnoId = turno.id;
+    this.ingresarListaEspera(); // Llamamos a tu función actual
   }
 }

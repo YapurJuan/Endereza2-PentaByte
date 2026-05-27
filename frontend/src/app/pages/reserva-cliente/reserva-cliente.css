@@ -266,3 +266,112 @@ mat-form-field.form-control {
   color: white;
   transform: translateY(-1px);
 }
+
+/* ========================================== */
+/* MODAL DE CONFIRMACIÓN (CON TUS COLORES)     */
+/* ========================================== */
+
+/* Fondo medio transparente detrás del modal */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.55); /* Oscurece el fondo sutilmente sin taparlo */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  padding: 1rem;
+}
+
+/* Caja contenedora del modal (Igual a tu .reserva-card) */
+.modal-container {
+  background-color: #ffffff;
+  width: 100%;
+  max-width: 460px; /* Un poco más angosto que la tarjeta principal */
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+  border: 1px solid #dcdcdc;
+  border-top: 5px solid #7f1d1d; /* Tu color rojo principal de acento */
+  overflow: hidden;
+  animation: modalEfectoEntrada 0.2s ease-out;
+}
+
+.modal-header {
+  padding: 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #dcdcdc;
+}
+
+.modal-header h3 {
+  margin: 0;
+  color: #7f1d1d; /* Rojo principal */
+  font-size: 1.4rem;
+  font-weight: bold;
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  font-size: 1.8rem;
+  color: #a0a0a0;
+  cursor: pointer;
+  transition: color 0.2s;
+  line-height: 1;
+}
+
+.modal-close:hover {
+  color: #e30613; /* Resalta en rojo al pasar el mouse */
+}
+
+.modal-body {
+  padding: 1.5rem;
+}
+
+/* Cuadro de resumen dentro del modal */
+.modal-resumen {
+  background-color: #f9f9f9;
+  border: 1px solid #dcdcdc;
+  border-left: 4px solid #7f1d1d; /* Detalle bordó lateral */
+  padding: 1rem;
+  border-radius: 6px;
+  margin-bottom: 1.5rem;
+}
+
+.modal-resumen p {
+  margin: 0 0 4px 0;
+  color: #666;
+  font-size: 0.9rem;
+}
+
+.modal-fecha-resaltada {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: bold;
+  color: #0f0101;
+}
+
+.modal-texto-pregunta {
+  color: #040505c5;
+  text-align: center;
+  font-weight: bold;
+  margin-bottom: 1.5rem;
+  font-size: 0.95rem;
+}
+
+/* Contenedor vertical para tus dos botones de acción */
+.modal-acciones {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Efecto de animación suave al aparecer */
+@keyframes modalEfectoEntrada {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
