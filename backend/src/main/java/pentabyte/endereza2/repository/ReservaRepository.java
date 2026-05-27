@@ -45,7 +45,7 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
     // El método que charlamos recién para la lista
     List<Reserva> findByClienteId(Long clienteId);
 
-    List<Reserva> findByClienteAndEstadoPago(Cliente cliente,EstadoPago estadoPago);
+    List<Reserva> findByClienteAndEstadoPagoAndActivoTrue(Cliente cliente,EstadoPago estadoPago);
 
     // 🛠️ MÉTODO 2: Para contar cuántas reservas activas tiene ya ese turno
     

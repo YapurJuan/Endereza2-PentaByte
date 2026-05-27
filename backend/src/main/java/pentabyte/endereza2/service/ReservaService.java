@@ -441,7 +441,7 @@ public class ReservaService {
         }
 
         // 3. Buscamos las reservas (Corregido el error de tipeo AreservaRepository)
-        List<Reserva> reservas = reservaRepository.findByClienteAndEstadoPago(cliente, EstadoPago.NO_PAGO);
+        List<Reserva> reservas = reservaRepository.findByClienteAndEstadoPagoAndActivoTrue(cliente, EstadoPago.NO_PAGO);
         
         if (reservas.isEmpty()) {
             throw new RuntimeException("El cliente no tiene reservas pendientes de pago");
