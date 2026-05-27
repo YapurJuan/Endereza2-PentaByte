@@ -4,7 +4,8 @@ import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { ReservaService } from '../../services/reserva.service';
 import { TurnoService } from '../../services/turno.service';
-import { SuscripcionService } from '../../services/suscripcionService'; // 🚀 Asegurar importación
+import { SuscripcionService } from '../../services/suscripcionService'; 
+import { PagoService } from '../../services/pago.service'; // 🚀 IMPORTANTE: Inyectamos el servicio de pagos
 import { ToastrService } from 'ngx-toastr';
 import { Observable, tap } from 'rxjs'; 
 import { suscripcionDrafDto, confirmarSuscripcionDto } from '../../models/suscripcionDraftDto.model';
@@ -22,23 +23,26 @@ export class RealizarSuscripcion implements OnInit {
   totalAPagar: number = 0;
   
   actividades$!: Observable<any[]>;
-  turnosBase$!: Observable<any[]>; // Turnos agrupados por GroupId para el paso 1
+  turnosBase$!: Observable<any[]>; 
   
-  // 🚀 Datos de la simulación activa (Fase 1)
   draftActivo: suscripcionDrafDto | null = null;
   
-  // Estructuras temporales para guardar las elecciones explícitas del usuario en la UI
   turnosSeleccionadosAEspera: Set<number> = new Set<number>();
   turnosSeleccionadosAReservar: Set<number> = new Set<number>();
 
   private listaActividadesLocales: any[] = [];
+
+  // 🚀 VARIABLES DE CONTROL NUEVAS PARA LA UI
+  mostrarOpcionesPago: boolean = false;
+  cargando: boolean = false;
 
   constructor(
     private fb: FormBuilder, 
     private router: Router,
     private reservaService: ReservaService,
     private turnoService: TurnoService,
-    private suscripcionService: SuscripcionService, // 🚀 Inyectamos conector correcto
+    private suscripcionService: SuscripcionService, 
+    private pagoService: PagoService, // 🚀 Agregado al constructor
     private toastr: ToastrService
   ) {}
 
@@ -50,10 +54,9 @@ export class RealizarSuscripcion implements OnInit {
   private initForm() {
     this.suscripcionForm = this.fb.group({
       actividadId: ['', Validators.required],
-      turnoBaseId: ['', Validators.required] // 🚀 Ahora seleccionamos un solo turno base inicial
+      turnoBaseId: ['', Validators.required] 
     });
 
-    // Escuchamos cuando cambia el turno base seleccionado para ejecutar la FASE 1
     this.suscripcionForm.get('turnoBaseId')?.valueChanges.subscribe((idTurno: string) => {
       if (idTurno) {
         this.ejecutarFase1Simulacion(Number(idTurno));
@@ -75,6 +78,7 @@ export class RealizarSuscripcion implements OnInit {
     
     this.limpiarSimulacion();
     this.suscripcionForm.get('turnoBaseId')?.setValue('');
+    this.mostrarOpcionesPago = false; // 🚀 Ocultamos opciones si cambia de actividad
     
     if (!idActividad) {
       this.costoSuscripcion = 0;
@@ -84,7 +88,6 @@ export class RealizarSuscripcion implements OnInit {
     const actividadSeleccionada = this.listaActividadesLocales.find(a => a.id === idActividad);
     this.costoSuscripcion = actividadSeleccionada ? actividadSeleccionada.costoSuscripcion : 0;
 
-    // Cargamos los turnos agrupados modelo usando tu nuevo endpoint
     this.turnosBase$ = this.turnoService.listarTurnosPorActividadYGroupId(idActividad);
   }
 
@@ -95,13 +98,9 @@ export class RealizarSuscripcion implements OnInit {
     this.suscripcionService.simularSuscripcion(idTurno).subscribe({
       next: (draft: suscripcionDrafDto) => {
         this.draftActivo = draft;
-        
-        // Inicialmente asumimos que quiere reservar todos los disponibles que calculó el back
         this.turnosSeleccionadosAReservar.clear();
         this.turnosSeleccionadosAEspera.clear();
-        
         draft.turnosDisponibles.forEach(t => this.turnosSeleccionadosAReservar.add(t.id));
-        
         this.calcularPrecioFinal();
       },
       error: () => {
@@ -111,7 +110,6 @@ export class RealizarSuscripcion implements OnInit {
     });
   }
 
-  // Manejadores para los Checkboxes del HTML
   toggleReserva(id: number, checked: boolean) {
     if (checked) {
       this.turnosSeleccionadosAReservar.add(id);
@@ -131,7 +129,6 @@ export class RealizarSuscripcion implements OnInit {
   }
 
   private calcularPrecioFinal() {
-    // Cobramos únicamente las semanas que se reservan efectivamente (ya sean habituales o alternativas)
     const cantidadReservaEfectiva = this.turnosSeleccionadosAReservar.size;
     this.totalAPagar = this.costoSuscripcion;
   }
@@ -141,12 +138,14 @@ export class RealizarSuscripcion implements OnInit {
     this.turnosSeleccionadosAReservar.clear();
     this.turnosSeleccionadosAEspera.clear();
     this.totalAPagar = 0;
+    this.mostrarOpcionesPago = false; // 🚀 Reiniciamos la vista de pago
   }
 
   // ==========================================
-  // FASE 2: CONFIRMACIÓN FINAL
+  // FASE 2: CONFIRMACIÓN FINAL Y PAGO (SALTO DIRECTO)
   // ==========================================
-  enviarSuscripcion(): void {
+  // 🚀 Modificamos el método para que reciba el tipo de pago elegido
+  enviarSuscripcion(tipoPago: 'SENA' | 'COMPLETO'): void {
     if (this.suscripcionForm.invalid || !this.draftActivo) {
       this.toastr.warning('Por favor, completá los datos de simulación.');
       return;
@@ -157,24 +156,47 @@ export class RealizarSuscripcion implements OnInit {
       return;
     }
 
-    // Estructuramos el DTO final exacto para el @RequestBody de Java
+    this.cargando = true; // Mostramos el mensaje "Redirigiendo a Mercado Pago..." y bloqueamos botones
+
     const payload: confirmarSuscripcionDto = {
       turnosAReservarIds: Array.from(this.turnosSeleccionadosAReservar),
       turnosListaEsperaIds: Array.from(this.turnosSeleccionadosAEspera)
     };
 
-    console.log('Enviando FASE 2 a Penta Byte:', payload);
-
+    // 1. Guardamos la suscripción (fantasma) en la Base de Datos
     this.suscripcionService.confirmarSuscripcion(payload).subscribe({
       next: (res) => {
-        this.toastr.success('Suscripción generada con éxito.');
-        console.log('Suscripcion ID recibido del backend:', res.suscripcionId);
-        // Acá se ejecuta Mercado Pago con el ID devuelto...
+        const idGenerado = res.suscripcionId;
+        
+        // 🚀 Evaluamos si tocó el botón de Seña (true) o Completo (false)
+        const pagarSoloSena = tipoPago === 'SENA';
+        
+        // 2. Pedimos el link a Mercado Pago pasando el booleano
+        this.pagoService.generarLinkSuscripcion(idGenerado, pagarSoloSena).subscribe({
+          next: (respuestaMP: any) => {
+            const linkDePago = respuestaMP.initPoint; 
+            
+            if (linkDePago) {
+              window.location.href = linkDePago; // ¡Salto directo!
+            } else {
+              this.cargando = false;
+              this.toastr.error('Mercado Pago no devolvió el enlace.', 'Error');
+            }
+          },
+          error: (errMP) => {
+            this.cargando = false;
+            this.toastr.error('Falló la conexión con la pasarela de pagos.', 'Error');
+          }
+        });
       },
       error: (err) => {
-        const msg = err.error?.error || 'Error al guardar la suscripción.';
-        this.toastr.error(msg, 'Validación del Servidor');
-      }
-    });
-  }
+      this.cargando = false;
+      const msg = err.error?.error || err.error?.mensaje || 'Error al guardar la suscripción.';
+      this.toastr.error(msg, 'Validación del Servidor');
+    }
+    }); // <-- Este cierra el subscribe de suscripcionService (Tu Backend)
+  
+  } // Cierra el método enviarSuscripcion()
+
 }
+

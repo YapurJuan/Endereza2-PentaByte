@@ -1,11 +1,14 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormsModule } from '@angular/forms'; 
 import { Router } from '@angular/router'; 
 import { ReservaService } from '../../services/reserva.service'; 
-import { SuscripcionService, SubsDetalles } from '../../services/suscripcion.service'; // <--- IMPORTAMOS EL NUEVO SERVICIO
+import { PagoService } from '../../services/pago.service'; 
+import { ToastrService } from 'ngx-toastr';
+import { SuscripcionService, SubsDetalles } from '../../services/suscripcion.service'; 
 import { AuthService } from '../../services/auth.service';
 import { jwtDecode } from 'jwt-decode';
+
 export interface ReservaListaDTO {
   id: number; 
   actividadNombre: string;
@@ -22,7 +25,6 @@ export interface ReservaDetalleDTO {
   estadoPago: string;
   qrData: string | null;
   activo: boolean;
-  
 }
 
 @Component({
@@ -40,6 +42,7 @@ export class HistorialReservasComponent implements OnInit {
   // --- VARIABLES DE RESERVAS INDIVIDUALES ---
   misReservas: ReservaListaDTO[] = [];
   reservasFiltradas: ReservaListaDTO[] = []; 
+  
   cargando: boolean = true;
   errorMensaje: string | null = null;
 
@@ -47,7 +50,7 @@ export class HistorialReservasComponent implements OnInit {
   misSuscripciones: SubsDetalles[] = [];
   cargandoSubs: boolean = true;
   errorSubs: string | null = null;
- subSeleccionada: SubsDetalles | null = null;
+  subSeleccionada: SubsDetalles | null = null;
   subACancelar: SubsDetalles | null = null;
 
   // --- VARIABLES DE LOS FILTROS (Para Reservas) ---
@@ -68,11 +71,14 @@ export class HistorialReservasComponent implements OnInit {
   toastTipo: 'success' | 'error' | 'info' = 'info';
   private toastTimeout: any;
 
+  // 👇 CONSTRUCTOR COMBINADO: Todos los servicios inyectados juntos 👇
   constructor(
     private reservaService: ReservaService,
-    private suscripcionService: SuscripcionService, // <--- INYECTAMOS EL SERVICIO
+    private suscripcionService: SuscripcionService, 
+    private pagoService: PagoService,
+    private authService : AuthService,
     private router: Router,
-    private authService : AuthService 
+    private toastr: ToastrService 
   ) {}
 
   ngOnInit(): void {
@@ -86,17 +92,12 @@ export class HistorialReservasComponent implements OnInit {
     this.cargandoSubs = true;
     this.errorSubs = null;
 
-    // 1. Buscamos el token usando tu método seguro
     const token = this.authService.obtenerToken(); 
 
     if (token) {
-      // 2. Decodificamos para extraer la información
       const decodedToken: any = jwtDecode(token);
-      
-      // 3. Atrapamos el DNI (que está en la propiedad 'sub')
       const dniUsuario = decodedToken.sub; 
 
-      // 4. Hacemos la petición (el interceptor le inyecta el header en el camino)
       this.suscripcionService.getSubsDelCliente(dniUsuario).subscribe({
         next: (datos: SubsDetalles[]) => {
           this.misSuscripciones = datos;
@@ -182,11 +183,31 @@ export class HistorialReservasComponent implements OnInit {
     this.reservaSeleccionada = null;
   }
 
-  pagarReserva(id: number): void {
-    this.mostrarToast('Redirigiendo a la pasarela de pago de la reserva...', 'info');
+  // 👇 Nuestra lógica real de Mercado Pago gana el conflicto 👇
+  pagarReserva(reservaId: number): void {
+    this.cargando = true; 
+
+    this.pagoService.generarLinkPago(reservaId).subscribe({
+      next: (respuestaMP: any) => {
+        const linkDePago = respuestaMP.initPoint; 
+        
+        if (linkDePago) {
+          window.location.href = linkDePago; 
+        } else {
+          this.cargando = false;
+          this.toastr.error('Mercado Pago no devolvió el enlace.', 'Error'); 
+        }
+      },
+      error: (err) => {
+        this.cargando = false;
+        console.error('🕵️‍♂️ ERROR DETALLADO DE MP:', err);
+        this.toastr.error('Falló la conexión con la pasarela de pagos.', 'Error');
+      }
+    });
   }
 
   pagarSuscripcion(id: number): void {
+    // Te dejo el esqueleto preparado para cuando quieras hacer el salto de Mercado Pago acá también
     this.mostrarToast('Redirigiendo a la pasarela de pago para abonar la totalidad de tu suscripción...', 'info');
   }
 
@@ -236,27 +257,30 @@ export class HistorialReservasComponent implements OnInit {
     if (this.toastTimeout) clearTimeout(this.toastTimeout);
     this.toastTimeout = setTimeout(() => { this.toastVisible = false; }, 3500);
   }
+
+  // --- MODALES DE SUSCRIPCIONES (De la nueva rama) ---
   abrirModalDetalleSub(sub: SubsDetalles): void {
-    // Como ya traemos todos los datos en el DTO, no hace falta llamar al backend
     this.subSeleccionada = sub;
   }
+  
   cerrarModalDetalleSub(): void {
     this.subSeleccionada = null;
   }
+  
   abrirModalCancelacionSub(sub: SubsDetalles): void {
     this.subACancelar = sub;
   }
+  
   cerrarModalCancelacionSub(): void {
     this.subACancelar = null;
   }
+  
   confirmarCancelacionSub(): void {
     if (!this.subACancelar) return;
 
     // TODO: Aquí deberás llamar a tu SuscripcionService para dar de baja. 
-    // Por ahora, simulamos el éxito:
     this.mostrarToast(`La suscripción a ${this.subACancelar.actividad} fue dada de baja con éxito.`, 'success');
     
     this.cerrarModalCancelacionSub();
-    // this.cargarSuscripciones(); // Para recargar la lista luego de cancelar
   }
 }

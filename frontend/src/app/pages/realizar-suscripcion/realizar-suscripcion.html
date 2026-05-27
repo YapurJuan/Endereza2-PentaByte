@@ -8,7 +8,7 @@
       <p class="text-gray-500 text-sm mt-1">Asegurá tus turnos fijos mensuales para el tratamiento.</p>
     </div>
 
-    <form [formGroup]="suscripcionForm" (ngSubmit)="enviarSuscripcion()" class="p-8 space-y-8">
+    <form [formGroup]="suscripcionForm"  class="p-8 space-y-8">
       
       <div class="flex flex-col gap-2">
         <label class="text-sm font-semibold text-gray-700">Seleccioná la Actividad</label>
@@ -103,15 +103,45 @@
         </div>
       </div>
 
-      <div class="flex items-center justify-end gap-4 pt-4 border-t border-gray-200">
+      <div class="flex items-center justify-end gap-4 pt-4 border-t border-gray-200" *ngIf="!mostrarOpcionesPago">
         <button type="button" routerLink="/reservar-opciones"
                 class="px-6 py-2.5 rounded-full font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 transition-colors">
           Volver
         </button>
-        <button type="submit" [disabled]="suscripcionForm.invalid || !draftActivo"
+        <button type="button" [disabled]="suscripcionForm.invalid || !draftActivo"
+                (click)="mostrarOpcionesPago = true"
                 class="px-6 py-2.5 rounded-full font-medium text-white bg-red-800 hover:bg-red-900 shadow-md disabled:bg-gray-300 disabled:cursor-not-allowed transition-all flex items-center gap-2">
           <i class="fa-solid fa-credit-card"></i> Proceder al Pago
         </button>
+      </div>
+      <div *ngIf="mostrarOpcionesPago" class="mt-6 p-6 bg-white border border-red-100 rounded-xl shadow-sm animate-fade-in">
+        <h4 class="text-lg font-bold text-gray-800 mb-4 text-center">Elegí cómo preferís abonar</h4>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <button type="button" (click)="enviarSuscripcion('SENA')" [disabled]="cargando"
+                  class="flex flex-col items-center justify-center p-4 border-2 border-red-200 rounded-xl hover:border-red-800 hover:bg-red-50 transition-all disabled:opacity-50">
+            <span class="font-bold text-red-800 text-lg mb-1">Abonar Seña (50%)</span>
+            <span class="text-sm text-gray-600 text-center">Pagás la mitad ahora para asegurar tus turnos.</span>
+            <span class="mt-2 font-bold text-gray-800 text-xl">{{ (totalAPagar / 2) | currency:'ARS':'symbol':'1.2-2':'es-AR' }}</span>
+          </button>
+          
+          <button type="button" (click)="enviarSuscripcion('COMPLETO')" [disabled]="cargando"
+                  class="flex flex-col items-center justify-center p-4 border-2 border-green-200 rounded-xl hover:border-green-600 hover:bg-green-50 transition-all disabled:opacity-50">
+            <span class="font-bold text-green-700 text-lg mb-1">Abonar Completo</span>
+            <span class="text-sm text-gray-600 text-center">Pagás el total y te olvidás hasta el mes que viene.</span>
+            <span class="mt-2 font-bold text-gray-800 text-xl">{{ totalAPagar | currency:'ARS':'symbol':'1.2-2':'es-AR' }}</span>
+          </button>
+        </div>
+        
+        <p *ngIf="cargando" class="text-center text-sm font-semibold text-blue-600 mt-4 animate-pulse">
+          ⏳ Redirigiendo a Mercado Pago...
+        </p>
+
+        <div class="mt-4 text-center" *ngIf="!cargando">
+          <button type="button" (click)="mostrarOpcionesPago = false" class="text-sm text-gray-500 hover:text-red-800 underline transition-colors">
+            Cancelar y volver a revisar
+          </button>
+        </div>
       </div>
 
     </form>

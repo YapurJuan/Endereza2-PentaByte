@@ -137,12 +137,12 @@ public class MercadoPagoController {
     @PostMapping("/generar-link-suscripcion/{idSuscripcion}")
     public ResponseEntity<?> generarLinkPagoSuscripcion(
             @PathVariable Long idSuscripcion,
-            @RequestParam(defaultValue = "false") boolean esSena) { 
+            @RequestParam(name = "sena", defaultValue = "false") boolean esSena) { 
             
         Suscripcion suscripcion = suscripcionRepository.findById(idSuscripcion).orElseThrow();
         
         // HILANDO FINO: Verificamos el borrado lógico
-        if (!suscripcion.isActivo()) {
+        if (!suscripcion.isActivo() && !suscripcion.isPendiente()) {
             return ResponseEntity.badRequest().body("Esta suscripción fue dada de baja.");
         }
 
@@ -209,44 +209,72 @@ public class MercadoPagoController {
                         System.out.println("Reserva " + idReserva + " procesada. Quedó en: " + reserva.getEstadoPago());
 
                     } else if (referencia != null && referencia.startsWith("PACK-")) {
-                        // ==========================================
-                        // 2. CASO PACK (Múltiples clases)
-                        // ==========================================
-                        String[] partes = referencia.split("-");
-                        List<Long> idsReservas = new ArrayList<>();
-                        for (int i = 1; i < partes.length; i++) {
-                            idsReservas.add(Long.valueOf(partes[i]));
-                        }
-                        
-                        List<Reserva> reservasPack = reservaRepository.findAllById(idsReservas);
-                        aplicarEfectoCascada(reservasPack, dineroIngresado); // Repartimos la plata
-                        System.out.println("Pack cobrado. Plata distribuida entre reservas: " + idsReservas);
+                    	// ==========================================
+                    	// 2. CASO PACK (Múltiples clases)
+                    	// ==========================================
+                    	String[] partes = referencia.split("-");
+                    	List<Long> idsReservas = new ArrayList<>();
+                    	for (int i = 1; i < partes.length; i++) {
+                    	    idsReservas.add(Long.valueOf(partes[i]));
+                    	}
+
+                    	List<Reserva> reservasPack = reservaRepository.findAllById(idsReservas);
+
+                    	// Repartimos la plata (y asumimos que este método les setea el EstadoPago)
+                    	aplicarEfectoCascada(reservasPack, dineroIngresado); 
+
+                    	// 👇 EL BLINDAJE: Las pasamos a activas, no pendientes, y sacamos la cancelación 👇
+                    	for (Reserva reserva : reservasPack) {
+                    	    reserva.setPendiente(false);
+                    	    reserva.setActivo(true); // Por si la escoba la llegó a tocar durante el pago
+                    	}
+
+                    	// Guardamos todas las modificaciones de un plumazo
+                    	reservaRepository.saveAll(reservasPack);
+
+                    	System.out.println("Pack cobrado. Plata distribuida y reservas activadas: " + idsReservas);
 
                     } else if (referencia != null && referencia.startsWith("SUS-")) {
-                        // ==========================================
+                    	// ==========================================
                     	// 3. CASO SUSCRIPCIÓN (¡Refactorizado!)
-                        // ==========================================
-                        Long idSuscripcion = Long.valueOf(referencia.split("-")[1]);
-                        Suscripcion suscripcion = suscripcionRepository.findById(idSuscripcion).orElseThrow();
-                        
-                        // 1. Creamos el pago asociado directamente al padre
-                        pentabyte.endereza2.entity.Pago nuevoPago = new pentabyte.endereza2.entity.Pago();
-                        nuevoPago.setMonto(dineroIngresado);
-                        nuevoPago.setSuscripcion(suscripcion); // <-- Nueva relación
-                        pagoRepository.save(nuevoPago); 
-                        
-                        suscripcion.getPagos().add(nuevoPago);
-                        suscripcion.setPendiente(false);
-                        suscripcion.setActivo(true);
-                        // 2. Evaluamos el estado usando el saldo restante
-                        if (suscripcion.getMontoRestante().compareTo(BigDecimal.ZERO) <= 0) {
-                            suscripcion.setEstadoPago(EstadoPago.PAGO);
-                        } else {
-                            suscripcion.setEstadoPago(EstadoPago.SENIADO);
-                        }
-                        
-                        suscripcionRepository.save(suscripcion);
-                        System.out.println("Suscripción " + idSuscripcion + " cobrada. Estado actual: " + suscripcion.getEstadoPago());
+                    	// ==========================================
+                    	Long idSuscripcion = Long.valueOf(referencia.split("-")[1]);
+                    	Suscripcion suscripcion = suscripcionRepository.findById(idSuscripcion).orElseThrow();
+
+                    	// 1. Creamos el pago asociado directamente al padre
+                    	pentabyte.endereza2.entity.Pago nuevoPago = new pentabyte.endereza2.entity.Pago();
+                    	nuevoPago.setMonto(dineroIngresado);
+                    	nuevoPago.setSuscripcion(suscripcion); // <-- Nueva relación
+                    	pagoRepository.save(nuevoPago); 
+
+                    	suscripcion.getPagos().add(nuevoPago);
+                    	suscripcion.setPendiente(false);
+                    	suscripcion.setActivo(true);
+
+                    	// 2. Evaluamos el estado usando el saldo restante
+                    	if (suscripcion.getMontoRestante().compareTo(BigDecimal.ZERO) <= 0) {
+                    	    suscripcion.setEstadoPago(EstadoPago.PAGO);
+                    	} else {
+                    	    suscripcion.setEstadoPago(EstadoPago.SENIADO);
+                    	}
+
+                    	suscripcionRepository.save(suscripcion);
+
+                    	// 👇 3. EL PASO CLAVE: Propagamos el estado a los hijos (Reservas) 👇
+                    	List<Reserva> turnosHijos = reservaRepository.findBySuscripcionId(suscripcion.getId());
+
+                    	for (Reserva turno : turnosHijos) {
+                    	    // Le asignamos el MISMO estado que sacó el padre arriba (PAGO o SENIADO)
+                    	    turno.setEstadoPago(suscripcion.getEstadoPago()); 
+                    	    // Lo blindamos para asegurarnos de que no esté cancelado
+                    	    turno.setActivo(true); 
+                    	    turno.setPendiente(false);
+                    	}
+
+                    	// Guardamos todos los hijos actualizados de golpe en la base de datos
+                    	reservaRepository.saveAll(turnosHijos);
+
+                    	System.out.println("Suscripción " + idSuscripcion + " cobrada y turnos actualizados. Estado actual: " + suscripcion.getEstadoPago());
                     }
                 }
             }
