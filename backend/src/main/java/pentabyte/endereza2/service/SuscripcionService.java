@@ -164,11 +164,7 @@ public class SuscripcionService {
 
         // ----------------------------------------------------------------------------------
         // RECICLAJE DE SUSCRIPCIÓN PENDIENTE
-        // ¿Ya había intentado suscribirse a esta actividad y lo dejó abandonado?
         // ----------------------------------------------------------------------------------
-        // Necesitás agregar este método a tu SuscripcionRepository: 
-        // Optional<Suscripcion> findByClienteIdAndTurnoActividadIdAndPendienteTrue(Long clienteId, Long actividadId);
-        
         Optional<Suscripcion> suscripcionAbandonada = suscripcionRepository
                 .findByClienteIdAndTurnoActividadIdAndPendienteTrue(cliente.getId(), turnoBase.getActividad().getId());
 
@@ -177,13 +173,9 @@ public class SuscripcionService {
             suscripcion = suscripcionAbandonada.get();
             System.out.println("♻️ Reciclando Suscripción pendiente ID: " + suscripcion.getId());
             
-            // Como las fechas/turnos elegidos ahora pueden ser distintos a los del borrador viejo,
-            // tenemos que VACIAR las reservas y listas de espera hijas atadas a ese borrador
-            // (Asegurate de tener métodos de delete por suscripcionId en los repositorios correspondientes)
             reservaRepository.deleteBySuscripcionId(suscripcion.getId());
             listaEsperaRepository.deleteBySuscripcionId(suscripcion.getId());
             
-            // Vaciamos la lista en memoria por si acaso
             suscripcion.getReservas().clear(); 
         } else {
             suscripcion = new Suscripcion();
@@ -191,22 +183,32 @@ public class SuscripcionService {
             suscripcion.setTurno(turnoBase); 
         }
 
-        suscripcion.setFechaInicio(LocalDateTime.now()); 
+        // ----------------------------------------------------------------------------------
+        // CONFIGURACIÓN DE FECHAS Y ESTADO (LIMPIO Y CORREGIDO)
+        // ----------------------------------------------------------------------------------
+        suscripcion.setFechaCreacion(LocalDateTime.now());
+        
+        // Llevamos la fecha de inicio al día 1 del mes correspondiente a las 00:00 hs
+        LocalDateTime fechaTurno = turnoBase.getFechaHora();
+        LocalDateTime inicioDelMes = fechaTurno.withDayOfMonth(1).withHour(0).withMinute(0).withSecond(0);
+        suscripcion.setFechaInicio(inicioDelMes); 
+
         suscripcion.setCosto(costoMensual);
         suscripcion.setEstadoPago(EstadoPago.NO_PAGO);
         
-        // ¡VITAL! Nace o se mantiene como fantasma inactiva
+        // Nace pendiente de pago, pero ACTIVA (no cancelada)
         suscripcion.setPendiente(true); 
-        suscripcion.setActivo(false);
+        suscripcion.setActivo(true);
         
-        suscripcion = suscripcionRepository.save(suscripcion); // Guardamos para generar ID
+        // Guardamos una sola vez para generar el ID correctamente
+        suscripcion = suscripcionRepository.save(suscripcion);
         
         // ----------------------------------------------------------------------------------
         // CONTROL DE 1 ACCIÓN POR SEMANA 
         // ----------------------------------------------------------------------------------
         Set<LocalDate> semanasOcupadas = new HashSet<>();
 
-        // Procesamos RESERVAS HIJAS (Nacen Fantasmas también)
+        // Procesamos RESERVAS HIJAS
         for (Long turnoId : orden.getTurnosAReservarIds()) {
             Turno t = turnoRepository.findById(turnoId).orElseThrow();
             
@@ -229,15 +231,15 @@ public class SuscripcionService {
             reserva.setEstadoPago(EstadoPago.PAGO); 
             reserva.setAsistencia(false);
             
-            // FANTASMAS: Dependen de que papá Suscripción se pague para volverse activas
+            // Dependen de que la suscripción se pague para confirmarse, pero nacen activas
             reserva.setPendiente(true); 
-            reserva.setActivo(false); 
+            reserva.setActivo(true); 
             
             suscripcion.getReservas().add(reserva);
             reservaRepository.save(reserva);
         }
         
-        // Procesamos LISTA DE ESPERA (También nacen Fantasmas)
+        // Procesamos LISTA DE ESPERA
         for (Long turnoId : orden.getTurnosListaEsperaIds()) {
             Turno t = turnoRepository.findById(turnoId).orElseThrow();
             
@@ -251,15 +253,13 @@ public class SuscripcionService {
             espera.setCliente(cliente);
             espera.setSuscripcion(suscripcion);
             espera.setFechaHora(LocalDateTime.now());
-            // TODO: Si tu ListaEspera tiene atributo pendiente/activo, setealo a fantasma acá.
-            // Si no tiene, el EstadoListaEspera.PENDIENTE_PAGO podría ser útil, o dejarlo así y limpiarlo en el cron.
             espera.setEstado(EstadoListaEspera.PENDIENTE); 
             
             listaEsperaRepository.save(espera);
         }
         
         Map<String, Object> respuesta = new HashMap<>();
-        respuesta.put("mensaje", "Suscripción lista. Aguardando pago de seña.");
+        respuesta.put("mensaje", "Suscripción lista. Aguardando pago.");
         respuesta.put("suscripcionId", suscripcion.getId()); 
         
         return respuesta;
@@ -276,7 +276,9 @@ public class SuscripcionService {
                 detalleSub.setCosto(sub.getCosto());
                 detalleSub.setEstadoPago(sub.getEstadoPago());
                 detalleSub.setHoraTurno(sub.getTurno().getFechaHora());
-                detalleSub.setSala(sub.getTurno().getSala().getNombre());    
+                detalleSub.setSala(sub.getTurno().getSala().getNombre()); 
+                detalleSub.setActivo(sub.isActivo());
+                detalleSub.setPendiente(sub.isPendiente());
                 return detalleSub;
                 }).toList();
     }

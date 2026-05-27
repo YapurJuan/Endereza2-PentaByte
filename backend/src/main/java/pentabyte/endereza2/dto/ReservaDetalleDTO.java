@@ -13,4 +13,5 @@ public class ReservaDetalleDTO {
     private EstadoPago estadoPago;
     private String qrData;
     private Boolean activo;
+    private Long idSuscripcion;
 }

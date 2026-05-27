@@ -15,6 +15,7 @@ export interface ReservaListaDTO {
   fechaHora: string;
   estadoPago: string;
   activo: boolean;
+  idSuscripcion?: number; // <--- 1. AGREGAMOS ESTO PARA SABER SI ES DE UN ABONO
 }
 
 export interface ReservaDetalleDTO {
@@ -86,7 +87,6 @@ export class HistorialReservasComponent implements OnInit {
     this.cargarHistorial();
     this.cargarSuscripciones();
   }
-
   // --- CARGA DE DATOS: SUSCRIPCIONES (NUEVO) ---
   cargarSuscripciones(): void {
     this.cargandoSubs = true;
@@ -117,7 +117,8 @@ export class HistorialReservasComponent implements OnInit {
 
   // --- LÓGICA DE FILTRADO Y ORDENAMIENTO (Reservas) ---
   aplicarFiltros(): void {
-    let resultado = [...this.misReservas];
+    // <--- 2. FILTRAMOS DE ENTRADA: Solo mostramos las que NO tienen suscripción
+    let resultado = this.misReservas.filter(r => !r.idSuscripcion);
 
     if (this.filtroTexto.trim() !== '') {
       const texto = this.filtroTexto.toLowerCase();
@@ -183,7 +184,6 @@ export class HistorialReservasComponent implements OnInit {
     this.reservaSeleccionada = null;
   }
 
-  // 👇 Nuestra lógica real de Mercado Pago gana el conflicto 👇
   pagarReserva(reservaId: number): void {
     this.cargando = true; 
 
@@ -205,10 +205,29 @@ export class HistorialReservasComponent implements OnInit {
       }
     });
   }
-
+  
   pagarSuscripcion(id: number): void {
-    // Te dejo el esqueleto preparado para cuando quieras hacer el salto de Mercado Pago acá también
-    this.mostrarToast('Redirigiendo a la pasarela de pago para abonar la totalidad de tu suscripción...', 'info');
+    this.cargando = true; 
+    this.mostrarToast('Redirigiendo a la pasarela de pago para abonar tu suscripción...', 'info');
+
+    // Llamamos al servicio de pagos especializado en suscripciones
+    this.pagoService.generarLinkSuscripcion(id).subscribe({
+      next: (respuestaMP: any) => {
+        const linkDePago = respuestaMP.initPoint; 
+        
+        if (linkDePago) {
+          window.location.href = linkDePago; // Saca al usuario hacia Mercado Pago
+        } else {
+          this.cargando = false;
+          this.toastr.error('Mercado Pago no devolvió el enlace de la suscripción.', 'Error'); 
+        }
+      },
+      error: (err) => {
+        this.cargando = false;
+        console.error('🕵️‍♂️ ERROR DETALLADO DE MP EN ABONOS:', err);
+        this.toastr.error('Falló la conexión para pagar el abono mensual.', 'Error');
+      }
+    });
   }
 
   // --- LÓGICA DEL MODAL DE CANCELACIÓN ---
@@ -258,7 +277,10 @@ export class HistorialReservasComponent implements OnInit {
     this.toastTimeout = setTimeout(() => { this.toastVisible = false; }, 3500);
   }
 
-  // --- MODALES DE SUSCRIPCIONES (De la nueva rama) ---
+  // --- MODALES DE SUSCRIPCIONES Y TURNOS ASOCIADOS ---
+  
+
+
   abrirModalDetalleSub(sub: SubsDetalles): void {
     this.subSeleccionada = sub;
   }
@@ -266,7 +288,9 @@ export class HistorialReservasComponent implements OnInit {
   cerrarModalDetalleSub(): void {
     this.subSeleccionada = null;
   }
-  
+  obtenerTurnosDeSub(subId: number): ReservaListaDTO[] {
+    return this.misReservas.filter(r => r.idSuscripcion === subId);
+  }
   abrirModalCancelacionSub(sub: SubsDetalles): void {
     this.subACancelar = sub;
   }
@@ -278,9 +302,31 @@ export class HistorialReservasComponent implements OnInit {
   confirmarCancelacionSub(): void {
     if (!this.subACancelar) return;
 
-    // TODO: Aquí deberás llamar a tu SuscripcionService para dar de baja. 
-    this.mostrarToast(`La suscripción a ${this.subACancelar.actividad} fue dada de baja con éxito.`, 'success');
+    this.cargandoSubs = true;
+
+    this.suscripcionService.cancelarSuscripcion(this.subACancelar.id).subscribe({
+      next: (respuesta) => {
+        this.mostrarToast(respuesta.mensaje || `El abono de ${this.subACancelar!.actividad} fue dado de baja.`, 'success');
+        this.cerrarModalCancelacionSub();
+        this.cargarSuscripciones(); // Recargamos para que Angular actualice los estados
+        this.cargarHistorial();     
+      },
+      error: (err) => {
+        this.cargandoSubs = false;
+        console.error('Error al cancelar la suscripción:', err);
+        this.mostrarToast('No se pudo cancelar el abono. Inténtalo más tarde.', 'error');
+        this.cerrarModalCancelacionSub();
+      }
+    });
+  }
+  esSuscripcionFinalizada(fechaInicio: string): boolean {
+    if (!fechaInicio) return false;
     
-    this.cerrarModalCancelacionSub();
+    const fechaSub = new Date(fechaInicio);
+    const hoy = new Date();
+    
+    // Si el año actual es mayor, o si es el mismo año pero el mes actual es mayor, ya finalizó.
+    return (hoy.getFullYear() > fechaSub.getFullYear()) || 
+           (hoy.getFullYear() === fechaSub.getFullYear() && hoy.getMonth() > fechaSub.getMonth());
   }
 }
