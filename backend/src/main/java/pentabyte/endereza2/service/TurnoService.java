@@ -400,11 +400,9 @@ public class TurnoService {
 
         // 3. Convertimos a DTO y calculamos los cupos reales
         return turnos.stream().map(turno -> {
-            // Contamos cuántas reservas existen para este turno
-            long ocupados = reservaRepository.countByTurnoIdAndActivoTrue(turno.getId());
-
-            // Calculamos la disponibilidad real
-            int disponibles = turno.getCupo() - (int) ocupados;
+            
+            long cuposUsados = reservaRepository.countByTurnoIdAndActivoTrueAndPendienteFalse(turno.getId());
+            int disponibles = turno.getCupo() - (int) cuposUsados;
 
             // Creamos el DTO
             TurnoDTO dto = TurnoDTO.fromEntity(turno);

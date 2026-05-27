@@ -120,7 +120,8 @@ export class ReservaClienteComponent implements OnInit {
           ...turno, 
           horaFormateada: `${horas}:${minutos}`, 
           fechaTexto: fechaTexto, 
-          cupo: turno.cuposDisponibles !== undefined ? turno.cuposDisponibles : turno.cupo 
+          // 🛠️ Usamos != null (con un solo igual) para capturar tanto null como undefined
+          cupo: (turno.cuposDisponibles != null) ? turno.cuposDisponibles : turno.cupo 
         };
       });
   }

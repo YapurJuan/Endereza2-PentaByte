@@ -28,16 +28,9 @@ public class TurnoDTO {
     @NotNull(message = "El ID de la sala es obligatorio")
     private Long salaId;
 
-	private String groupId;
-
 	private Integer cuposDisponibles;
 
     private String groupId;
-
-    // MÉTODO 1: Mantiene vivo al TurnoService y al resto de tu backend
-    public static TurnoDTO fromEntity(Turno turno) {
-        return fromEntity(turno, 0L);
-    }
 	
 	// Método estático para convertir de Entidad a DTO fácilmente
     public static TurnoDTO fromEntity(Turno turno) {

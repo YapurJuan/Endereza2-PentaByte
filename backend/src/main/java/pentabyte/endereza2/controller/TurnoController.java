@@ -68,8 +68,13 @@ public class TurnoController {
         List<TurnoDTO> turnos = turnoRepository.findByActividadIdAndActivoTrueAndFechaHoraAfterOrderByFechaHoraAsc(actividadId, ahora)
                 .stream()
                 .map(t -> {
-                    long reservasActivas = reservaRepository.countByTurnoIdAndActivoTrue(t.getId());
-                    return TurnoDTO.fromEntity(t, reservasActivas);
+                    
+                    long cuposUsados = reservaRepository.countByTurnoIdAndActivoTrueAndPendienteFalse(t.getId());
+                    
+                    TurnoDTO dto = TurnoDTO.fromEntity(t);
+                    int disponibles = t.getCupo() - (int) cuposUsados;
+                    dto.setCuposDisponibles(disponibles < 0 ? 0 : disponibles); 
+                    return dto;
                 })
                 .toList();
         
