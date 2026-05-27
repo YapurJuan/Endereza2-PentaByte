@@ -150,8 +150,9 @@ export class ReservaClienteComponent implements OnInit {
       next: (respuestaBackend: any) => {
         const idGenerado = respuestaBackend.reservaId;
         const mensajeExito = respuestaBackend?.mensaje || '¡Reserva confirmada con éxito!';
+        const pagadoConCredito = respuestaBackend?.pagadoConCredito;
         
-        if (quierePagarAhora) {
+        if (quierePagarAhora && !pagadoConCredito) {
           this.toastr.info('Redirigiendo a Mercado Pago...', 'Aguardá un momento');
           
           this.pagoService.generarLinkPago(idGenerado).subscribe({

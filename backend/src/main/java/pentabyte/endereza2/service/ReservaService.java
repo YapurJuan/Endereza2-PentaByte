@@ -152,11 +152,13 @@ public class ReservaService {
             reservaRepository.save(reserva);
 
             respuesta.put("mensaje", "Reserva registrada y pagada con crédito a favor.");
+            respuesta.put("pagadoConCredito", true);
         } else {
             reserva.setEstadoPago(EstadoPago.NO_PAGO);
             reservaRepository.save(reserva);
 
             respuesta.put("mensaje", "Reserva registrada con éxito. Pendiente de pago.");
+            respuesta.put("pagadoConCredito", false);
         }
 
         respuesta.put("reservaId", reserva.getId());
@@ -187,7 +189,7 @@ public class ReservaService {
             // Verificamos si YA TIENE este turno reservado de verdad (ignora los pendientes)
             boolean yaReservadoReal = reservaRepository.existsByTurnoIdAndClienteIdAndPendienteFalse(id, cliente.getId());
             if (yaReservadoReal) {
-                throw new RuntimeException("Ya tienes una reserva confirmada para el turno " + t.getId());
+                throw new RuntimeException("Ya tienes una reserva confirmada para un turno seleccionado");
             }
 
             // Validamos cupos (ignorando a los fantasmas)
