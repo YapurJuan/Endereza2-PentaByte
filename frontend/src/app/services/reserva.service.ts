@@ -75,7 +75,7 @@ reservarPack(turnosIds: number[]): Observable<any> {
     };
 
     // 2. Recuperamos el token
-    const token = localStorage.getItem('token'); 
+    const token = localStorage.getItem('token_endereza2'); 
     
     // 3. Armamos las cabeceras con el Token
     const headers = new HttpHeaders({

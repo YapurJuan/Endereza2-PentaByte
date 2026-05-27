@@ -1,10 +1,10 @@
 import { Component, OnInit } from '@angular/core'; 
 import { CommonModule } from '@angular/common';
-import { Observable, BehaviorSubject, combineLatest } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { Observable, BehaviorSubject, combineLatest, of } from 'rxjs';
+import { map, switchMap, shareReplay } from 'rxjs/operators'; // 🚀 Importamos switchMap y shareReplay
 import { TurnoService } from '../../services/turno.service';
 import { ActividadService } from '../../services/actividad.service';
-import { Router, RouterModule } from '@angular/router'; // 🚀 AGREGADO: RouterModule aquí
+import { Router, RouterModule } from '@angular/router'; 
 import { ToastrService } from 'ngx-toastr';
 
 @Component({
@@ -12,23 +12,22 @@ import { ToastrService } from 'ngx-toastr';
   standalone: true,
   imports: [
     CommonModule,
-    RouterModule // 🚀 AGREGADO: Lo declaramos acá para blindar el uso del Router
+    RouterModule 
   ],
   templateUrl: './administrar-turnos.html'
 })
-// Le decimos a la clase que implementa OnInit
 export class AdministrarTurnos implements OnInit {
 
-  // Variables para controlar el Modal de Eliminar
   mostrarModalSeleccionEliminar = false;
   mostrarModalEliminar = false;
   seleccionRecurrente = false;
   idAEliminar: number | null = null;
   
-  turnos$!: Observable<any[]>; 
   actividades$!: Observable<any[]>;
+  
+  // Convertimos la actividad seleccionada en un flujo reactivo para controlar el estado
+  private actividadSeleccionada$ = new BehaviorSubject<number | null>(null);
 
-  // AGREGADO: Configuración para el filtro horizontal por días de la semana
   diasSemana = [
     { nombre: 'Lunes', valor: 1 },
     { nombre: 'Martes', valor: 2 },
@@ -36,14 +35,14 @@ export class AdministrarTurnos implements OnInit {
     { nombre: 'Jueves', valor: 4 },
     { nombre: 'Viernes', valor: 5 }
   ];
-  // Estados reactivos para los filtros y paginación
+
   diaSeleccionado$ = new BehaviorSubject<number | null>(null);
-  desplazamientoSemana$ = new BehaviorSubject<number>(0); // 0 = Sem. Actual, 1 = Próxima, -1 = Anterior
+  desplazamientoSemana$ = new BehaviorSubject<number>(0); 
   
+  turnos$!: Observable<any[]>; 
   turnosFiltrados$!: Observable<any[]>;
   rangoSemanaTexto: string = '';
 
-  // 1. Constructor: Inyectamos los servicios de Penta Byte
   constructor(
     private turnoService: TurnoService, 
     private actividadService: ActividadService,
@@ -51,58 +50,34 @@ export class AdministrarTurnos implements OnInit {
     private router: Router
   ) {}
 
-  // 2. ngOnInit: Lo primero que se ejecuta al entrar a la pantalla
   ngOnInit(): void {
     this.cargarActividades();
-    // Inicializar el texto de la semana actual en pantalla
+
+    // 1. Escuchamos los cambios de semana para actualizar el texto superior
     this.desplazamientoSemana$.subscribe(offset => {
       this.actualizarTextoRangoSemana(offset);
     });
-  }
 
-  // 3. Método para llenar el selector
-  cargarActividades(): void {
-    // ¡Acá estaba el hueco! Enganchamos la variable con tu servicio
-    this.actividades$ = this.actividadService.listarActividades();
-  }
+    // 2. ⚡ PIPELINE REACTIVO PRINCIPAL: Se arma una sola vez acá
+    this.turnos$ = this.actividadSeleccionada$.pipe(
+      switchMap(idActividad => {
+        if (!idActividad) return of([]); // Si no hay actividad, devolvemos lista vacía
+        return this.turnoService.listarTurnosPorActividad(idActividad);
+      }),
+      shareReplay(1) // Evita que se repitan peticiones HTTP innecesarias al suscribirse dos veces
+    );
 
-  cargarTurnos(event: Event): void {
-    const elementoSelect = event.target as HTMLSelectElement;
-    const idActividad = Number(elementoSelect.value);
-
-    if (idActividad) {
-      this.diaSeleccionado$.next(1); // AGREGADO: Reseteamos el filtro al cambiar de actividad
-      this.actualizarFlujoTurnos(idActividad);
-    }
-  }
-
-  // Paginación: Cambiar de semana
-  cambiarSemana(direccion: number): void {
-    const nuevoOffset = this.desplazamientoSemana$.value + direccion;
-    this.desplazamientoSemana$.next(nuevoOffset);
-  }
-
-  // Volver a la semana en curso
-  irSemanaActual(): void {
-    this.desplazamientoSemana$.next(0);
-  }
-
-  // AGREGADO: Método auxiliar para cruzar los turnos del servidor con el día seleccionado
-  private actualizarFlujoTurnos(idActividad: number): void {
-    this.turnos$ = this.turnoService.listarTurnosPorActividad(idActividad);
-    
-    // Combinamos los turnos del servidor, el día seleccionado y la semana paginada
+    // 3. Cruzamos los turnos del servidor con los filtros de día y semana
     this.turnosFiltrados$ = combineLatest([
       this.turnos$, 
       this.diaSeleccionado$, 
       this.desplazamientoSemana$
     ]).pipe(
       map(([turnos, dia, offsetSemana]) => {
-        if (!turnos || dia === null) return [];
+        if (!turnos || turnos.length === 0 || dia === null) return [];
         
-        // Obtener la fecha exacta del día seleccionado para la semana paginada
         const fechaObjetivo = this.getFechaPorDiaYOffset(dia, offsetSemana);
-        const fechaObjetivoStr = fechaObjetivo.toISOString().split('T')[0]; // Formato YYYY-MM-DD
+        const fechaObjetivoStr = fechaObjetivo.toISOString().split('T')[0]; 
 
         return turnos.filter(turno => {
           let fechaStr = turno.fechaHora;
@@ -112,32 +87,50 @@ export class AdministrarTurnos implements OnInit {
           const fechaTurno = new Date(fechaStr);
           const fechaTurnoStr = fechaTurno.toISOString().split('T')[0];
 
-          // Filtramos exactamente por el año-mes-día correspondiente a ese casillero
           return fechaTurnoStr === fechaObjetivoStr;
         });
       })
     );
   }
 
-  // AGREGADO: Manejador del click de los botones de los días
+  cargarActividades(): void {
+    this.actividades$ = this.actividadService.listarActividades();
+  }
+
+  // Ahora cambiar de actividad es tan simple como empujar el nuevo ID al BehaviorSubject
+  cargarTurnos(event: Event): void {
+    const elementoSelect = event.target as HTMLSelectElement;
+    const idActividad = elementoSelect.value ? Number(elementoSelect.value) : null;
+
+    if (idActividad) {
+      this.diaSeleccionado$.next(1); // Volvemos al Lunes por defecto
+      this.actividadSeleccionada$.next(idActividad); // 👈 Dispara la cadena reactiva
+    }
+  }
+
+  cambiarSemana(direccion: number): void {
+    const nuevoOffset = this.desplazamientoSemana$.value + direccion;
+    this.desplazamientoSemana$.next(nuevoOffset);
+  }
+
+  irSemanaActual(): void {
+    this.desplazamientoSemana$.next(0);
+  }
+
   seleccionarDia(valorDia: number): void {
     this.diaSeleccionado$.next(valorDia);
   }
 
-  // Método helper para calcular la fecha exacta de un día de la semana según el desplazamiento
   private getFechaPorDiaYOffset(diaSemana: number, offsetSemana: number): Date {
     const hoy = new Date();
     const diaActual = hoy.getDay(); 
-    // Ajuste para que el Lunes sea el primer día (1) y Domingo el último (0 -> 7)
     const distanciaAlLunes = diaActual === 0 ? -6 : 1 - diaActual;
     
     const lunesEstaSemana = new Date(hoy.setDate(hoy.getDate() + distanciaAlLunes));
-    // Sumamos las semanas del paginador y los días internos hacia el botón clickeado
     lunesEstaSemana.setDate(lunesEstaSemana.getDate() + (offsetSemana * 7) + (diaSemana - 1));
     return lunesEstaSemana;
   }
 
-  // Actualiza la etiqueta informativa superior (Ej: "Semana del 18/05 al 22/05")
   private actualizarTextoRangoSemana(offsetSemana: number): void {
     const lunes = this.getFechaPorDiaYOffset(1, offsetSemana);
     const viernes = this.getFechaPorDiaYOffset(5, offsetSemana);
@@ -153,12 +146,10 @@ export class AdministrarTurnos implements OnInit {
     }
   }
 
-  // 5. Métodos de acción
   modificarTurno(turno: any): void {
-    this.router.navigate(['/panel-admin/turnos/editar', turno.id])
+    this.router.navigate(['/panel-admin/turnos/editar', turno.id]);
   }
 
-  // --- LÓGICA PARA ELIMINAR ---
   abrirModalEliminar(): void {
     this.mostrarModalEliminar = true;
   }
@@ -174,22 +165,16 @@ export class AdministrarTurnos implements OnInit {
     } else {
       this.confirmarEliminarSoloEste();
     }
-    this.mostrarModalEliminar = false; // Solo cerramos la ventana, no limpiamos el ID todavía
+    this.mostrarModalEliminar = false; 
   }
 
   abrirModalSeleccionEliminar(turno: any): void {
-    // 1. Guardamos el ID que vamos a eliminar pase lo que pase
     this.idAEliminar = turno.id;
-
-    // 2. Validamos si el groupId existe y es válido
     const tieneGrupoValido = turno.groupId && turno.groupId !== 'null' && turno.groupId.trim() !== '';
 
     if (tieneGrupoValido) {
-      // Caso A: Es un turno recurrente real, mostramos el modal de elección
       this.mostrarModalSeleccionEliminar = true;
     } else {
-      // Caso B: Es un turno único (no tiene grupo). 
-      // Seteamos que no es recurrente y saltamos directo al segundo modal
       this.seleccionRecurrente = false;
       this.abrirModalEliminar();
     }
@@ -210,7 +195,6 @@ export class AdministrarTurnos implements OnInit {
   }
 
   confirmarEliminarSoloEste(): void{
-    // MODO EDICIÓN: Llamamos al PUT de tu servicio
     if (this.idAEliminar !== null){
       this.turnoService.eliminarTurno(this.idAEliminar).subscribe({
         next: () => {
@@ -223,10 +207,9 @@ export class AdministrarTurnos implements OnInit {
   }
 
   confirmarEliminarRecurrentes(): void {
-    // Llamamos al método "eliminarRecurrentes" del backend que calcula la diferencia de tiempo
     if (this.idAEliminar !== null){
       this.turnoService.eliminarRecurrentes(this.idAEliminar).subscribe({
-        next: (res) => {
+        next: () => {
           this.toastr.success('Toda la serie de turnos fue eliminada con éxito');
           this.refrescarGrillaLuegoDeEliminar();
         },
@@ -235,37 +218,27 @@ export class AdministrarTurnos implements OnInit {
     }
   }
 
-  // Fuerza a Angular a volver a pedir los turnos de la actividad que está en pantalla
+  // Al estar todo automatizado con Subjects, refrescar es simplemente avisarle al flujo que vuelva a emitir
   private refrescarGrillaLuegoDeEliminar(): void {
     this.idAEliminar = null;
-    // Buscamos el elemento select del HTML para saber qué actividad estaba seleccionada
-    const selectElement = document.querySelector('select') as HTMLSelectElement;
-    if (selectElement && selectElement.value) {
-      const idActividad = Number(selectElement.value);
-      this.turnos$ = this.turnoService.listarTurnosPorActividad(idActividad);
+    const currentActividad = this.actividadSeleccionada$.value;
+    if (currentActividad) {
+      this.actividadSeleccionada$.next(currentActividad); 
     }
   }
 
-  // Verifica si el turno ya pasó comparando su fecha/hora con la actual
   esTurnoPasado(fechaHora: any): boolean {
     if (!fechaHora) return false;
-    
     let fechaStr = fechaHora;
-    // Normalizamos el string de la fecha por si viene con la "T"
     if (typeof fechaStr === 'string' && fechaStr.includes('T') && !fechaStr.includes('Z')) {
       fechaStr = fechaStr.replace('T', ' ');
     }
-    
     const fechaTurno = new Date(fechaStr);
     const ahora = new Date();
-    
     return fechaTurno < ahora;
   }
 
-  // Acción para el nuevo botón de reseñas
   verResenas(turno: any): void {
-    // Acá podés reemplazarlo con la lógica real, como redirigir a una ruta:
-    // this.router.navigate(['/panel-admin/turnos/resenas', turno.id]);
     this.toastr.info('Cargando las reseñas de este turno...', 'Ver Reseñas');
   }
 }

@@ -61,7 +61,6 @@ public class TurnoController {
         return ResponseEntity.ok(Map.of("mensaje", "Turno eliminado con éxito."));
     }
       
-    @PreAuthorize("hasAuthority('ROL_CLIENTE')")
     @GetMapping("/disponibles")
     public ResponseEntity<List<TurnoDTO>> obtenerTurnosDisponibles(@RequestParam Long actividadId) {
         LocalDateTime ahora = LocalDateTime.now();
