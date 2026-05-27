@@ -8,9 +8,10 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import pentabyte.endereza2.entity.Suscripcion;
-
+import java.util.List;
 @Repository
 public interface SuscripcionRepository extends JpaRepository<Suscripcion,Long> {
+    List<Suscripcion> findByClienteIdAndActivoTrue(Long clienteId);
 	
 	// Busca suscripciones fantasmas creadas hace más de 15 minutos
     List<Suscripcion> findByPendienteTrueAndFechaInicioBefore(LocalDateTime limite);

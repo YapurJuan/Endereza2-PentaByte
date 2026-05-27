@@ -5,23 +5,26 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
 import pentabyte.endereza2.entity.Turno;
 import pentabyte.endereza2.service.TurnoService;
 import pentabyte.endereza2.repository.TurnoRepository;
 import pentabyte.endereza2.dto.TurnoDTO;
-
+import pentabyte.endereza2.repository.ReservaRepository;
+import org.springframework.security.access.prepost.PreAuthorize;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/turnos") // <-- Su propia ruta base
+@RequestMapping("/api/turnos")
 public class TurnoController {
-	private final TurnoService turnoService;
-	private final TurnoRepository turnoRepository;
-	
-	// Inyección por constructor
+    
+    private final TurnoService turnoService;
+    private final TurnoRepository turnoRepository;
+    
+    @Autowired
+    private ReservaRepository reservaRepository;
+
     @Autowired
     public TurnoController(TurnoService turnoService, TurnoRepository turnoRepository) {
         this.turnoService = turnoService;
@@ -30,14 +33,14 @@ public class TurnoController {
     
     @PostMapping
     public ResponseEntity<TurnoDTO> crear(@Valid @RequestBody TurnoDTO turno){
-    	TurnoDTO creado = turnoService.crearTurno(turno);
-    	return new ResponseEntity<>(creado, HttpStatus.CREATED);
+        TurnoDTO creado = turnoService.crearTurno(turno);
+        return new ResponseEntity<>(creado, HttpStatus.CREATED);
     }
     
     @PutMapping("/{id}")
     public ResponseEntity<TurnoDTO> modificar(@PathVariable Long id, @Valid @RequestBody TurnoDTO turno){
-    	Turno modificado = turnoService.modificar(id, turno);
-    	return ResponseEntity.ok(TurnoDTO.fromEntity(modificado));
+        Turno modificado = turnoService.modificar(id, turno);
+        return ResponseEntity.ok(TurnoDTO.fromEntity(modificado));
     }
 
     @PutMapping("/recurrentes/{id}")
@@ -57,20 +60,32 @@ public class TurnoController {
         turnoService.eliminarOcurrencia(id);
         return ResponseEntity.ok(Map.of("mensaje", "Turno eliminado con éxito."));
     }
-    
-    // Cambiamos a @RequestParam para que coincida con ReservaService y sea más estándar para filtros
+      
     @GetMapping("/disponibles")
     public ResponseEntity<List<TurnoDTO>> obtenerTurnosDisponibles(@RequestParam Long actividadId) {
-
-        List<TurnoDTO> turnos = turnoService.obtenerTurnosDisponiblesParaAngular(actividadId);
-
+        LocalDateTime ahora = LocalDateTime.now();
+        
+        List<TurnoDTO> turnos = turnoRepository.findByActividadIdAndActivoTrueAndFechaHoraAfterOrderByFechaHoraAsc(actividadId, ahora)
+                .stream()
+                .map(t -> {
+                    long reservasActivas = reservaRepository.countByTurnoIdAndActivoTrue(t.getId());
+                    return TurnoDTO.fromEntity(t, reservasActivas);
+                })
+                .toList();
+        
         return ResponseEntity.ok(turnos);
     }
     
     @GetMapping("/{id}")
     public ResponseEntity<TurnoDTO> obtenerTurnoPorId(@PathVariable Long id){
-    	return ResponseEntity.ok(turnoService.findTurnoById(id));
+        return ResponseEntity.ok(turnoService.findTurnoById(id));
     }
+
+    @GetMapping("/listaDeTurnosParaPack/{idActividad}")
+    public ResponseEntity<List<TurnoDTO>> listaTurnosPack(@PathVariable long idActividad){
+        return ResponseEntity.ok(List.of());
+    }
+
     
     @GetMapping("/actividad/{actividadId}/base")
     public ResponseEntity<List<TurnoDTO>> obtenerTurnosBasePorActividad(@PathVariable Long actividadId) {

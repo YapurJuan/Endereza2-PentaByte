@@ -21,6 +21,7 @@ import pentabyte.endereza2.dto.CancelacionRequestDTO;
 import pentabyte.endereza2.dto.ConfirmarSuscripcionDTO;
 import pentabyte.endereza2.dto.SuscripcionDraftDTO;
 import pentabyte.endereza2.dto.TurnoDosDTO;
+import pentabyte.endereza2.dto.SubsDetalles;
 
 import pentabyte.endereza2.entity.Cancelacion;
 import pentabyte.endereza2.entity.Cliente;
@@ -263,6 +264,23 @@ public class SuscripcionService {
         
         return respuesta;
     }
+    public List<SubsDetalles> armarListaSubs(String dni){
+        Cliente cliente = clienteRepository.findByPersonaDni(dni)
+                .orElseThrow(() -> new RuntimeException("Cliente no encontrado con DNI: " + dni));
+        List<Suscripcion> listaSuscripciones = suscripcionRepository.findByClienteIdAndActivoTrue(cliente.getId());       
+        return listaSuscripciones.stream().map(sub -> { 
+                SubsDetalles detalleSub = new SubsDetalles();
+                detalleSub.setId(sub.getId());
+                detalleSub.setFechaInicio(sub.getFechaInicio());
+                detalleSub.setActividad(sub.getTurno().getActividad().getNombre());
+                detalleSub.setCosto(sub.getCosto());
+                detalleSub.setEstadoPago(sub.getEstadoPago());
+                detalleSub.setHoraTurno(sub.getTurno().getFechaHora());
+                detalleSub.setSala(sub.getTurno().getSala().getNombre());    
+                return detalleSub;
+                }).toList();
+    }
+              
     @Transactional
     public Map<String, Object> cancelarSuscripcionCompleta(CancelacionRequestDTO request, String dni) {
         Long suscripcionId = request.getIdTarget();
