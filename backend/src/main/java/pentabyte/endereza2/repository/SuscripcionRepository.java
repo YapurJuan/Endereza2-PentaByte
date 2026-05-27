@@ -16,6 +16,7 @@ public interface SuscripcionRepository extends JpaRepository<Suscripcion,Long> {
 	// Busca suscripciones fantasmas creadas hace más de 15 minutos
     List<Suscripcion> findByPendienteTrueAndFechaInicioBefore(LocalDateTime limite);
 
-    
+    boolean existsByClienteIdAndTurnoActividadIdAndFechaInicioAndPendienteFalseAndActivoTrue(
+            Long clienteId, Long actividadId, LocalDateTime fechaInicio);
 	Optional<Suscripcion> findByClienteIdAndTurnoActividadIdAndPendienteTrue(Long clienteId, Long actividadId);
 }

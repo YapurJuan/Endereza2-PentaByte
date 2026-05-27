@@ -162,8 +162,23 @@ public class SuscripcionService {
         Turno turnoBase = turnoRepository.findById(idTurnoReferencia).orElseThrow();
         BigDecimal costoMensual = turnoBase.getActividad().getCostoSuscripcion();
 
+        // Calculamos el mes objetivo ANTES de hacer nada
+        LocalDateTime fechaTurno = turnoBase.getFechaHora();
+        LocalDateTime inicioDelMes = fechaTurno.withDayOfMonth(1).withHour(0).withMinute(0).withSecond(0);
+
+        // ====================================================================================
+        // BARRERA DE SEGURIDAD: ¿Ya tiene este abono comprado para este mes?
+        // ====================================================================================
+        boolean yaTieneSuscripcion = suscripcionRepository
+                .existsByClienteIdAndTurnoActividadIdAndFechaInicioAndPendienteFalseAndActivoTrue(
+                        cliente.getId(), turnoBase.getActividad().getId(), inicioDelMes);
+
+        if (yaTieneSuscripcion) {
+            throw new RuntimeException("Ya posees un abono mensual para esta actividad en este mes. Dirígete a tu Historial para gestionarlo o abonar saldos pendientes.");
+        }
+
         // ----------------------------------------------------------------------------------
-        // RECICLAJE DE SUSCRIPCIÓN PENDIENTE
+        // RECICLAJE DE SUSCRIPCIÓN PENDIENTE (Borradores abandonados)
         // ----------------------------------------------------------------------------------
         Optional<Suscripcion> suscripcionAbandonada = suscripcionRepository
                 .findByClienteIdAndTurnoActividadIdAndPendienteTrue(cliente.getId(), turnoBase.getActividad().getId());
@@ -184,13 +199,9 @@ public class SuscripcionService {
         }
 
         // ----------------------------------------------------------------------------------
-        // CONFIGURACIÓN DE FECHAS Y ESTADO (LIMPIO Y CORREGIDO)
+        // CONFIGURACIÓN DE FECHAS Y ESTADO
         // ----------------------------------------------------------------------------------
         suscripcion.setFechaCreacion(LocalDateTime.now());
-        
-        // Llevamos la fecha de inicio al día 1 del mes correspondiente a las 00:00 hs
-        LocalDateTime fechaTurno = turnoBase.getFechaHora();
-        LocalDateTime inicioDelMes = fechaTurno.withDayOfMonth(1).withHour(0).withMinute(0).withSecond(0);
         suscripcion.setFechaInicio(inicioDelMes); 
 
         suscripcion.setCosto(costoMensual);
@@ -200,7 +211,6 @@ public class SuscripcionService {
         suscripcion.setPendiente(true); 
         suscripcion.setActivo(true);
         
-        // Guardamos una sola vez para generar el ID correctamente
         suscripcion = suscripcionRepository.save(suscripcion);
         
         // ----------------------------------------------------------------------------------
@@ -231,7 +241,6 @@ public class SuscripcionService {
             reserva.setEstadoPago(EstadoPago.PAGO); 
             reserva.setAsistencia(false);
             
-            // Dependen de que la suscripción se pague para confirmarse, pero nacen activas
             reserva.setPendiente(true); 
             reserva.setActivo(true); 
             
