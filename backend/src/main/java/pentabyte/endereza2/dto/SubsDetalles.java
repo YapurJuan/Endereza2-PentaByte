@@ -14,4 +14,6 @@ public class SubsDetalles {
     private EstadoPago estadoPago; // Agregado
     private LocalDateTime horaTurno;
     private String sala;
+    private boolean activo;
+    private boolean pendiente;
 }

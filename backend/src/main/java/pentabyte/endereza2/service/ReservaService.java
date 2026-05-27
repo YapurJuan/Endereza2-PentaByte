@@ -458,7 +458,7 @@ public class ReservaService {
                     dto.setEstadoPago(reserva.getEstadoPago());
                     dto.setId(reserva.getId());
                     dto.setActivo(reserva.isActivo());
-                }
+                    dto.setIdSuscripcion(reserva.getSuscripcion() != null ? reserva.getSuscripcion().getId() : null);               }
             }
             return dto;
         }).collect(Collectors.toList());

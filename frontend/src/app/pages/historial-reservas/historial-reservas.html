@@ -96,18 +96,21 @@
         <div class="tarjeta-header">
           <div class="header-titulo">
             <h3 class="actividad-nombre">{{ sub.actividad }}</h3>
-            <span *ngIf="!sub.activo" class="badge badge-cancelada">Finalizada</span>
-            <span *ngIf="sub.activo" class="badge badge-pago" style="background-color: #7BA67E;">Activa</span>
+            <span *ngIf="!sub.activo" class="badge badge-cancelada" style="background-color: #dc2626;">Cancelada</span>
+            <span *ngIf="sub.activo && esSuscripcionFinalizada(sub.fechaInicio)" class="badge badge-cancelada" style="background-color: #6b7280;">Finalizada</span>
+            <span *ngIf="sub.activo && !esSuscripcionFinalizada(sub.fechaInicio)" class="badge badge-pago" style="background-color: #7BA67E;">Activa</span>
           </div>
           
           <span class="badge" 
                 [ngClass]="{
                   'badge-pago': sub.estadoPago === 'PAGO', 
-                  'badge-pendiente': sub.estadoPago === 'NO_PAGO'
+                  'badge-pendiente': sub.estadoPago === 'NO_PAGO' || sub.estadoPago === 'SENIADO'
                 }">
-            {{ sub.estadoPago === 'PAGO' ? 'Abonado' : 'Pendiente' }}
+            {{ sub.estadoPago === 'PAGO' ? 'Abonado' : 'Pendiente de Pago' }}
           </span>
-        </div> <div class="tarjeta-body">
+        </div> 
+        
+        <div class="tarjeta-body">
           <p class="fecha-etiqueta">Mes de inicio:</p>
           <p class="fecha-valor">{{ sub.fechaInicio | date :'MMMM yyyy' }}</p>
           <p class="fecha-etiqueta" style="margin-top: 10px;">Costo Total:</p>
@@ -119,12 +122,9 @@
           
           <ng-container *ngIf="sub.activo">
             <button class="btn btn-pagar" 
-                    *ngIf="sub.estadoPago === 'NO_PAGO'" 
+                    *ngIf="sub.estadoPago === 'NO_PAGO' || sub.estadoPago === 'SENIADO'" 
                     (click)="pagarSuscripcion(sub.id)">
-              Abonar Totalidad
-            </button>
-            <button class="btn btn-cancelar" (click)="abrirModalCancelacionSub(sub)">
-              Cancelar Abono
+              Pagar
             </button>
           </ng-container>
         </div>
@@ -223,7 +223,6 @@
     <div class="modal-texto detalle-info">
       <p><strong>Actividad:</strong> {{ subSeleccionada.actividad }}</p>
       <p><strong>Sala:</strong> {{ subSeleccionada.sala }}</p>
-      <p><strong>Día y Hora del Turno:</strong> {{ subSeleccionada.horaTurno | date :'EEEE HH:mm' }} hs</p>
       <p><strong>Mes de Inicio:</strong> {{ subSeleccionada.fechaInicio | date :'MMMM yyyy' }}</p>
       <p><strong>Costo Mensual:</strong> ${{ subSeleccionada.costo }}</p>
       <p>
@@ -232,15 +231,25 @@
           {{ subSeleccionada.estadoPago === 'PAGO' ? 'Abonado en su totalidad' : 'Pendiente de Pago' }}
         </span>
       </p>
+
+      <hr style="margin: 15px 0; border: 0; border-top: 1px solid #eee;">
+      <h4 style="margin-bottom: 10px; font-weight: bold; color: #333;">Turnos asociados a este mes:</h4>
+      
+      <ul style="list-style: none; padding: 0; margin: 0; max-height: 150px; overflow-y: auto; background: #f9f9f9; border-radius: 8px; border: 1px solid #eee;">
+        <li *ngFor="let turno of obtenerTurnosDeSub(subSeleccionada.id)" style="padding: 10px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-size: 0.9rem;">{{ turno.fechaHora | date :'dd/MM/yyyy - HH:mm' }} hs</span>
+          <span class="badge" [ngClass]="turno.estadoPago === 'PAGO' ? 'badge-pago' : 'badge-pendiente'" style="font-size: 0.7rem; padding: 2px 6px;">
+            {{ turno.estadoPago === 'PAGO' ? 'Abonado' : 'Pendiente' }}
+          </span>
+        </li>
+        <li *ngIf="obtenerTurnosDeSub(subSeleccionada.id).length === 0" style="padding: 10px; color: #666; font-size: 0.9rem; text-align: center;">
+          No se encontraron turnos cargados.
+        </li>
+      </ul>
     </div>
 
     <div class="modal-acciones">
       <button class="btn btn-detalle" (click)="cerrarModalDetalleSub()">Cerrar</button>
-      <button class="btn btn-pagar" 
-              *ngIf="subSeleccionada.estadoPago === 'NO_PAGO'" 
-              (click)="pagarSuscripcion(subSeleccionada.id); cerrarModalDetalleSub()">
-        Ir a Pagar
-      </button>
     </div>
   </div>
 </div>
@@ -267,6 +276,7 @@
 <div *ngIf="toastVisible" 
      class="toast-container" 
      [ngClass]="{'toast-success': toastTipo === 'success', 'toast-error': toastTipo === 'error', 'toast-info': toastTipo === 'info'}"
-     style="position: fixed; bottom: 20px; right: 20px; padding: 15px 25px; border-radius: 8px; color: white; z-index: 9999; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: opacity 0.3s; background-color: {{ toastTipo === 'success' ? '#7BA67E' : (toastTipo === 'error' ? '#dc2626' : '#3b82f6') }};">
+     [style.backgroundColor]="toastTipo === 'success' ? '#7BA67E' : (toastTipo === 'error' ? '#dc2626' : '#3b82f6')"
+     style="position: fixed; bottom: 20px; right: 20px; padding: 15px 25px; border-radius: 8px; color: white; z-index: 9999; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: opacity 0.3s;">
   {{ toastMensaje }}
 </div>

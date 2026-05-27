@@ -34,6 +34,8 @@ public class Suscripcion {
     private Long id;
 
     private LocalDateTime fechaInicio;
+    
+    private LocalDateTime fechaCreacion;
 
     @Enumerated(EnumType.STRING)
     private EstadoPago estadoPago;
