@@ -1,7 +1,11 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { ReservaDetalle } from '../models/reserva-detalle'; 
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+// (y el resto de tus imports...)
+export interface ReservaPackRequest {
+    turnosIds: number[];
+  }
 
 @Injectable({
   providedIn: 'root'
@@ -64,6 +68,24 @@ export class ReservaService {
     return this.http.get<any[]>(`${this.baseUrl}/reservas/mis-reservas`);
   }
 
+reservarPack(turnosIds: number[]): Observable<any> {
+    // 1. Envolvemos el array en el objeto que espera el backend
+    const request = {
+      turnosIds: turnosIds
+    };
+
+    // 2. Recuperamos el token
+    const token = localStorage.getItem('token'); 
+    
+    // 3. Armamos las cabeceras con el Token
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}` 
+    });
+    
+    // 4. ¡LA MAGIA!: Agregamos las opciones con los headers al final
+    return this.http.post<any>(`${this.baseUrl}/reservas/pack`, request, { headers: headers });
+  }
   // 7. Ingresar a Lista de Espera (NUEVO)
   ingresarListaEspera(reservaData: any): Observable<any> {
     return this.http.post<any>(`${this.baseUrl}/reservas/ingresarListaEspera`, reservaData);

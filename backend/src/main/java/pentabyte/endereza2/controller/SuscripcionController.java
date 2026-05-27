@@ -1,7 +1,8 @@
 package pentabyte.endereza2.controller;
 
 import java.util.Map;
-
+import java.util.List;
+import pentabyte.endereza2.dto.SubsDetalles;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -53,6 +54,13 @@ public class SuscripcionController {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
     }
+
+    @GetMapping("/subsDelCliente/{dni}")
+    public ResponseEntity<?> subsDelCliente(@PathVariable String dni){
+            List<SubsDetalles> lista = suscripcionService.armarListaSubs(dni);
+            return ResponseEntity.ok(lista);
+        }
+
     @PostMapping("/cancelar")
     public ResponseEntity<?> cancelarSuscripcion(
             @RequestBody CancelacionRequestDTO request, 

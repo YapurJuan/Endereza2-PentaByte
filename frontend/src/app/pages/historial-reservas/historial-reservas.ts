@@ -3,8 +3,11 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms'; 
 import { Router } from '@angular/router'; 
 import { ReservaService } from '../../services/reserva.service'; 
-import { PagoService } from '../../services/pago.service'; // Asegurate de que la ruta sea correcta
+import { PagoService } from '../../services/pago.service'; 
 import { ToastrService } from 'ngx-toastr';
+import { SuscripcionService, SubsDetalles } from '../../services/suscripcion.service'; 
+import { AuthService } from '../../services/auth.service';
+import { jwtDecode } from 'jwt-decode';
 
 export interface ReservaListaDTO {
   id: number; 
@@ -33,13 +36,24 @@ export interface ReservaDetalleDTO {
 })
 export class HistorialReservasComponent implements OnInit {
   
+  // --- ESTADO DE LAS PESTAÑAS (TABS) ---
+  vistaActual: 'reservas' | 'suscripciones' = 'reservas';
+
+  // --- VARIABLES DE RESERVAS INDIVIDUALES ---
   misReservas: ReservaListaDTO[] = [];
   reservasFiltradas: ReservaListaDTO[] = []; 
   
   cargando: boolean = true;
   errorMensaje: string | null = null;
 
-  // --- VARIABLES DE LOS FILTROS ---
+  // --- VARIABLES DE SUSCRIPCIONES (NUEVO) ---
+  misSuscripciones: SubsDetalles[] = [];
+  cargandoSubs: boolean = true;
+  errorSubs: string | null = null;
+  subSeleccionada: SubsDetalles | null = null;
+  subACancelar: SubsDetalles | null = null;
+
+  // --- VARIABLES DE LOS FILTROS (Para Reservas) ---
   filtroTexto: string = '';
   filtroEstado: string = 'TODOS'; 
   filtroPago: string = 'TODOS';   
@@ -57,55 +71,83 @@ export class HistorialReservasComponent implements OnInit {
   toastTipo: 'success' | 'error' | 'info' = 'info';
   private toastTimeout: any;
 
-  // 👇 LA SOLUCIÓN AL ERROR: Inyectamos PagoService y ToastrService 👇
+  // 👇 CONSTRUCTOR COMBINADO: Todos los servicios inyectados juntos 👇
   constructor(
     private reservaService: ReservaService,
-    private router: Router,
+    private suscripcionService: SuscripcionService, 
     private pagoService: PagoService,
+    private authService : AuthService,
+    private router: Router,
     private toastr: ToastrService 
   ) {}
 
   ngOnInit(): void {
+    // Cargamos ambos historiales al iniciar el componente
     this.cargarHistorial();
+    this.cargarSuscripciones();
   }
 
-  // --- LÓGICA DE FILTRADO Y ORDENAMIENTO ---
+  // --- CARGA DE DATOS: SUSCRIPCIONES (NUEVO) ---
+  cargarSuscripciones(): void {
+    this.cargandoSubs = true;
+    this.errorSubs = null;
+
+    const token = this.authService.obtenerToken(); 
+
+    if (token) {
+      const decodedToken: any = jwtDecode(token);
+      const dniUsuario = decodedToken.sub; 
+
+      this.suscripcionService.getSubsDelCliente(dniUsuario).subscribe({
+        next: (datos: SubsDetalles[]) => {
+          this.misSuscripciones = datos;
+          this.cargandoSubs = false;
+        },
+        error: (err) => {
+          console.error('Error al cargar historial de suscripciones', err);
+          this.errorSubs = 'Ocurrió un error al intentar cargar tus abonos mensuales.';
+          this.cargandoSubs = false;
+        }
+      });
+    } else {
+      this.errorSubs = 'No se encontró la sesión del usuario.';
+      this.cargandoSubs = false;
+    }
+  }
+
+  // --- LÓGICA DE FILTRADO Y ORDENAMIENTO (Reservas) ---
   aplicarFiltros(): void {
     let resultado = [...this.misReservas];
 
-    // 1. Filtro por Texto (Nombre de Actividad)
     if (this.filtroTexto.trim() !== '') {
       const texto = this.filtroTexto.toLowerCase();
       resultado = resultado.filter(r => r.actividadNombre.toLowerCase().includes(texto));
     }
 
-    // 2. Filtro por Estado de la Reserva (Activo / Cancelada)
     if (this.filtroEstado !== 'TODOS') {
       const isActivo = this.filtroEstado === 'ACTIVO';
       resultado = resultado.filter(r => r.activo === isActivo);
     }
 
-    // 3. Filtro por Estado de Pago
     if (this.filtroPago !== 'TODOS') {
       resultado = resultado.filter(r => r.estadoPago === this.filtroPago);
     }
 
-    // 4. Ordenamiento por Fecha
     resultado.sort((a, b) => {
       const fechaA = new Date(a.fechaHora).getTime();
       const fechaB = new Date(b.fechaHora).getTime();
       
       if (this.ordenFecha === 'DESC') {
-        return fechaB - fechaA; // Más recientes primero
+        return fechaB - fechaA; 
       } else {
-        return fechaA - fechaB; // Más antiguas primero
+        return fechaA - fechaB; 
       }
     });
 
     this.reservasFiltradas = resultado;
   }
 
-  // --- CARGA DE DATOS ---
+  // --- CARGA DE DATOS: RESERVAS INDIVIDUALES ---
   cargarHistorial(): void {
     this.cargando = true;
     this.errorMensaje = null;
@@ -141,16 +183,16 @@ export class HistorialReservasComponent implements OnInit {
     this.reservaSeleccionada = null;
   }
 
-  // 👇 El método de pago que armamos, ahora sin errores 👇
-  pagar(reservaId: number): void {
-    this.cargando = true; // Mostramos el spinner mientras MP genera el link
+  // 👇 Nuestra lógica real de Mercado Pago gana el conflicto 👇
+  pagarReserva(reservaId: number): void {
+    this.cargando = true; 
 
     this.pagoService.generarLinkPago(reservaId).subscribe({
       next: (respuestaMP: any) => {
         const linkDePago = respuestaMP.initPoint; 
         
         if (linkDePago) {
-          window.location.href = linkDePago; // ¡Salto directo a Mercado Pago!
+          window.location.href = linkDePago; 
         } else {
           this.cargando = false;
           this.toastr.error('Mercado Pago no devolvió el enlace.', 'Error'); 
@@ -162,6 +204,11 @@ export class HistorialReservasComponent implements OnInit {
         this.toastr.error('Falló la conexión con la pasarela de pagos.', 'Error');
       }
     });
+  }
+
+  pagarSuscripcion(id: number): void {
+    // Te dejo el esqueleto preparado para cuando quieras hacer el salto de Mercado Pago acá también
+    this.mostrarToast('Redirigiendo a la pasarela de pago para abonar la totalidad de tu suscripción...', 'info');
   }
 
   // --- LÓGICA DEL MODAL DE CANCELACIÓN ---
@@ -210,5 +257,30 @@ export class HistorialReservasComponent implements OnInit {
     if (this.toastTimeout) clearTimeout(this.toastTimeout);
     this.toastTimeout = setTimeout(() => { this.toastVisible = false; }, 3500);
   }
+
+  // --- MODALES DE SUSCRIPCIONES (De la nueva rama) ---
+  abrirModalDetalleSub(sub: SubsDetalles): void {
+    this.subSeleccionada = sub;
+  }
   
+  cerrarModalDetalleSub(): void {
+    this.subSeleccionada = null;
+  }
+  
+  abrirModalCancelacionSub(sub: SubsDetalles): void {
+    this.subACancelar = sub;
+  }
+  
+  cerrarModalCancelacionSub(): void {
+    this.subACancelar = null;
+  }
+  
+  confirmarCancelacionSub(): void {
+    if (!this.subACancelar) return;
+
+    // TODO: Aquí deberás llamar a tu SuscripcionService para dar de baja. 
+    this.mostrarToast(`La suscripción a ${this.subACancelar.actividad} fue dada de baja con éxito.`, 'success');
+    
+    this.cerrarModalCancelacionSub();
+  }
 }

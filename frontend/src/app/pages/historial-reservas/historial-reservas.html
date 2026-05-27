@@ -1,87 +1,163 @@
 <div class="historial-container">
-  <h2 class="titulo">Mi Historial de Reservas</h2>
+  <h2 class="titulo">Mi Historial</h2>
 
-  <div *ngIf="cargando" class="estado-mensaje">
-    <div class="spinner"></div>
-    <p>Cargando tus actividades...</p>
+  <div class="tabs-selector" style="display: flex; gap: 1rem; margin-bottom: 2rem; justify-content: center;">
+    <button class="btn" 
+            [ngClass]="vistaActual === 'reservas' ? 'btn-detalle' : 'btn-inactivo'"
+            (click)="vistaActual = 'reservas'"
+            style="padding: 0.5rem 2rem; border-radius: 20px; font-weight: bold; cursor: pointer;">
+      Reservas Individuales
+    </button>
+    <button class="btn" 
+            [ngClass]="vistaActual === 'suscripciones' ? 'btn-detalle' : 'btn-inactivo'"
+            (click)="vistaActual = 'suscripciones'"
+            style="padding: 0.5rem 2rem; border-radius: 20px; font-weight: bold; cursor: pointer;">
+      Abonos Mensuales
+    </button>
   </div>
 
-  <div *ngIf="errorMensaje" class="estado-mensaje error">
-    <p>{{ errorMensaje }}</p>
-  </div>
+  <ng-container *ngIf="vistaActual === 'reservas'">
+    <div *ngIf="cargando" class="estado-mensaje">
+      <div class="spinner"></div>
+      <p>Cargando tus turnos...</p>
+    </div>
 
-  <div *ngIf="!cargando && !errorMensaje && misReservas.length === 0" class="estado-mensaje">
-    <p>Aún no tienes actividades registradas en tu historial.</p>
-  </div>
+    <div *ngIf="errorMensaje" class="estado-mensaje error">
+      <p>{{ errorMensaje }}</p>
+    </div>
 
-  <div *ngIf="!cargando && misReservas.length > 0" class="grid-reservas">
-    
-    <div class="tarjeta-reserva" 
-         *ngFor="let reserva of misReservas"
-         [ngClass]="{'tarjeta-cancelada': !reserva.activo}">
-      
-      <div class="tarjeta-header">
-        <div class="header-titulo">
-          <h3 class="actividad-nombre">{{ reserva.actividadNombre }}</h3>
-          <span *ngIf="!reserva.activo" class="badge badge-cancelada">Cancelada</span>
+    <div *ngIf="!cargando && !errorMensaje && reservasFiltradas.length === 0" class="estado-mensaje">
+      <p>Aún no tienes turnos registrados en tu historial.</p>
+    </div>
+
+    <div *ngIf="!cargando && reservasFiltradas.length > 0" class="grid-reservas">
+      <div class="tarjeta-reserva" 
+           *ngFor="let reserva of reservasFiltradas"
+           [ngClass]="{'tarjeta-cancelada': !reserva.activo}">
+        
+        <div class="tarjeta-header">
+          <div class="header-titulo">
+            <h3 class="actividad-nombre">{{ reserva.actividadNombre }}</h3>
+            <span *ngIf="!reserva.activo" class="badge badge-cancelada">Cancelada</span>
+          </div>
+          
+          <span class="badge" 
+                [ngClass]="{
+                  'badge-pago': reserva.estadoPago === 'PAGO', 
+                  'badge-pendiente': reserva.estadoPago === 'NO_PAGO',
+                  'badge-seniado': reserva.estadoPago === 'SENIADO'
+                }">
+            Estado: {{ reserva.estadoPago === 'PAGO' ? 'Pago' : (reserva.estadoPago === 'SENIADO' ? 'Señado' : 'Pendiente') }}
+          </span>
         </div>
         
-        <span class="badge" 
-              [ngClass]="{
-                'badge-pago': reserva.estadoPago === 'PAGO', 
-                'badge-pendiente': reserva.estadoPago === 'NO_PAGO'
-              }">
-          Estado: {{ reserva.estadoPago === 'PAGO' ? 'Pago' : 'Pendiente de pago' }}
-        </span>
-      </div>
-      
-      <div class="tarjeta-body">
-        <p class="fecha-etiqueta">Fecha y Hora:</p>
-        <p class="fecha-valor">{{ reserva.fechaHora | date :'dd/MM/yyyy - HH:mm' }} hs</p>
-      </div>
+        <div class="tarjeta-body">
+          <p class="fecha-etiqueta">Fecha y Hora:</p>
+          <p class="fecha-valor">{{ reserva.fechaHora | date :'dd/MM/yyyy - HH:mm' }} hs</p>
+        </div>
 
-      <div class="tarjeta-acciones">
-        <button class="btn btn-detalle" (click)="abrirModalDetalle(reserva.id)">Ver Detalle</button>
-        
-        <ng-container *ngIf="reserva.activo">
-          <button class="btn btn-pagar" *ngIf="reserva.estadoPago === 'NO_PAGO'" (click)="pagar(reserva.id)">
-            Pagar
-          </button>
-          <button class="btn btn-cancelar" (click)="abrirModalCancelacion(reserva)">
-            Cancelar
-          </button>
-        </ng-container>
+        <div class="tarjeta-acciones">
+          <button class="btn btn-detalle" (click)="abrirModalDetalle(reserva.id)">Ver Detalle</button>
+          
+          <ng-container *ngIf="reserva.activo">
+            <button class="btn btn-pagar" 
+                    *ngIf="reserva.estadoPago === 'NO_PAGO' || reserva.estadoPago === 'SENIADO'" 
+                    (click)="pagarReserva(reserva.id)">
+              {{ reserva.estadoPago === 'SENIADO' ? 'Completar Pago' : 'Pagar' }}
+            </button>
+            <button class="btn btn-cancelar" (click)="abrirModalCancelacion(reserva)">
+              Cancelar
+            </button>
+          </ng-container>
+        </div>
       </div>
     </div>
-    
-  </div>
+  </ng-container>
+
+  <ng-container *ngIf="vistaActual === 'suscripciones'">
+    <div *ngIf="cargandoSubs" class="estado-mensaje">
+      <div class="spinner"></div>
+      <p>Cargando tus suscripciones...</p>
+    </div>
+
+    <div *ngIf="errorSubs" class="estado-mensaje error">
+      <p>{{ errorSubs }}</p>
+    </div>
+
+    <div *ngIf="!cargandoSubs && !errorSubs && misSuscripciones.length === 0" class="estado-mensaje">
+      <p>No tienes abonos mensuales activos o en el historial.</p>
+    </div>
+
+    <div *ngIf="!cargandoSubs && misSuscripciones.length > 0" class="grid-reservas">
+      <div class="tarjeta-reserva" 
+           *ngFor="let sub of misSuscripciones"
+           [ngClass]="{'tarjeta-cancelada': !sub.activo}">
+        
+        <div class="tarjeta-header">
+          <div class="header-titulo">
+            <h3 class="actividad-nombre">{{ sub.actividad }}</h3>
+            <span *ngIf="!sub.activo" class="badge badge-cancelada">Finalizada</span>
+            <span *ngIf="sub.activo" class="badge badge-pago" style="background-color: #7BA67E;">Activa</span>
+          </div>
+          
+          <span class="badge" 
+                [ngClass]="{
+                  'badge-pago': sub.estadoPago === 'PAGO', 
+                  'badge-pendiente': sub.estadoPago === 'NO_PAGO'
+                }">
+            {{ sub.estadoPago === 'PAGO' ? 'Abonado' : 'Pendiente' }}
+          </span>
+        </div> <div class="tarjeta-body">
+          <p class="fecha-etiqueta">Mes de inicio:</p>
+          <p class="fecha-valor">{{ sub.fechaInicio | date :'MMMM yyyy' }}</p>
+          <p class="fecha-etiqueta" style="margin-top: 10px;">Costo Total:</p>
+          <p class="fecha-valor font-bold">${{ sub.costo }}</p>
+        </div>
+
+        <div class="tarjeta-acciones">
+          <button class="btn btn-detalle" (click)="abrirModalDetalleSub(sub)">Ver Detalle</button>
+          
+          <ng-container *ngIf="sub.activo">
+            <button class="btn btn-pagar" 
+                    *ngIf="sub.estadoPago === 'NO_PAGO'" 
+                    (click)="pagarSuscripcion(sub.id)">
+              Abonar Totalidad
+            </button>
+            <button class="btn btn-cancelar" (click)="abrirModalCancelacionSub(sub)">
+              Cancelar Abono
+            </button>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+  </ng-container>
 </div>
 
 <div class="modal-overlay" *ngIf="reservaACancelar !== null">
   <div class="modal-content">
-  <h3 class="modal-titulo">Cancelar Reserva</h3>
-  
-  <p class="modal-texto">¿Estás seguro de que deseas cancelar esta reserva?</p>
+    <h3 class="modal-titulo">Cancelar Reserva</h3>
+    
+    <p class="modal-texto">¿Estás seguro de que deseas cancelar esta reserva?</p>
 
-  <div *ngIf="estadoPagoACancelar === 'PAGO'" class="detalle-info">
-    <p class="modal-texto">Por favor, selecciona cómo prefieres recibir tu compensación:</p>
-    <select class="select-reembolso" [(ngModel)]="tipoReembolsoSeleccionado" (change)="actualizarSeleccion($event)">
-      <option value="CREDITO">Crédito para otra actividad</option>
-      <option value="DEVOLUCION">Devolución del dinero</option>
-    </select>
-  </div>
+    <div *ngIf="estadoPagoACancelar === 'PAGO' || estadoPagoACancelar === 'SENIADO'" class="detalle-info">
+      <p class="modal-texto">Por favor, selecciona cómo prefieres recibir tu compensación:</p>
+      <select class="select-reembolso" [(ngModel)]="tipoReembolsoSeleccionado" (change)="actualizarSeleccion($event)">
+        <option value="CREDITO">Crédito para otra actividad</option>
+        <option value="DEVOLUCION">Devolución del dinero</option>
+      </select>
+    </div>
 
-  <div *ngIf="estadoPagoACancelar !== 'PAGO'" class="detalle-info">
-    <span class="alerta-cancelacion">
-      Como esta reserva aún no fue abonada, simplemente se anulará tu turno sin generar reembolsos.
-    </span>
-  </div>
+    <div *ngIf="estadoPagoACancelar === 'NO_PAGO'" class="detalle-info">
+      <span class="alerta-cancelacion">
+        Como esta reserva aún no fue abonada, simplemente se anulará tu turno sin generar reembolsos.
+      </span>
+    </div>
 
-  <div class="modal-acciones">
-    <button class="btn btn-detalle" (click)="cerrarModal()">Volver</button>
-    <button class="btn btn-cancelar" (click)="confirmarCancelacion()">Confirmar Cancelación</button>
-  </div>
-</div> 
+    <div class="modal-acciones">
+      <button class="btn btn-detalle" (click)="cerrarModal()">Volver</button>
+      <button class="btn btn-cancelar" (click)="confirmarCancelacion()">Confirmar Cancelación</button>
+    </div>
+  </div> 
 </div>
 
 <div class="modal-overlay" *ngIf="reservaSeleccionada !== null">
@@ -95,15 +171,20 @@
       <p>
         <strong>Estado de Pago:</strong> 
         <span class="estado-texto" 
-              [ngClass]="reservaSeleccionada.estadoPago === 'PAGO' ? 'estado-ok' : 'estado-alerta'">
-          {{ reservaSeleccionada.estadoPago === 'PAGO' ? 'Abonado' : 'Pendiente' }}
+              [ngClass]="{
+                'estado-ok': reservaSeleccionada.estadoPago === 'PAGO',
+                'estado-alerta': reservaSeleccionada.estadoPago === 'SENIADO',
+                'estado-error': reservaSeleccionada.estadoPago === 'NO_PAGO'
+              }">
+          {{ reservaSeleccionada.estadoPago === 'PAGO' ? 'Abonado' : 
+            (reservaSeleccionada.estadoPago === 'SENIADO' ? 'Señado (Pago parcial)' : 'Pendiente') }}
         </span>
       </p>
       <p>
         <strong>Estado de la Reserva:</strong> 
         <span class="estado-texto" 
               [ngClass]="reservaSeleccionada.activo ? 'estado-ok' : 'estado-error'">
-          {{ reservaSeleccionada.activo ? 'activo' : 'Cancelada' }}
+          {{ reservaSeleccionada.activo ? 'Activa' : 'Cancelada' }}
         </span>
       </p>
     </div>
@@ -127,10 +208,65 @@
       <button class="btn btn-detalle" (click)="cerrarModalDetalle()">Cerrar</button>
       
       <button class="btn btn-pagar" 
-              *ngIf="reservaSeleccionada.activo && reservaSeleccionada.estadoPago === 'NO_PAGO'" 
-              (click)="pagar(reservaSeleccionada.id); cerrarModalDetalle()">
+              *ngIf="reservaSeleccionada.activo && (reservaSeleccionada.estadoPago === 'NO_PAGO' || reservaSeleccionada.estadoPago === 'SENIADO')" 
+              (click)="pagarReserva(reservaSeleccionada.id); cerrarModalDetalle()">
+        {{ reservaSeleccionada.estadoPago === 'SENIADO' ? 'Completar Pago' : 'Ir a Pagar' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" *ngIf="subSeleccionada !== null">
+  <div class="modal-content">
+    <h3 class="modal-titulo titulo-detalle">Detalle del Abono Mensual</h3>
+    
+    <div class="modal-texto detalle-info">
+      <p><strong>Actividad:</strong> {{ subSeleccionada.actividad }}</p>
+      <p><strong>Sala:</strong> {{ subSeleccionada.sala }}</p>
+      <p><strong>Día y Hora del Turno:</strong> {{ subSeleccionada.horaTurno | date :'EEEE HH:mm' }} hs</p>
+      <p><strong>Mes de Inicio:</strong> {{ subSeleccionada.fechaInicio | date :'MMMM yyyy' }}</p>
+      <p><strong>Costo Mensual:</strong> ${{ subSeleccionada.costo }}</p>
+      <p>
+        <strong>Estado de Pago:</strong> 
+        <span class="estado-texto" [ngClass]="subSeleccionada.estadoPago === 'PAGO' ? 'estado-ok' : 'estado-error'">
+          {{ subSeleccionada.estadoPago === 'PAGO' ? 'Abonado en su totalidad' : 'Pendiente de Pago' }}
+        </span>
+      </p>
+    </div>
+
+    <div class="modal-acciones">
+      <button class="btn btn-detalle" (click)="cerrarModalDetalleSub()">Cerrar</button>
+      <button class="btn btn-pagar" 
+              *ngIf="subSeleccionada.estadoPago === 'NO_PAGO'" 
+              (click)="pagarSuscripcion(subSeleccionada.id); cerrarModalDetalleSub()">
         Ir a Pagar
       </button>
     </div>
   </div>
+</div>
+
+<div class="modal-overlay" *ngIf="subACancelar !== null">
+  <div class="modal-content">
+    <h3 class="modal-titulo">Cancelar Abono Mensual</h3>
+    
+    <p class="modal-texto">¿Estás seguro de que deseas dar de baja el abono de <strong>{{ subACancelar.actividad }}</strong>?</p>
+    
+    <div class="detalle-info">
+      <span class="alerta-cancelacion" style="color: #dc2626; display: block; margin-top: 10px;">
+        ⚠️ Al confirmar, se aplicará un borrado lógico sobre la suscripción.
+      </span>
+    </div>
+
+    <div class="modal-acciones">
+      <button class="btn btn-detalle" (click)="cerrarModalCancelacionSub()">Volver</button>
+      <button class="btn btn-cancelar" (click)="confirmarCancelacionSub()">Confirmar Baja</button>
+    </div>
+  </div> 
+</div>
+
+<div *ngIf="toastVisible" 
+     class="toast-container" 
+     [ngClass]="{'toast-success': toastTipo === 'success', 'toast-error': toastTipo === 'error', 'toast-info': toastTipo === 'info'}"
+     style="position: fixed; bottom: 20px; right: 20px; padding: 15px 25px; border-radius: 8px; color: white; z-index: 9999; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: opacity 0.3s; background-color: {{ toastTipo === 'success' ? '#7BA67E' : (toastTipo === 'error' ? '#dc2626' : '#3b82f6') }};">
+  {{ toastMensaje }}
 </div>
