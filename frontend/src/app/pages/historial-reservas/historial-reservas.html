@@ -17,6 +17,34 @@
   </div>
 
   <ng-container *ngIf="vistaActual === 'reservas'">
+    <div class="filtros-container">
+      
+      <input type="text" 
+             class="input-filtro"
+             [(ngModel)]="filtroTexto" 
+             (input)="aplicarFiltros()" 
+             placeholder="Buscar actividad...">
+
+      <select class="select-filtro" [(ngModel)]="filtroPago" (change)="aplicarFiltros()">
+        <option value="TODOS">Todos los pagos</option>
+        <option value="PAGO">Abonados</option>
+        <option value="NO_PAGO">Pendientes</option>
+        <option value="SENIADO">Señados</option>
+      </select>
+
+      <select class="select-filtro" [(ngModel)]="filtroCancelacion" (change)="aplicarFiltros()">
+        <option value="TODOS">Todos los estados</option>
+        <option value="VIGENTES">Vigentes</option>
+        <option value="CANCELADAS_USUARIO">Canceladas por mí</option>
+        <option value="CANCELADAS_CENTRO">Canceladas por el centro</option>
+      </select>
+
+      <select class="select-filtro" [(ngModel)]="ordenFecha" (change)="aplicarFiltros()">
+        <option value="DESC">Más recientes primero</option>
+        <option value="ASC">Más antiguas primero</option>
+      </select>
+      
+    </div>
     <div *ngIf="cargando" class="estado-mensaje">
       <div class="spinner"></div>
       <p>Cargando tus turnos...</p>
@@ -262,15 +290,9 @@
       <button class="btn btn-cancelar" (click)="confirmarCancelacionSub()">Confirmar Baja</button>
     </div>
   </div> 
+
+  
+
+
 </div>
 
-<div *ngIf="toastVisible" 
-     class="toast-container" 
-     [ngClass]="{
-       'bg-[#7BA67E]': toastTipo === 'success', 
-       'bg-red-600': toastTipo === 'error', 
-       'bg-blue-500': toastTipo === 'info'
-     }"
-     style="position: fixed; bottom: 20px; right: 20px; padding: 15px 25px; border-radius: 8px; color: white; z-index: 9999; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: opacity 0.3s;">
-  {{ toastMensaje }}
-</div>

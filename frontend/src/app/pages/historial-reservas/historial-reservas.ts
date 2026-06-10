@@ -6,24 +6,8 @@ import { ReservaService } from '../../services/reserva.service';
 import { SuscripcionService, SubsDetalles } from '../../services/suscripcion.service'; // <--- IMPORTAMOS EL NUEVO SERVICIO
 import { AuthService } from '../../services/auth.service';
 import { jwtDecode } from 'jwt-decode';
-export interface ReservaListaDTO {
-  id: number; 
-  actividadNombre: string;
-  fechaHora: string;
-  estadoPago: string;
-  activo: boolean;
-}
+import { ReservaListaDTO, ReservaDetalleDTO } from '../../models/reserva-detalle';
 
-export interface ReservaDetalleDTO {
-  id: number;
-  actividadNombre: string;
-  salaNombre: string;
-  fechaHora: string;
-  estadoPago: string;
-  qrData: string | null;
-  activo: boolean;
-  
-}
 
 @Component({
   selector: 'app-historial-reservas',
@@ -39,7 +23,8 @@ export class HistorialReservasComponent implements OnInit {
 
   // --- VARIABLES DE RESERVAS INDIVIDUALES ---
   misReservas: ReservaListaDTO[] = [];
-  reservasFiltradas: ReservaListaDTO[] = []; 
+  reservasFiltradas: ReservaListaDTO[] = [];
+   
   cargando: boolean = true;
   errorMensaje: string | null = null;
 
@@ -47,13 +32,14 @@ export class HistorialReservasComponent implements OnInit {
   misSuscripciones: SubsDetalles[] = [];
   cargandoSubs: boolean = true;
   errorSubs: string | null = null;
- subSeleccionada: SubsDetalles | null = null;
+  subSeleccionada: SubsDetalles | null = null;
   subACancelar: SubsDetalles | null = null;
 
   // --- VARIABLES DE LOS FILTROS (Para Reservas) ---
   filtroTexto: string = '';
   filtroEstado: string = 'TODOS'; 
-  filtroPago: string = 'TODOS';   
+  filtroPago: string = 'TODOS';
+  filtroCancelacion: string = 'TODOS';  
   ordenFecha: string = 'DESC';    
 
   // --- VARIABLES PARA MODALES Y TOAST ---
@@ -115,33 +101,40 @@ export class HistorialReservasComponent implements OnInit {
   }
 
   // --- LÓGICA DE FILTRADO Y ORDENAMIENTO (Reservas) ---
-  aplicarFiltros(): void {
-    let resultado = [...this.misReservas];
+ aplicarFiltros() {
+  // Siempre filtramos partiendo de la lista original
+  let resultado = this.misReservas.filter(reserva => {
+    
+    // 1. Filtro por texto (Actividad)
+    const coincideTexto = !this.filtroTexto || 
+      reserva.actividadNombre.toLowerCase().includes(this.filtroTexto.toLowerCase());
 
-    if (this.filtroTexto.trim() !== '') {
-      const texto = this.filtroTexto.toLowerCase();
-      resultado = resultado.filter(r => r.actividadNombre.toLowerCase().includes(texto));
+    // 2. Filtro por estado de pago
+    const coincidePago = this.filtroPago === 'TODOS' || 
+      reserva.estadoPago === this.filtroPago;
+
+    // 3. Filtro por estado de cancelación (Activo / Inactivo)
+    let coincideCancelacion = true;
+    if (this.filtroCancelacion === 'VIGENTES') {
+      coincideCancelacion = reserva.activo === true;
+    } else if (this.filtroCancelacion === 'CANCELADAS_USUARIO') {
+       // Acá ajustá según cómo guardes el motivo de cancelación en Endereza2
+      coincideCancelacion = reserva.cancelada === true; 
+    } else if (this.filtroCancelacion === 'CANCELADAS_CENTRO') {
+      coincideCancelacion = reserva.activo === false;
     }
 
-    if (this.filtroEstado !== 'TODOS') {
-      const isActivo = this.filtroEstado === 'ACTIVO';
-      resultado = resultado.filter(r => r.activo === isActivo);
-    }
+    return coincideTexto && coincidePago && coincideCancelacion;
+  });
+    
 
-    if (this.filtroPago !== 'TODOS') {
-      resultado = resultado.filter(r => r.estadoPago === this.filtroPago);
-    }
+
 
     resultado.sort((a, b) => {
-      const fechaA = new Date(a.fechaHora).getTime();
-      const fechaB = new Date(b.fechaHora).getTime();
-      
-      if (this.ordenFecha === 'DESC') {
-        return fechaB - fechaA; 
-      } else {
-        return fechaA - fechaB; 
-      }
-    });
+    const fechaA = new Date(a.fechaHora).getTime();
+    const fechaB = new Date(b.fechaHora).getTime();
+    return this.ordenFecha === 'DESC' ? fechaB - fechaA : fechaA - fechaB;
+  });
 
     this.reservasFiltradas = resultado;
   }
