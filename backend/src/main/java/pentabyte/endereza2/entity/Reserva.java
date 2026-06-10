@@ -35,7 +35,7 @@ public class Reserva {
 
     @Enumerated(EnumType.STRING)
     private EstadoPago estadoPago;
-
+    
     private BigDecimal costo;
     private Boolean asistencia;
 
