@@ -16,8 +16,7 @@ import org.springframework.web.bind.annotation.CrossOrigin;
 import pentabyte.endereza2.service.ClienteService;
 import pentabyte.endereza2.entity.Cliente;
 import pentabyte.endereza2.repository.ClienteRepository;
-
-
+import pentabyte.endereza2.dto.ClienteDTO;
 import pentabyte.endereza2.dto.GenericResponseDTO;
 
 @RestController
@@ -55,4 +54,11 @@ public class ClienteController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(respuesta);
         }
     }    
+    
+    @PutMapping("/modificarDatos/{id}")
+    public ResponseEntity<ClienteDTO> modificarDatos(@PathVariable Long id, @RequestBody ClienteDTO cliente){
+    	Cliente actualizado = this.clienteService.modificarCliente(id, cliente);
+    	return new ResponseEntity<>(ClienteDTO.fromEntity(actualizado), HttpStatus.OK);
+    }
+    
 }

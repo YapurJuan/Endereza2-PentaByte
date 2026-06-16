@@ -1,0 +1,46 @@
+package pentabyte.endereza2.service;
+
+import java.util.Optional;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import pentabyte.endereza2.dto.PersonaDTO;
+import pentabyte.endereza2.entity.Persona;
+import pentabyte.endereza2.repository.PersonaRepository;
+
+@Service
+public class PersonaService {
+	
+	private PersonaRepository personaRepository;
+	
+	public PersonaService(PersonaRepository personaRepository) {
+		this.personaRepository = personaRepository;
+	}
+
+	@Transactional
+	public Persona modificarPersona(Long id, PersonaDTO persona) {
+		Persona personaExistente = this.personaRepository.findById(id)
+    			.orElseThrow(() -> new RuntimeException("Persona no encontrada con id: " + id));
+		
+		// valido que el dni sea el mismo
+    	if((persona.getDni() != null) && !persona.getDni().equals(personaExistente.getDni())) {
+    		throw new RuntimeException("No puede modificarse el dni");
+    	}
+    	
+    	if (persona.getEmail() != null && !persona.getEmail().trim().isEmpty()) {
+	    	// valido que el email no exista
+	    	Optional<Persona> busquedaEmail = this.personaRepository.findByEmail(persona.getEmail());
+	    	if(busquedaEmail.isPresent() && !busquedaEmail.get().getId().equals(personaExistente.getId())) {
+	    		throw new RuntimeException("El email ingresado ya se encuentra registrado");
+	    	}
+	    	personaExistente.setEmail(persona.getEmail());
+    	}
+    	
+    	personaExistente.setNombre(persona.getNombre());
+    	personaExistente.setApellido(persona.getApellido());
+    	personaExistente.setTelefono(persona.getTelefono());
+    	
+    	return this.personaRepository.save(personaExistente);
+	}
+}
