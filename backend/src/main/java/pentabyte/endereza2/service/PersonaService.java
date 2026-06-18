@@ -2,6 +2,8 @@ package pentabyte.endereza2.service;
 
 import java.util.Optional;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,10 +17,15 @@ import pentabyte.endereza2.repository.PersonaRepository;
 @Service
 public class PersonaService {
 	
-	private PersonaRepository personaRepository;
+	private final PersonaRepository personaRepository;
+	private final ClienteService clienteService;
+	private PasswordEncoder passwordEncoder;
 	
-	public PersonaService(PersonaRepository personaRepository) {
+	@Autowired
+	public PersonaService(PersonaRepository personaRepository, ClienteService clienteService, PasswordEncoder passwordEncoder) {
 		this.personaRepository = personaRepository;
+		this.clienteService = clienteService;
+		this.passwordEncoder = passwordEncoder;
 	}
 
 	@Transactional
@@ -45,6 +52,20 @@ public class PersonaService {
     	personaExistente.setTelefono(persona.getTelefono());
     	
     	return this.personaRepository.save(personaExistente);
+	}
+	
+	@Transactional
+	public Persona modificarContrasenia(String dni, String contraseniaActual, String contraseniaNueva) {
+		Persona persona = this.personaRepository.findByDni(dni)
+				.orElseThrow(() -> new RuntimeException("Persona no encontrada dni: " + dni));
+		
+		if(!this.passwordEncoder.matches(contraseniaActual, persona.getPassword())) {
+			throw new RuntimeException("La contraseña actual ingresada es incorrecta");
+		}
+		this.clienteService.validarPassword(contraseniaNueva);
+		String nuevaEncriptada = this.passwordEncoder.encode(contraseniaNueva);
+		persona.setPassword(nuevaEncriptada);
+		return this.personaRepository.save(persona);
 	}
 	
 	public PersonaDTO findPersonaById(Long id) {

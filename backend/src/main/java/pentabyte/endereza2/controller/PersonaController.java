@@ -54,6 +54,12 @@ public class PersonaController {
     	return new ResponseEntity<>(PersonaDTO.fromEntity(actualizada), HttpStatus.OK);
     }
     
+    @PutMapping("/modificarPassword/{dni}")
+    public ResponseEntity<PersonaDTO> modificarPassword(@PathVariable String dni, String passwordActual, String passwordNueva){
+    	Persona actualizada = this.personaService.modificarContrasenia(dni, passwordActual, passwordNueva);
+    	return new ResponseEntity<>(PersonaDTO.fromEntity(actualizada), HttpStatus.OK);
+    }
+    
     @GetMapping("/{id}")
     public ResponseEntity<PersonaDTO> obtenerPorId(@PathVariable Long id){
     	return ResponseEntity.ok(this.personaService.findPersonaById(id));
