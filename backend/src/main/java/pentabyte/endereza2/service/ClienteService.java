@@ -122,5 +122,10 @@ public class ClienteService {
         // Como es una relación @ManyToMany, usamos getRoles().add()
         p.getRoles().add(rolCliente);
     }
+
+    public void bajaLogicaUsuario (String dni) {
+         Optional<Persona> cliente = personaRepository.findByDni(dni);
+         cliente.setActivo(false);
+    }
 }
 

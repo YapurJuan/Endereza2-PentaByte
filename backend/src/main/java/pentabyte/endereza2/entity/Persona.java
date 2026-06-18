@@ -31,7 +31,7 @@ public class Persona implements UserDetails {
     // Variables de acceso a cuenta:
     private String dni;
     private String password;
-
+    private boolean activo;
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "persona_roles",
