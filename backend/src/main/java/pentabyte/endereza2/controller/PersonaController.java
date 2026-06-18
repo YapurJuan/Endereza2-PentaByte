@@ -56,9 +56,20 @@ public class PersonaController {
     }
     
     @PutMapping("/modificarPassword/{dni}")
-    public ResponseEntity<PersonaDTO> modificarPassword(@PathVariable String dni, @RequestBody PasswordRequestDTO passwordDto){
-    	Persona actualizada = this.personaService.modificarContrasenia(dni, passwordDto.getPasswordActual(), passwordDto.getPasswordNueva());
-    	return new ResponseEntity<>(PersonaDTO.fromEntity(actualizada), HttpStatus.OK);
+    public ResponseEntity<?> modificarPassword(@PathVariable String dni, @RequestBody PasswordRequestDTO passwordDto){
+    	try {
+            Persona actualizada = this.personaService.modificarContrasenia(
+                    dni, 
+                    passwordDto.getPasswordActual(), 
+                    passwordDto.getPasswordNueva()
+            );
+            return new ResponseEntity<>(PersonaDTO.fromEntity(actualizada), HttpStatus.OK);
+        } catch (Exception e) {
+            // ✨ CLAVE: Devolvemos un estado BAD_REQUEST (400) con el mensaje exacto de la excepción
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(java.util.Map.of("error", e.getMessage()));
+        }
     }
     
     @GetMapping("/{id}")

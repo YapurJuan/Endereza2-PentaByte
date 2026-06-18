@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Persona } from '../models/Persona.model';
+import { PasswordRequest } from '../models/passwordRequest.model';
 
 @Injectable({
   providedIn: 'root'
@@ -32,5 +33,9 @@ export class PersonaService {
 
   modificar(id: number, persona: Persona): Observable<Persona> {
     return this.http.put<Persona>(`${this.apiUrl}/modificarDatos/${id}`, persona);
+  }
+
+  modificarPassword(dni: string, passwords: PasswordRequest): Observable<any> {
+    return this.http.put<any>(`${this.apiUrl}/modificarPassword/${dni}`, passwords);
   }
 }

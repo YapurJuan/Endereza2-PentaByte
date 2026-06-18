@@ -6,11 +6,13 @@ import { ClienteService } from '../../services/Cliente.service';
 import { PersonaService } from '../../services/persona.service';
 import { AuthService } from '../../services/auth.service';
 import { jwtDecode } from 'jwt-decode';
+import { ModificarPassword } from '../../components/modificar-password/modificar-password';
+
 
 @Component({
   selector: 'app-mi-perfil',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, ModificarPassword],
   templateUrl: './mi-perfil.html',
 })
 export class MiPerfil implements OnInit {
