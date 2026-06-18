@@ -98,4 +98,25 @@ export class AuthService {
       return null;
     }
   }
+  /**
+   * EXTRAE EL DNI DEL PAYLOAD DEL JWT (Mapeado a 'sub')
+   */
+  obtenerDni(): string | null {
+    const token = this.obtenerToken();
+    if (!token) return null;
+
+    try {
+      // Decodificamos el token usando jwtDecode
+      const decodedToken: any = jwtDecode(token);
+      
+      // Ya confirmamos en el log que el DNI viaja en 'sub' (ej: "34555212")
+      const dni = decodedToken.sub;
+      
+      // Lo convertimos a número antes de enviarlo
+      return dni || null;
+    } catch (error) {
+      console.error('Error al extraer el DNI del token:', error);
+      return null;
+    }
+  }
 }

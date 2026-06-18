@@ -8,7 +8,7 @@ import { ToastrService } from 'ngx-toastr';
 import { SuscripcionService, SubsDetalles } from '../../services/suscripcion.service'; 
 import { AuthService } from '../../services/auth.service';
 import { jwtDecode } from 'jwt-decode';
-
+import { ResenaService,PublicarResenaDTO } from '../../services/reseña.service';
 export interface ReservaListaDTO {
   id: number; 
   actividadNombre: string;
@@ -16,6 +16,7 @@ export interface ReservaListaDTO {
   estadoPago: string;
   activo: boolean;
   idSuscripcion?: number; // <--- 1. AGREGAMOS ESTO PARA SABER SI ES DE UN ABONO
+  asistio : boolean;
 }
 
 export interface ReservaDetalleDTO {
@@ -26,6 +27,7 @@ export interface ReservaDetalleDTO {
   estadoPago: string;
   qrData: string | null;
   activo: boolean;
+  asistio : boolean;
 }
 
 @Component({
@@ -66,12 +68,20 @@ export class HistorialReservasComponent implements OnInit {
   tipoReembolsoSeleccionado: string = 'SIN_REEMBOLSO';
   cumpleAnticipacion: boolean = true;
   reservaSeleccionada: ReservaDetalleDTO | null = null;
-  
+  modalFormularioResenaVisible: boolean = false; // Controla el *ngIf del modal en el HTML
+  reservaParaEvaluar: any = null;                // Guarda la reserva que el usuario va a calificar
+
+  // Propiedades opcionales para capturar los datos del formulario de reseña
+  puntajeSeleccionado: number = 0;
+  estrellas: number[] = [1, 2, 3, 4, 5]; // Array para renderizar las 5 estrellas
+  puntajeHover: number = 0;        // Puntuación temporal al pasar el mouse
+  comentarioResena: string = '';
   toastVisible: boolean = false;
   toastMensaje: string = '';
   toastTipo: 'success' | 'error' | 'info' = 'info';
   private toastTimeout: any;
-
+  modalResenaVisible: boolean = false;
+  reservaParaResenar: any = null;
   // 👇 CONSTRUCTOR COMBINADO: Todos los servicios inyectados juntos 👇
   constructor(
     private reservaService: ReservaService,
@@ -79,7 +89,8 @@ export class HistorialReservasComponent implements OnInit {
     private pagoService: PagoService,
     private authService : AuthService,
     private router: Router,
-    private toastr: ToastrService 
+    private toastr: ToastrService, 
+    private resenaService : ResenaService
   ) {}
 
   ngOnInit(): void {
@@ -156,6 +167,7 @@ export class HistorialReservasComponent implements OnInit {
     this.reservaService.obtenerMisReservas().subscribe({
       next: (datos: ReservaListaDTO[]) => {
         this.misReservas = datos;
+        console.log(this.misReservas);
         this.aplicarFiltros(); 
         this.cargando = false;
       },
@@ -183,7 +195,15 @@ export class HistorialReservasComponent implements OnInit {
   cerrarModalDetalle(): void {
     this.reservaSeleccionada = null;
   }
+  abrirModalReseña(id: number): void {
 
+      
+    
+  }
+
+  cerrarModalReseña(): void {
+    
+  }
   pagarReserva(reservaId: number): void {
     this.cargando = true; 
 
@@ -329,4 +349,68 @@ export class HistorialReservasComponent implements OnInit {
     return (hoy.getFullYear() > fechaSub.getFullYear()) || 
            (hoy.getFullYear() === fechaSub.getFullYear() && hoy.getMonth() > fechaSub.getMonth());
   }
+  /**
+   * Método nuevo para manejar el click de "Dejar Reseña"
+   */
+  abrirModalResena(reserva: any): void {
+    this.reservaParaEvaluar = reserva;
+    this.modalFormularioResenaVisible = true;
+  
+    // Reiniciamos los campos del formulario por si abre otra reseña después
+    this.puntajeSeleccionado = 0;
+    this.comentarioResena = '';
+    
+    console.log('Abriendo formulario de reseña para la actividad:', reserva.actividadNombre);
+  }
+
+  /**
+   * Método para cerrar el modal de la reseña
+   */
+  cerrarModalResena(): void {
+    this.modalFormularioResenaVisible = false;
+    this.reservaParaEvaluar = null;
+    this.puntajeSeleccionado = 0;
+    this.comentarioResena = '';
+  }
+
+  enviarResena(): void {
+  if (this.puntajeSeleccionado === 0) {
+    alert('Por favor, selecciona una calificación antes de publicar.');
+    return;
+  }
+
+  // Armamos el cuerpo exacto sin depender de variables de sesión o Auth
+  const bodyResena: PublicarResenaDTO = {
+    idReserva: this.reservaParaEvaluar.id, // El ID que llegó de la tarjeta al hacer click
+    valoracion: this.puntajeSeleccionado,
+    descripcion: this.comentarioResena.trim() || undefined
+  };
+
+  // Disparamos la petición limpiamente
+  this.resenaService.publicarResena(bodyResena).subscribe({
+    next: (response) => {
+      console.log('Reseña guardada:', response);
+      this.cerrarModalResena();
+      this.mostrarToast('¡Tu reseña fue publicada con éxito! Gracias.', 'success');    },
+    error: (err) => {
+      console.error('Error:', err);
+      this.mostrarToast('Hubo un problema al guardar la reseña. Inténtalo de nuevo.', 'error');    }
+  });
+}
+
+  // Guarda la calificación cuando el usuario hace click en una estrella
+  seleccionarPuntaje(valor: number): void {
+    this.puntajeSeleccionado = valor;
+  }
+
+  // Cambia el estado visual temporal al pasar el mouse
+  manejarHover(valor: number): void {
+    this.puntajeHover = valor;
+  }
+
+  // Limpia el estado temporal cuando el mouse sale de la zona de estrellas
+  limpiarHover(): void {
+    this.puntajeHover = 0;
+  }
+
 }

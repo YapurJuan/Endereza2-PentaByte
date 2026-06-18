@@ -54,11 +54,19 @@
         <div class="tarjeta-body">
           <p class="fecha-etiqueta">Fecha y Hora:</p>
           <p class="fecha-valor">{{ reserva.fechaHora | date :'dd/MM/yyyy - HH:mm' }} hs</p>
+          <p class= "etiqueta-asistencia"> Asistencia </p>
+          <p class="valor-asistencia">
+            {{ reserva.asistio === true ? 'Presente' : (reserva.asistio === false ? 'Ausente' : 'Pendiente') }}
+          </p>        
         </div>
 
         <div class="tarjeta-acciones">
           <button class="btn btn-detalle" (click)="abrirModalDetalle(reserva.id)">Ver Detalle</button>
-          
+          <button class="btn btn-resena" 
+                  *ngIf="reserva.activo && reserva.asistio === true && reserva.estadoPago === 'PAGO'" 
+                  (click)="abrirModalResena(reserva)">
+            Dejar Reseña
+          </button>          
           <ng-container *ngIf="reserva.activo">
             <button class="btn btn-pagar" 
                     *ngIf="reserva.estadoPago === 'NO_PAGO' || reserva.estadoPago === 'SENIADO'" 
@@ -189,15 +197,28 @@
       </p>
     </div>
 
-    <div class="qr-container">
-      <ng-container *ngIf="reservaSeleccionada.qrData">
+<div class="qr-container">
+      <!-- CASO 1: Ya asistió -> Oculta el QR y muestra el botón de reseña en su lugar -->
+      <ng-container *ngIf="reservaSeleccionada.asistio === true">
+        <div class="zona-resena-modal" style="text-align: center; padding: 1rem;">
+          <p style="color: #7BA67E; font-weight: bold; margin-bottom: 1rem;">✓ Asistencia registrada en recepción.</p>
+          <button class="btn btn-resena" 
+                  (click)="abrirModalResena(reservaSeleccionada); cerrarModalDetalle()">
+            Dejar Reseña
+          </button>
+        </div>
+      </ng-container>
+
+      <!-- CASO 2: No asistió todavía Y está Pago -> Muestra el QR normalmente -->
+      <ng-container *ngIf="reservaSeleccionada.asistio !== true && reservaSeleccionada.qrData && reservaSeleccionada.estadoPago === 'PAGO'">
         <h4 class="qr-titulo">Tu Código de Ingreso</h4>
         <img class="qr-imagen" 
              [src]="'https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=' + reservaSeleccionada.qrData" 
              alt="Código QR de Acceso">
       </ng-container>
 
-      <ng-container *ngIf="!reservaSeleccionada.qrData">
+      <!-- CASO 3: No asistió todavía Y NO está Pago -> Muestra la advertencia -->
+      <ng-container *ngIf="reservaSeleccionada.asistio !== true && (!reservaSeleccionada.qrData || reservaSeleccionada.estadoPago !== 'PAGO')">
         <div class="qr-advertencia">
           ⚠️ QR no disponible hasta que se realice el pago de la actividad.
         </div>
@@ -212,6 +233,7 @@
               (click)="pagarReserva(reservaSeleccionada.id); cerrarModalDetalle()">
         {{ reservaSeleccionada.estadoPago === 'SENIADO' ? 'Completar Pago' : 'Ir a Pagar' }}
       </button>
+
     </div>
   </div>
 </div>
@@ -282,4 +304,54 @@
      }"
      style="position: fixed; bottom: 20px; right: 20px; padding: 15px 25px; border-radius: 8px; color: white; z-index: 9999; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: opacity 0.3s;">
   {{ toastMensaje }}
+</div>
+
+<div class="modal-overlay" *ngIf="modalFormularioResenaVisible">
+  <div class="modal-content">
+    <h3 class="modal-titulo">Dejar Reseña</h3>
+    <p class="modal-texto">
+      ¿Qué te pareció la clase de <strong>{{ reservaParaEvaluar?.actividadNombre }}</strong>?
+    </p>
+
+   <div class="puntuacion-container" style="margin: 1.5rem 0; text-align: center;">
+      <label style="display: block; margin-bottom: 0.75rem; font-weight: bold; color: #333;">Calificación:</label>
+      
+      <div class="estrellas-wrapper" 
+           (mouseleave)="limpiarHover()" 
+           style="display: inline-flex; gap: 0.5rem; justify-content: center;">
+        
+        <span *ngFor="let estrella of estrellas"
+              class="estrella-item"
+              [ngClass]="{ 'estrella-activa': estrella <= (puntajeHover || puntajeSeleccionado) }"
+              (mouseenter)="manejarHover(estrella)"
+              (click)="seleccionarPuntaje(estrella)"
+              style="font-size: 2.5rem; cursor: pointer; transition: transform 0.1s; user-select: none;">
+          ★
+        </span>
+      </div>
+
+      <p class="descripcion-puntaje" style="margin-top: 0.5rem; font-size: 0.9rem; font-weight: 500; color: #666; min-height: 20px;">
+        {{ 
+          puntajeSeleccionado === 1 ? 'Muy mala' :
+          puntajeSeleccionado === 2 ? 'Mala' :
+          puntajeSeleccionado === 3 ? 'Regular' :
+          puntajeSeleccionado === 4 ? 'Buena' :
+          puntajeSeleccionado === 5 ? '¡Excelente!' : ''
+        }}
+      </p>
+    </div>
+
+    <div class="comentario-container" style="margin-bottom: 1.5rem;">
+      <label style="display: block; margin-bottom: 0.5rem; font-weight: bold;">Tu opinión (opcional):</label>
+      <textarea [(ngModel)]="comentarioResena" 
+                placeholder="Escribe aquí tu experiencia con el kinesiólogo o la clase..." 
+                rows="4" 
+                style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ccc; resize: none;"></textarea>
+    </div>
+
+    <div class="modal-acciones">
+      <button class="btn btn-detalle" (click)="cerrarModalResena()">Volver</button>
+      <button class="btn btn-resena" (click)="enviarResena()">Publicar Reseña</button>
+    </div>
+  </div>
 </div>
