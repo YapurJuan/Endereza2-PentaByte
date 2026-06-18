@@ -6,6 +6,9 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -54,5 +57,28 @@ public class ClienteController {
     
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(respuesta);
         }
-    }    
+    }
+    
+    @PreAuthorize("hasAuthority('ROL_CLIENTE')")
+    @PostMapping("/darDeBaja")
+    public ResponseEntity<?> darDeBajaUsuario(
+            @AuthenticationPrincipal UserDetails userDetails) {
+        
+        try {
+            String dni = userDetails.getUsername(); 
+            
+            clienteService.bajaLogicaUsuario(dni);
+            
+            return ResponseEntity.ok(Map.of("mensaje", "Tu cuenta ha sido dada de baja exitosamente."));
+
+        } catch (RuntimeException e) {
+
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("mensaje", e.getMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("mensaje", "Ocurrió un error inesperado al procesar la baja."));
+        }
+    }
 }
+

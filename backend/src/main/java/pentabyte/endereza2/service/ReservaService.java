@@ -333,7 +333,7 @@ public class ReservaService {
             Reembolso reembolso = new Reembolso();
             reembolso.setReserva(reserva);
             reembolso.setUtilizado(false);
-
+            
             if (TipoReembolso.CREDITO == tipo) {
                 reembolso.setTipoReembolso(TipoReembolso.CREDITO);
                 mensajeRespuesta = "Cancelación registrada con éxito. Se te ha otorgado un Crédito disponible para la misma actividad.";
@@ -341,13 +341,14 @@ public class ReservaService {
                 reembolso.setTipoReembolso(TipoReembolso.DINERO);
                 mensajeRespuesta = "Cancelación registrada con éxito. Tu solicitud de reembolso monetario quedó pendiente de aprobación.";
                 this.emailService.notificarReembolsoDineroReserva(reserva);
-            } else {
-                reembolso.setTipoReembolso(TipoReembolso.SIN_REEMBOLSO);
+            }
+        reembolsoRepository.save(reembolso);    
+
+         } else if (conAnticipacion) {
                 mensajeRespuesta = "Cancelación registrada con éxito. No se otorgará ninguna devolución monetaria";
             }
-            reembolsoRepository.save(reembolso);
-
-        } else {
+            
+         else  {
             long totalCancelaciones = cancelacionRepository.countByClienteId(cliente.getId());
 
             if (totalCancelaciones % 3 == 2) {
@@ -360,8 +361,8 @@ public class ReservaService {
             } else {
                 mensajeRespuesta = "Cancelación registrada fuera de término.";
             }
+            
         }
-
         cancelacionRepository.save(cancelacion);
         return GenericResponseDTO.success(mensajeRespuesta);
     }

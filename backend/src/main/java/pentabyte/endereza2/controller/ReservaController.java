@@ -81,6 +81,7 @@ public class ReservaController {
     // ====================================================================================
     // 2. Obtener Detalle de Reserva
     // ====================================================================================
+    @PreAuthorize("hasAuthority('ROL_CLIENTE')")
     @GetMapping("/detalle/{id}")
     public ResponseEntity<?> obtenerDetalle(
             @PathVariable Long id,
@@ -111,6 +112,7 @@ public class ReservaController {
     // ====================================================================================
     // 3. Cancelar Reserva
     // ====================================================================================
+    @PreAuthorize("hasAuthority('ROL_CLIENTE')")
     @PostMapping("/cancelar")
     public ResponseEntity<?> cancelarReserva(
             @RequestBody CancelacionRequestDTO request,
@@ -129,6 +131,7 @@ public class ReservaController {
     // ====================================================================================
     // 4. Ingresar a Lista de Espera 
     // ====================================================================================
+    @PreAuthorize("hasAuthority('ROL_CLIENTE')")
     @PostMapping("/ingresarListaEspera")
     public ResponseEntity<?> ingresarListaEspera(
             @RequestBody ReservaRequestDTO request, 
@@ -147,6 +150,7 @@ public class ReservaController {
     // ====================================================================================
     // 5. Mis Reservas 
     // ====================================================================================
+    @PreAuthorize("hasAuthority('ROL_CLIENTE')")
     @GetMapping("/mis-reservas")
     public ResponseEntity<?> obtenerMisReservas(
             @AuthenticationPrincipal UserDetails userDetails) {

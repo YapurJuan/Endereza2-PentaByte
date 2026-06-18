@@ -123,9 +123,16 @@ public class ClienteService {
         p.getRoles().add(rolCliente);
     }
 
-    public void bajaLogicaUsuario (String dni) {
-         Optional<Persona> cliente = personaRepository.findByDni(dni);
-         cliente.setActivo(false);
+    public void bajaLogicaUsuario(String dni) {
+    Optional<Persona> clienteOptional = personaRepository.findByDni(dni);
+
+    if (clienteOptional.isPresent()) {
+        Persona cliente = clienteOptional.get(); //
+        cliente.setActivo(false);
+        personaRepository.save(cliente);
+    } else {
+        throw new RuntimeException("No se encontró ningún usuario con el DNI: " + dni);
     }
+}
 }
 
