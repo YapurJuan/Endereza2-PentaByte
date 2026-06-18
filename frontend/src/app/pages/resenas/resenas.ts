@@ -88,20 +88,30 @@ cargarHistorial(): void {
       return;
     }
 
-    // Buscamos el índice de la reseña que estamos editando en nuestra lista local
-    const index = this.listadoResenas.findIndex(r => r.idReseña === this.resenaParaEvaluar.idReseña);
-    
-    if (index !== -1) {
-      // Modificamos el objeto local con los nuevos valores del formulario
-      this.listadoResenas[index].descripcion = this.comentarioResena.trim();
-      this.listadoResenas[index].valoracion = this.puntajeSeleccionado;
-      
-      console.log('[SIMULACIÓN] Reseña modificada localmente:', this.listadoResenas[index]);
-    }
+    // 1. Armamos el DTO exactamente como lo espera ModificarReseñaDto en Java
+    const datosActualizados = {
+      idReseña: this.resenaParaEvaluar.idReseña, // El ID ahora viaja en el body
+      descripcion: (this.comentarioResena || '').trim(),
+      valoracion: this.puntajeSeleccionado       // Usamos 'valoracion' en vez de 'puntos'
+    };
 
-    this.cerrarModalFormularioResena();
-    alert('¡Tu reseña fue modificada con éxito (Simulación)!'); 
-    // Nota: sacamos this.cargarHistorial() provisoriamente para que no te pise los cambios simulados con la base de datos vieja
+    // 2. Le pegamos al servicio
+    this.resenaService.modificarResena(datosActualizados).subscribe({
+      next: (respuesta) => {
+        console.log('Respuesta del servidor:', respuesta);
+        
+        this.cerrarModalFormularioResena();
+        
+        // 3. Volvemos a traer el historial desde la base de datos para ver los cambios reales
+        this.cargarHistorial(); 
+        
+        alert('¡Tu reseña fue modificada con éxito!'); 
+      },
+      error: (err) => {
+        console.error('Error al modificar la reseña:', err);
+        alert('Hubo un problema al guardar los cambios en el servidor.');
+      }
+    });
   }
 
   // Métodos interactivos para las estrellas Mercado Pago style

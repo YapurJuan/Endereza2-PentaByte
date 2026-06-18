@@ -45,9 +45,10 @@ export class ResenaService {
   /**
    * Modifica una reseña existente (Preparado para cuando esté el backend)
    */
-  modificarResena(idReseña: number, datos: { descripcion: string, puntos: number }): Observable<any> {
-    console.log('Simulando modificación de reseña ID:', idReseña, datos);
-    return new Observable(subscriber => subscriber.next({ mensaje: 'Simulado' }));
+  modificarResena(datos: any): Observable<any> {
+    // Le pegamos al endpoint @PutMapping("/modificar") que armaste en Java
+    // El objeto 'datos' viaja como cuerpo de la petición (@RequestBody)
+    return this.http.put(`${this.apiUrl}/modificar`, datos);
   }
 }
 

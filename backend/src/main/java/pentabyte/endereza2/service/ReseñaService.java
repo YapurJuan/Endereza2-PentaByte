@@ -19,7 +19,7 @@ import pentabyte.endereza2.dto.ReseñaRequest;
 import pentabyte.endereza2.enums.Valoracion; // O la ruta exacta de tu enum
 import pentabyte.endereza2.dto.PublicarReseñaDto;
 import pentabyte.endereza2.dto.MisReseñasDto;
-
+import pentabyte.endereza2.dto.ModificarReseñaDto;
 @Service
 public class ReseñaService {
 
@@ -108,5 +108,17 @@ public class ReseñaService {
             dto.setValoracion(MisReseñasDto.convertirEnumAInt(r.getValoracion()));
             return dto;}
         ).toList();
+    }
+
+@Transactional
+    public void modificarDatos(ModificarReseñaDto dto) throws Exception { 
+        
+        Reseña reseña = reseñaRepository.findById(dto.getIdReseña())
+                .orElseThrow(() -> new Exception("No se encontró la reseña con el ID especificado"));
+        
+        reseña.setValoracion(Valoracion.desdeInt(dto.getValoracion()));
+        reseña.setDescripcion(dto.getDescripcion());
+        
+        reseñaRepository.save(reseña);
     }
 }

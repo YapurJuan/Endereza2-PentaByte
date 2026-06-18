@@ -18,6 +18,7 @@ import pentabyte.endereza2.service.ReseñaService;
 import pentabyte.endereza2.dto.ReseñaRequest;
 import org.springframework.web.bind.annotation.*;
 import pentabyte.endereza2.dto.PublicarReseñaDto;
+import pentabyte.endereza2.dto.ModificarReseñaDto;
 import pentabyte.endereza2.dto.MisReseñasDto;
 @RestController
 @RequestMapping("/api/reseña")
@@ -58,7 +59,7 @@ public class ReseñaController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(respuestaError);
         }
     }
-@GetMapping("/misReseñas/{dni}")
+    @GetMapping("/misReseñas/{dni}")
     public ResponseEntity<?> misReseñas(@PathVariable String dni) {
         try {
             // 1. Llamamos al método del servicio (guardamos en 'misReseñas')
@@ -76,5 +77,17 @@ public class ReseñaController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(respuestaError);
         }
     }
-
+    @PutMapping ("/modificar")
+    public ResponseEntity<?> modificarReseña(@RequestBody ModificarReseñaDto modificacion){
+        try{
+            reseñaService.modificarDatos(modificacion);
+            return ResponseEntity.status(HttpStatus.OK).body(new HashMap<>().put("exito","reseña modificada"));
+        }
+        catch(Exception e){
+            Map<String,String> respuesta = new HashMap<>();
+            respuesta.put("Error", "No se modifico la reseña");
+            respuesta.put("Detalle",e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(respuesta);    
+        }
+    }
 }
