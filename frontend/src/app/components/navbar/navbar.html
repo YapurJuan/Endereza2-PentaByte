@@ -65,7 +65,7 @@
                     class="flex items-center gap-2 p-1.5 pr-3 hover:bg-gray-100 rounded-full transition-colors focus:outline-none">
               
               <div class="w-8 h-8 rounded-full bg-red-100 text-red-800 flex items-center justify-center font-semibold text-sm">
-                L
+                {{ inicialesUsuario }}
               </div>
               <!--
               <span class="text-sm font-medium text-gray-700 hidden sm:block">Mi Perfil</span>
@@ -80,7 +80,9 @@
                 
                 <div class="px-4 py-3 border-b border-gray-50 mb-2">
                   <p class="text-sm font-medium text-gray-900">Hola,</p>
-                  <p class="text-xs text-gray-500 truncate">Usuario Endereza2</p>
+                  <p class="text-xs text-gray-500 truncate">
+                    {{ datosUsuario ? (datosUsuario.nombre + ' ' + datosUsuario.apellido) : 'Usuario Endereza2' }}
+                  </p>
                 </div>
 
                 <a routerLink="/perfil" (click)="isDropdownOpen = false"
