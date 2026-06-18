@@ -451,6 +451,96 @@
   color: #040505c5;
 }
 
+.contenedor-filtros-desplegable {
+  margin-bottom: 20px;
+  width: 100%;
+}
+
+.btn-toggle-filtros {
+  width: 100%;
+  padding: 12px 20px;
+  background-color: #f8f9fa; /* Un gris muy suave */
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-weight: bold;
+  color: #333;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.btn-toggle-filtros:hover {
+  background-color: #e9ecef;
+}
+
+.cuerpo-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  padding: 15px;
+  background-color: white;
+  border: 1px solid #ddd;
+  border-top: none; /* Para que parezca unido al botón */
+  border-radius: 0 0 8px 8px;
+  
+  /* Animación suave al abrir */
+  animation: desplegar 0.3s ease-in-out;
+}
+
+.input-filtro, .select-filtro {
+  padding: 8px 12px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  flex: 1; /* Para que ocupen un ancho parejo */
+  min-width: 200px; /* Evita que se hagan muy finitos en pantallas grandes */
+}
+
+/* ========================================== */
+/* 9. PESTAÑAS (TABS) SUPERIORES              */
+/* ========================================== */
+
+/* Contenedor que agrupa y separa las pestañas */
+.tabs-header {
+  display: flex;
+  justify-content: center; /* Centra las pestañas */
+  gap: 1rem; /* Separa los botones entre sí */
+  margin-bottom: 2rem;
+  border-bottom: 2px solid #dcdcdc; /* Línea base gris */
+}
+
+/* Estilo base de los botones de las pestañas */
+.tab-btn {
+  padding: 12px 24px;
+  background-color: transparent;
+  border: none;
+  font-size: 1.1rem;
+  font-weight: bold;
+  color: #040505c5; /* Gris oscuro de tus otros textos */
+  cursor: pointer;
+  border-bottom: 3px solid transparent; /* Espacio invisible para que no salte al activarse */
+  transition: all 0.3s ease;
+  font-family: inherit;
+}
+
+/* Efecto al pasar el mouse (hover) */
+.tab-btn:hover {
+  color: #e30613;
+  background-color: #f5f5f5f6; /* Fondo suave */
+  border-radius: 8px 8px 0 0; /* Redondea solo arriba */
+}
+
+/* Estilo exclusivo para la pestaña seleccionada (activa) */
+.tab-btn.activo {
+  color: #e30613; /* Rojo principal de tu registro */
+  border-bottom: 3px solid #e30613; /* Línea roja gruesa abajo */
+}
+
+@keyframes desplegar {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 /* Ruleta giratoria de "Cargando" */
 @keyframes spin {
   0% { transform: rotate(0deg); }
