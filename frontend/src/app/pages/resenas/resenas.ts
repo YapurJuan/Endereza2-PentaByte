@@ -127,7 +127,7 @@ cargarHistorial(): void {
       // Filtramos la lista para remover la tarjeta reactivamente de la pantalla
       this.listadoResenas = this.listadoResenas.filter(r => r.idReseña !== resena.idReseña);
       console.log('[SIMULACIÓN] Reseña con ID ' + resena.idReseña + ' eliminada de la vista.');
-      alert('Reseña eliminada correctamente (Simulación).');
+      alert('Reseña eliminada correctamente.');
     }
   }
 }

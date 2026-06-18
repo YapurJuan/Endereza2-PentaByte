@@ -1,0 +1,377 @@
+/* ========================================== */
+/* ESTRUCTURA PRINCIPAL DE LA TARJETA         */
+/* ========================================== */
+
+.reserva-container {
+  display: flex;
+  justify-content: center;
+  padding: 3rem 1rem;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #ffffff; /* Fondo blanco neutro */
+  min-height: 80vh;
+}
+
+.reserva-card {
+  background-color: #ffffff;
+  width: 100%;
+  max-width: 600px;
+  border-radius: 12px; /* Mismo radio que el registro */
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1); /* Sombra estándar de tu diseño */
+  border: 1px solid #dcdcdc; /* Borde sutil del registro */
+  border-top: 5px solid #7f1d1d; /* Acento con tu rojo principal */
+  overflow: hidden;
+}
+
+.reserva-header {
+  padding: 2rem 2rem 1rem 2rem;
+  text-align: center;
+  border-bottom: 1px solid #dcdcdc;
+}
+
+.reserva-header h2 {
+  margin: 0;
+  color: #7f1d1d; /* Rojo principal */
+  font-size: 1.75rem;
+  font-weight: bold;
+}
+
+.reserva-header p {
+  color: #040505c5; /* Gris texto secundario */
+  margin-top: 0.5rem;
+  font-size: 0.95rem;
+}
+
+.reserva-form {
+  padding: 2rem;
+}
+
+/* ========================================== */
+/* CAMPOS DEL FORMULARIO                      */
+/* ========================================== */
+
+.form-group {
+  margin-bottom: 1.5rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.form-group label {
+  font-weight: bold;
+  color: #0f0101; /* Color oscuro principal */
+  margin-bottom: 0.75rem;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Estilo para el <select> clásico (Igual a los inputs de registro) */
+select.form-control {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #01060ca6; 
+  border-radius: 6px;
+  font-size: 1rem;
+  color: #040505c5; 
+  background-color: #f5f5f5f6;
+  font-family: inherit;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  box-sizing: border-box; 
+}
+
+/* Efecto focus igual al formulario de registro */
+select.form-control:focus {
+  outline: none;
+  border-color: #e30613; 
+  box-shadow: 0 0 0 2px rgba(227, 6, 21, 0.74); 
+}
+
+/* Ajuste para que el Datepicker de Angular Material ocupe el 100% del ancho */
+mat-form-field.form-control {
+  width: 100%;
+}
+
+/* ========================================== */
+/* GRILLA DE HORARIOS (LOS AZULEJOS)          */
+/* ========================================== */
+
+
+/* Cartel amarillo cuando no hay turnos (Mantenemos semántica) */
+.mensaje-vacio {
+  background-color: #fff3cd;
+  color: #856404;
+  padding: 1rem;
+  border-radius: 6px;
+  text-align: center;
+  border: 1px solid #ffeeba;
+  margin-bottom: 1.5rem;
+  font-weight: bold;
+}
+
+/* ========================================== */
+/* BOTONES DE ACCIÓN (CONFIRMAR Y ESPERA)     */
+/* ========================================== */
+
+/* Botón Principal (Mantenemos Verde para acción positiva, con estilos de la marca) */
+/*
+.btn-principal {
+  background-color: #10b981; 
+  color: white;
+  border: none;
+  padding: 14px;
+  border-radius: 6px;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+.btn-principal:hover:not([disabled]) {
+  background-color: #059669;
+  box-shadow: 0 4px 8px rgba(16, 185, 129, 0.3);
+  transform: translateY(-1px);
+}
+
+.btn-principal[disabled] {
+  background-color: #a7f3d0;
+  cursor: not-allowed;
+}
+*/
+
+/* Botón Secundario (Oscuro con borde, adaptado a la marca) */
+/*
+.btn-secundario {
+  background-color: transparent;
+  color: #0f0101;
+  border: 2px solid #01060ca6;
+  padding: 12px;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-secundario:hover:not([disabled]) {
+  background-color: #0f0101;
+  color: white;
+  transform: translateY(-1px);
+}
+
+.btn-secundario[disabled] {
+  border-color: #dcdcdc;
+  color: #dcdcdc;
+  cursor: not-allowed;
+}
+*/
+/* ========================================== */
+/* LISTA DE TURNOS (NUEVAS TARJETAS)          */
+/* ========================================== */
+
+.lista-turnos {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 0.5rem;
+}
+
+.turno-card-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #f9f9f9;
+  border: 1px solid #dcdcdc;
+  border-radius: 8px;
+  padding: 1rem;
+  transition: all 0.2s ease;
+}
+
+.turno-card-item:hover {
+  border-color: #7f1d1d;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+}
+
+.turno-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.turno-dia {
+  font-size: 0.85rem;
+  color: #666;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.turno-hora {
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: #0f0101;
+}
+
+.turno-cupo {
+  font-size: 0.85rem;
+  font-weight: bold;
+  color: #10b981; /* Verde si hay cupo */
+}
+
+.turno-cupo.sin-cupo {
+  color: #e30613; /* Rojo si no hay cupo */
+}
+
+/* ========================================== */
+/* BOTONES DE ACCIÓN EN LAS TARJETAS          */
+/* ========================================== */
+
+.btn-sm {
+  padding: 8px 16px !important;
+  font-size: 0.9rem !important;
+  min-width: 140px;
+}
+
+/* Botón de "Reservar" (Rojo/Bordó sólido) */
+.btn-principal {
+  background-color: #991b1b; /* Rojo base Endereza2 */
+  color: white;
+  border: none;
+  padding: 14px;
+  border-radius: 6px;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-principal:hover {
+  background-color: #7f1d1d; /* Bordó más oscuro al pasar el mouse */
+  transform: translateY(-1px);
+  box-shadow: 0 4px 6px rgba(127, 29, 29, 0.2);
+}
+
+/* Botón de "Lista de Espera" (Contorno Rojo/Bordó) */
+.btn-secundario {
+  background-color: transparent;
+  color: #991b1b; /* Texto bordó */
+  border: 2px solid #991b1b; /* Borde bordó */
+  padding: 14px;
+  border-radius: 6px; 
+  font-size: 0.95rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-secundario:hover {
+  background-color: #991b1b; /* Se rellena de bordó al pasar el mouse */
+  color: white;
+  transform: translateY(-1px);
+}
+
+/* ========================================== */
+/* MODAL DE CONFIRMACIÓN (CON TUS COLORES)     */
+/* ========================================== */
+
+/* Fondo medio transparente detrás del modal */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.55); /* Oscurece el fondo sutilmente sin taparlo */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  padding: 1rem;
+}
+
+/* Caja contenedora del modal (Igual a tu .reserva-card) */
+.modal-container {
+  background-color: #ffffff;
+  width: 100%;
+  max-width: 460px; /* Un poco más angosto que la tarjeta principal */
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+  border: 1px solid #dcdcdc;
+  border-top: 5px solid #7f1d1d; /* Tu color rojo principal de acento */
+  overflow: hidden;
+  animation: modalEfectoEntrada 0.2s ease-out;
+}
+
+.modal-header {
+  padding: 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #dcdcdc;
+}
+
+.modal-header h3 {
+  margin: 0;
+  color: #7f1d1d; /* Rojo principal */
+  font-size: 1.4rem;
+  font-weight: bold;
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  font-size: 1.8rem;
+  color: #a0a0a0;
+  cursor: pointer;
+  transition: color 0.2s;
+  line-height: 1;
+}
+
+.modal-close:hover {
+  color: #e30613; /* Resalta en rojo al pasar el mouse */
+}
+
+.modal-body {
+  padding: 1.5rem;
+}
+
+/* Cuadro de resumen dentro del modal */
+.modal-resumen {
+  background-color: #f9f9f9;
+  border: 1px solid #dcdcdc;
+  border-left: 4px solid #7f1d1d; /* Detalle bordó lateral */
+  padding: 1rem;
+  border-radius: 6px;
+  margin-bottom: 1.5rem;
+}
+
+.modal-resumen p {
+  margin: 0 0 4px 0;
+  color: #666;
+  font-size: 0.9rem;
+}
+
+.modal-fecha-resaltada {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: bold;
+  color: #0f0101;
+}
+
+.modal-texto-pregunta {
+  color: #040505c5;
+  text-align: center;
+  font-weight: bold;
+  margin-bottom: 1.5rem;
+  font-size: 0.95rem;
+}
+
+/* Contenedor vertical para tus dos botones de acción */
+.modal-acciones {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Efecto de animación suave al aparecer */
+@keyframes modalEfectoEntrada {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
