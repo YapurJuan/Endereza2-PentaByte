@@ -9,6 +9,7 @@ import pentabyte.endereza2.repository.PersonaRepository;
 import pentabyte.endereza2.service.PersonaService;
 import pentabyte.endereza2.dto.ClienteDTO;
 import pentabyte.endereza2.dto.PersonaDTO;
+import pentabyte.endereza2.dto.PasswordRequestDTO;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -49,14 +50,14 @@ public class PersonaController {
     }
     
     @PutMapping("/modificarDatos/{id}")
-    public ResponseEntity<PersonaDTO> modificarPersona(@PathVariable Long id, PersonaDTO persona){
+    public ResponseEntity<PersonaDTO> modificarPersona(@PathVariable Long id,@RequestBody PersonaDTO persona){
     	Persona actualizada = this.personaService.modificarPersona(id, persona);
     	return new ResponseEntity<>(PersonaDTO.fromEntity(actualizada), HttpStatus.OK);
     }
     
     @PutMapping("/modificarPassword/{dni}")
-    public ResponseEntity<PersonaDTO> modificarPassword(@PathVariable String dni, String passwordActual, String passwordNueva){
-    	Persona actualizada = this.personaService.modificarContrasenia(dni, passwordActual, passwordNueva);
+    public ResponseEntity<PersonaDTO> modificarPassword(@PathVariable String dni, @RequestBody PasswordRequestDTO passwordDto){
+    	Persona actualizada = this.personaService.modificarContrasenia(dni, passwordDto.getPasswordActual(), passwordDto.getPasswordNueva());
     	return new ResponseEntity<>(PersonaDTO.fromEntity(actualizada), HttpStatus.OK);
     }
     

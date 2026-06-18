@@ -2,6 +2,7 @@ package pentabyte.endereza2.service;
 
 import java.util.Optional;
 
+import org.springframework.context.annotation.Lazy;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -22,7 +23,7 @@ public class PersonaService {
 	private PasswordEncoder passwordEncoder;
 	
 	@Autowired
-	public PersonaService(PersonaRepository personaRepository, ClienteService clienteService, PasswordEncoder passwordEncoder) {
+	public PersonaService(PersonaRepository personaRepository,@Lazy ClienteService clienteService, PasswordEncoder passwordEncoder) {
 		this.personaRepository = personaRepository;
 		this.clienteService = clienteService;
 		this.passwordEncoder = passwordEncoder;
