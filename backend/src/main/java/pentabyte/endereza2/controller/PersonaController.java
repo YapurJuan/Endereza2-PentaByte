@@ -1,9 +1,13 @@
 package pentabyte.endereza2.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import pentabyte.endereza2.entity.Persona;
 import pentabyte.endereza2.repository.PersonaRepository;
+import pentabyte.endereza2.service.PersonaService;
+import pentabyte.endereza2.dto.ClienteDTO;
 import pentabyte.endereza2.dto.PersonaDTO;
 
 import java.util.List;
@@ -12,8 +16,15 @@ import java.util.stream.Collectors;
 @RequestMapping("/api/personas") // URL de la puerta de entrada
 public class PersonaController {
 
-    @Autowired // "intercomunicador" que llama al repositorio
+     // "intercomunicador" que llama al repositorio
     private PersonaRepository personaRepository;
+    private PersonaService personaService;
+    
+    @Autowired
+    public PersonaController(PersonaRepository personaRepository, PersonaService personaService) {
+    	this.personaRepository = personaRepository;
+    	this.personaService = personaService;
+    }
 
     // Metodo para leer (GET) - Ejemplo: pide la lista completa
     @GetMapping
@@ -36,5 +47,20 @@ public class PersonaController {
         // @RequestBody transforma el JSON en un objeto Persona
         return personaRepository.save(persona);
     }
-
+    
+    @PutMapping("/modificarDatos/{id}")
+    public ResponseEntity<PersonaDTO> modificarPersona(@PathVariable Long id, PersonaDTO persona){
+    	Persona actualizada = this.personaService.modificarPersona(id, persona);
+    	return new ResponseEntity<>(PersonaDTO.fromEntity(actualizada), HttpStatus.OK);
+    }
+    
+    @GetMapping("/{id}")
+    public ResponseEntity<PersonaDTO> obtenerPorId(@PathVariable Long id){
+    	return ResponseEntity.ok(this.personaService.findPersonaById(id));
+    }
+    
+    @GetMapping("/por-dni/{dni}")
+    public ResponseEntity<PersonaDTO> obtenerPorId(@PathVariable String dni){
+    	return ResponseEntity.ok(this.personaService.findPersonaByDni(dni));
+    }
 }

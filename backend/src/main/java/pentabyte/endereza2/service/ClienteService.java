@@ -13,10 +13,13 @@ import org.springframework.transaction.annotation.Transactional;
 
 import pentabyte.endereza2.dto.ClienteDTO;
 import pentabyte.endereza2.dto.PersonaDTO;
+import pentabyte.endereza2.dto.TurnoDTO;
 import pentabyte.endereza2.entity.Cliente;
 import pentabyte.endereza2.entity.Persona;
 import pentabyte.endereza2.entity.Rol;
+import pentabyte.endereza2.entity.Turno;
 import pentabyte.endereza2.exception.ActividadNoEncontradaException;
+import pentabyte.endereza2.exception.TurnoNoEncontradoException;
 import pentabyte.endereza2.repository.ClienteRepository;
 import pentabyte.endereza2.repository.PenalizacionRepository;
 import pentabyte.endereza2.repository.PersonaRepository;
@@ -163,6 +166,20 @@ public class ClienteService {
                 .orElseThrow(() -> new Exception("Error del sistema: El rol ROL_CLIENTE no existe en la base de datos."));
         // Como es una relación @ManyToMany, usamos getRoles().add()
         p.getRoles().add(rolCliente);
+    }
+    
+    public ClienteDTO findClienteById(Long id) {
+    	// 1. Buscamos el turno activo. Si no existe, disparamos la excepción personalizada del grupo
+        Cliente encontrado = this.clienteRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Cliente no encontrado con ID: " + id));
+        return ClienteDTO.fromEntity(encontrado);
+    }
+    
+    public ClienteDTO findClienteByDni(String dni) {
+    	// 1. Buscamos el turno activo. Si no existe, disparamos la excepción personalizada del grupo
+        Cliente encontrado = this.clienteRepository.findByPersonaDni(dni)
+                .orElseThrow(() -> new RuntimeException("Cliente no encontrado con dni: " + dni));
+        return ClienteDTO.fromEntity(encontrado);
     }
 }
 

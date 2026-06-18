@@ -5,8 +5,11 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import pentabyte.endereza2.dto.ClienteDTO;
 import pentabyte.endereza2.dto.PersonaDTO;
+import pentabyte.endereza2.entity.Cliente;
 import pentabyte.endereza2.entity.Persona;
+import pentabyte.endereza2.exception.TurnoNoEncontradoException;
 import pentabyte.endereza2.repository.PersonaRepository;
 
 @Service
@@ -43,4 +46,18 @@ public class PersonaService {
     	
     	return this.personaRepository.save(personaExistente);
 	}
+	
+	public PersonaDTO findPersonaById(Long id) {
+    	// 1. Buscamos el turno activo. Si no existe, disparamos la excepción personalizada del grupo
+        Persona encontrado = this.personaRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Persona no encontrada ID: " + id));
+        return PersonaDTO.fromEntity(encontrado);
+    }
+	
+	public PersonaDTO findPersonaByDni(String dni) {
+    	// 1. Buscamos el turno activo. Si no existe, disparamos la excepción personalizada del grupo
+        Persona encontrado = this.personaRepository.findByDni(dni)
+                .orElseThrow(() -> new RuntimeException("Persona no encontrada ID: " + dni));
+        return PersonaDTO.fromEntity(encontrado);
+    }
 }

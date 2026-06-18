@@ -15,6 +15,8 @@ import { Component } from '@angular/core';
 import { RealizarPackReservas } from './pages/realizar-pack-reservas/realizar-pack-reservas';
 import { TurnoFormComponent } from './components/turno-form/turno-form';
 import { AdministrarTurnos } from './components/administrar-turnos/administrar-turnos';
+import { ModificarDatos } from './components/modificar-datos/modificar-datos';
+import { MiPerfil } from './pages/mi-perfil/mi-perfil';
 
 // Guards integrados de tu rama de pruebas
 import { loginGuard } from './guards/login-guard';
@@ -29,6 +31,9 @@ export const routes: Routes = [
   { path: 'registro', component: RegistroClienteComponent, canActivate: [loginGuard] },
   { path: 'login', component: LoginComponent, canActivate: [loginGuard] },
 
+  // 2. Rutas Protegidas de Usuario / Cliente (Cualquier usuario logueado entra acá) ✨
+  { path: 'perfil', component: MiPerfil, canActivate: [authGuard] },
+  { path: 'perfil/editar', component: ModificarDatos, canActivate: [authGuard] },
   // 2. Rutas del Cliente (Protegidas con authGuard)
   { path: 'opciones-reservas', component: OpcionesReservas, canActivate: [authGuard] },
   { path: 'realizar-suscripcion', component: RealizarSuscripcion, canActivate: [authGuard] },

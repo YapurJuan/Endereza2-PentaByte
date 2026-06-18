@@ -61,4 +61,14 @@ public class ClienteController {
     	return new ResponseEntity<>(ClienteDTO.fromEntity(actualizado), HttpStatus.OK);
     }
     
+    @GetMapping("/{id}")
+    public ResponseEntity<ClienteDTO> obtenerPorId(@PathVariable Long id){
+    	return ResponseEntity.ok(this.clienteService.findClienteById(id));
+    }
+    
+    @GetMapping("/por-dni/{dni}")
+    public ResponseEntity<ClienteDTO> obtenerPorDni(@PathVariable String dni) {
+    	return ResponseEntity.ok(this.clienteService.findClienteByDni(dni));
+    }
+    
 }

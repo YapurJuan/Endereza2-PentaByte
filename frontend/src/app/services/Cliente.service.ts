@@ -20,6 +20,17 @@ export class ClienteService {
     return this.http.post(`${this.apiUrl}/registrarse`, cliente);
   }
 
+  obtenerPorId(id: number): Observable<Cliente> {
+    return this.http.get<Cliente>(`${this.apiUrl}/${id}`);
+  }
+
+  obtenerPorDni(dni: string): Observable<Cliente> {
+    return this.http.get<Cliente>(`${this.apiUrl}/por-dni/${dni}`);
+  }
+
+  modificar(id: number, cliente: Cliente): Observable<Cliente> {
+    return this.http.put<Cliente>(`${this.apiUrl}/modificarDatos/${id}`, cliente);
+  }
   /**
    * Podés agregar más métodos según necesites, por ejemplo:
    * obtenerTodos(), obtenerPorDni(dni), etc.
