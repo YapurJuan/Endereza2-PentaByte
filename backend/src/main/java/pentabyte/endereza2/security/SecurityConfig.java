@@ -50,6 +50,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/clientes/registrarse").permitAll()
                         .requestMatchers("/api/dev/mock-login").permitAll()
                         .requestMatchers(HttpMethod.PUT, "/api/personas/recuperarPassword").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/personas/solicitarRecuperacion").permitAll()
                         .requestMatchers("/api/actividades/lista-actividades").permitAll()
                         // 🛠️ Agregamos la ruta exacta para que el permitAll funcione sin token si es necesario
                         .requestMatchers("/api/turnos/disponibles", "/api/turnos/disponibles/**").permitAll()

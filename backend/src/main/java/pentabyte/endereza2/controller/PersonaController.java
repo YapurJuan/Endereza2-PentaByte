@@ -10,6 +10,7 @@ import pentabyte.endereza2.service.PersonaService;
 import pentabyte.endereza2.dto.ClienteDTO;
 import pentabyte.endereza2.dto.PersonaDTO;
 import pentabyte.endereza2.dto.RecuperarPasswordDTO;
+import pentabyte.endereza2.dto.SolicitudRecuperacionDTO;
 import pentabyte.endereza2.dto.PasswordRequestDTO;
 
 import java.util.List;
@@ -84,6 +85,20 @@ public class PersonaController {
             return new ResponseEntity<>(PersonaDTO.fromEntity(actualizada), HttpStatus.OK);
         } catch (Exception e) {
             // ✨ CLAVE: Devolvemos un estado BAD_REQUEST (400) con el mensaje exacto de la excepción
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of("error", e.getMessage()));
+        }
+    }
+    
+    @PostMapping("/solicitarRecuperacion")
+    public ResponseEntity<?> solicitarRecuperacion(@RequestBody SolicitudRecuperacionDTO request) {
+        try {
+            this.personaService.generarTokenRecuperacion(request.getEmail());
+            // Por seguridad, devolvemos un mensaje genérico de éxito
+            return ResponseEntity.ok(Map.of("mensaje", "Si el correo existe, se ha enviado el enlace de recuperación."));
+        } catch (Exception e) {
+            // Excepción si el mail no existe o hay problemas de BD
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)
                     .body(Map.of("error", e.getMessage()));

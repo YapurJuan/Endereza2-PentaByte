@@ -1,6 +1,7 @@
 package pentabyte.endereza2.service;
 
 import java.util.Optional;
+import java.util.UUID;
 
 import org.springframework.context.annotation.Lazy;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,13 +21,16 @@ public class PersonaService {
 	
 	private final PersonaRepository personaRepository;
 	private final ClienteService clienteService;
+	private final EmailService emailService;
 	private PasswordEncoder passwordEncoder;
 	
 	@Autowired
-	public PersonaService(PersonaRepository personaRepository,@Lazy ClienteService clienteService, PasswordEncoder passwordEncoder) {
+	public PersonaService(PersonaRepository personaRepository,@Lazy ClienteService clienteService, 
+			PasswordEncoder passwordEncoder, EmailService emailService) {
 		this.personaRepository = personaRepository;
 		this.clienteService = clienteService;
 		this.passwordEncoder = passwordEncoder;
+		this.emailService = emailService;
 	}
 
 	@Transactional
@@ -79,6 +83,22 @@ public class PersonaService {
 		persona.setPassword(nuevaEncriptada);
 		persona.setTokenRecuperacion(null);
 		return this.personaRepository.save(persona);
+	}
+	
+	@Transactional
+	public void generarTokenRecuperacion(String email) {
+	    // 1. Buscamos que el email exista en el sistema de Endereza2
+	    Persona persona = this.personaRepository.findByEmail(email)
+	            .orElseThrow(() -> new RuntimeException("El correo electrónico ingresado no está registrado."));
+
+	    // 2. Generamos un token único, aleatorio y seguro (Ej: "4f3b2a1c-8d7e-...")
+	    String token = UUID.randomUUID().toString();
+
+	    // 3. Lo guardamos en la columna de la persona
+	    persona.setTokenRecuperacion(token);
+	    this.personaRepository.save(persona);
+
+	    this.emailService.enviarLinkRecuperacion(persona, token);
 	}
 	
 	public PersonaDTO findPersonaById(Long id) {
