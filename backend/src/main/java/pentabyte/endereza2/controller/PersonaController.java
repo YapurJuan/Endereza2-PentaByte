@@ -74,11 +74,11 @@ public class PersonaController {
         }
     }
     
-    @PutMapping("/recuperarPassword/{dni}")
-    public ResponseEntity<?> recuperarPassword(@PathVariable String dni, @RequestBody RecuperarPasswordDTO request){
+    @PutMapping("/recuperarPassword")
+    public ResponseEntity<?> recuperarPassword(@RequestBody RecuperarPasswordDTO request){
     	try {
             Persona actualizada = this.personaService.recuperarPassword(
-                    dni, 
+                    request.getToken(), 
                     request.getPasswordNueva()
             );
             return new ResponseEntity<>(PersonaDTO.fromEntity(actualizada), HttpStatus.OK);

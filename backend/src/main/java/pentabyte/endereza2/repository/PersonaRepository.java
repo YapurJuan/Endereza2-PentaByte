@@ -19,6 +19,8 @@ public interface PersonaRepository extends JpaRepository<Persona, Long> {
 
     Optional<Persona> findByEmail(String email);
     
+    Optional<Persona> findByTokenRecuperacion(String tokenRecuperacion);
+    
     // "roles" mapea la coleccion de Persona, y "Nombre" mapea el atributo dentro de la clase Rol
     List<Persona> findByRoles_Nombre(String nombreRol);
 }

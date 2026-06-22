@@ -70,13 +70,14 @@ public class PersonaService {
 	}
 	
 	@Transactional 
-	public Persona recuperarPassword(String dni, String passwordNueva) {
-		Persona persona = this.personaRepository.findByDni(dni)
-				.orElseThrow(() -> new RuntimeException("Persona no encontrada dni: " + dni));
+	public Persona recuperarPassword(String token, String passwordNueva) {
+		Persona persona = this.personaRepository.findByTokenRecuperacion(token)
+				.orElseThrow(() -> new RuntimeException("El enlace de recuperación es inválido o ya ha expirado."));
 		
 		this.clienteService.validarPassword(passwordNueva);
 		String nuevaEncriptada = this.passwordEncoder.encode(passwordNueva);
 		persona.setPassword(nuevaEncriptada);
+		persona.setTokenRecuperacion(null);
 		return this.personaRepository.save(persona);
 	}
 	

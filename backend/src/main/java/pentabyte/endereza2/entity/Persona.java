@@ -31,6 +31,9 @@ public class Persona implements UserDetails {
     // Variables de acceso a cuenta:
     private String dni;
     private String password;
+    
+    // token para recuperar contraseña
+    private String tokenRecuperacion;
 
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(

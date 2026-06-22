@@ -9,5 +9,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 
 public class RecuperarPasswordDTO {
+	private String token;
 	private String passwordNueva;
 }
