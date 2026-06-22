@@ -9,9 +9,11 @@ import pentabyte.endereza2.repository.PersonaRepository;
 import pentabyte.endereza2.service.PersonaService;
 import pentabyte.endereza2.dto.ClienteDTO;
 import pentabyte.endereza2.dto.PersonaDTO;
+import pentabyte.endereza2.dto.RecuperarPasswordDTO;
 import pentabyte.endereza2.dto.PasswordRequestDTO;
 
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/api/personas") // URL de la puerta de entrada
@@ -69,6 +71,22 @@ public class PersonaController {
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)
                     .body(java.util.Map.of("error", e.getMessage()));
+        }
+    }
+    
+    @PutMapping("/recuperarPassword/{dni}")
+    public ResponseEntity<?> recuperarPassword(@PathVariable String dni, @RequestBody RecuperarPasswordDTO request){
+    	try {
+            Persona actualizada = this.personaService.recuperarPassword(
+                    dni, 
+                    request.getPasswordNueva()
+            );
+            return new ResponseEntity<>(PersonaDTO.fromEntity(actualizada), HttpStatus.OK);
+        } catch (Exception e) {
+            // ✨ CLAVE: Devolvemos un estado BAD_REQUEST (400) con el mensaje exacto de la excepción
+            return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of("error", e.getMessage()));
         }
     }
     

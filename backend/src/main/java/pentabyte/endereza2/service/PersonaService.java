@@ -69,6 +69,17 @@ public class PersonaService {
 		return this.personaRepository.save(persona);
 	}
 	
+	@Transactional 
+	public Persona recuperarPassword(String dni, String passwordNueva) {
+		Persona persona = this.personaRepository.findByDni(dni)
+				.orElseThrow(() -> new RuntimeException("Persona no encontrada dni: " + dni));
+		
+		this.clienteService.validarPassword(passwordNueva);
+		String nuevaEncriptada = this.passwordEncoder.encode(passwordNueva);
+		persona.setPassword(nuevaEncriptada);
+		return this.personaRepository.save(persona);
+	}
+	
 	public PersonaDTO findPersonaById(Long id) {
     	// 1. Buscamos el turno activo. Si no existe, disparamos la excepción personalizada del grupo
         Persona encontrado = this.personaRepository.findById(id)
