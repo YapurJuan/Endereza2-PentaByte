@@ -39,7 +39,7 @@ export class PersonaService {
     return this.http.put<any>(`${this.apiUrl}/modificarPassword/${dni}`, passwords);
   }
 
-  recuperarPassword(dni: string, password: RecuperarPasswordRequest){
-    return this.http.put<any>(`${this.apiUrl}/recuperarPassword/${dni}`, password);
+  recuperarPassword(password: RecuperarPasswordRequest){
+    return this.http.put<any>(`${this.apiUrl}/recuperarPassword`, password);
   }
 }

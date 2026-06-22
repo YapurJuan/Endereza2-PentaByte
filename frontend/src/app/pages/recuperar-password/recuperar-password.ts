@@ -4,7 +4,7 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ToastrService } from 'ngx-toastr';
 import { PersonaService } from '../../services/persona.service';
-import { RecuperarPasswordRequest } from '../../models/passwordRequest.model';
+import { RecuperarPasswordRequest } from '../../models/passwordRequest.model'; // Asegurate de apuntar a tu modelo nuevo
 
 @Component({
   selector: 'app-recuperar-password',
@@ -18,14 +18,14 @@ export class RecuperarPassword implements OnInit {
   mostrarContrasenaNueva: boolean = false;
   mostrarConfirmacion: boolean = false;
 
-  dniUsuario: string = '';
+  tokenUrl: string = '';
+  repetirPasswordNueva: string = '';
 
-  // Contrato explícito alineado a tu RecuperarPasswordDTO
+  // DTO limpio y estructurado que viaja completo al backend
   datosRecuperacion: RecuperarPasswordRequest = {
+    token: '',
     passwordNueva: ''
   };
-  
-  repetirPasswordNueva: string = '';
 
   constructor(
     private route: ActivatedRoute,
@@ -35,17 +35,20 @@ export class RecuperarPassword implements OnInit {
   ) {}
 
   ngOnInit() {
-    // Capturamos el DNI desde el parámetro de la URL asignada en las rutas
-    this.dniUsuario = this.route.snapshot.paramMap.get('dni') || '';
-    
-    if (!this.dniUsuario) {
-      this.toastr.error('No se especificó un DNI válido para restablecer la clave.', 'Error');
-      this.volver();
-    }
+    // Escuchamos dinámicamente los parámetros de tipo ?token= de la URL
+    this.route.queryParamMap.subscribe(params => {
+      this.tokenUrl = params.get('token') || '';
+      this.datosRecuperacion.token = this.tokenUrl;
+      
+      // Si entran directo a la página sin un token asignado, los frena y los saca
+      if (!this.tokenUrl) {
+        this.toastr.error('Enlace de recuperación inválido o vencido.', 'Error de Acceso');
+        this.volver();
+      }
+    });
   }
 
   volver() {
-    // Redireccioná a donde consideren más cómodo (ej. al login o panel de administración)
     this.router.navigate(['/login']);
   }
 
@@ -55,21 +58,20 @@ export class RecuperarPassword implements OnInit {
       return;
     }
 
-    // Validación estricta antes de ir al servidor
     if (this.datosRecuperacion.passwordNueva !== this.repetirPasswordNueva) {
       this.toastr.error('Las contraseñas ingresadas no coinciden.', 'Error de Coincidencia');
       return;
     }
 
-    // Llamamos a tu servicio mapeado con el DTO nuevo
-    this.personaService.recuperarPassword(this.dniUsuario, this.datosRecuperacion).subscribe({
+    // Le pegamos al backend enviándole directamente el DTO con el token interno
+    this.personaService.recuperarPassword(this.datosRecuperacion).subscribe({
       next: () => {
         this.toastr.success('La contraseña ha sido restablecida con éxito.', '¡Blanqueo Exitoso!');
         this.volver();
       },
       error: (err) => {
         console.error(err);
-        // Atrapa el Map.of("error", e.getMessage()) enviado desde el catch de Spring
+        // Captura el Map.of("error", e.getMessage()) que configuramos en el catch del controlador de Java
         const mensajeBackend = err.error?.error || 'Ocurrió un error al intentar restablecer la contraseña.';
         this.toastr.error(mensajeBackend, 'Error al recuperar');
       }

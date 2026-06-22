@@ -4,5 +4,6 @@ export interface PasswordRequest{
 }
 
 export interface RecuperarPasswordRequest {
-    passwordNueva: String,
+    token: String,
+    passwordNueva: String
 }
