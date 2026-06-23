@@ -57,7 +57,10 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/actividades/**").hasAuthority("ROL_ADMIN")
                         // Permitir que vean la lista de actividades (base y subrutas)
                         .requestMatchers(HttpMethod.GET, "/api/actividades", "/api/actividades/**").permitAll()
-
+                        .requestMatchers(HttpMethod.POST, "/api/reseñas/publicar").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/reseñas/misReseñas/**").permitAll()
+                        .requestMatchers(HttpMethod.PUT, "/api/reseñas/modificar").permitAll()
+                        .requestMatchers(HttpMethod.PUT, "/api/reseñas/eliminarReseñas/**").permitAll()
                         //Solo los administradores pueden hacer POST o PUT o DELETE en los turnos
                         .requestMatchers(HttpMethod.POST, "/api/turnos", "/api/turnos/**").hasAuthority("ROL_ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/turnos", "/api/turnos/**").hasAuthority("ROL_ADMIN")
