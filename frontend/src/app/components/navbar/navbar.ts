@@ -1,8 +1,8 @@
-import { Component, HostListener, ElementRef, ViewChild } from '@angular/core';
+import { Component, HostListener, ElementRef, ViewChild, OnInit } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { CommonModule } from '@angular/common'; // <-- VITAL para poder usar *ngIf en el HTML
-
+import { PersonaService } from '../../services/persona.service';
 import { FormsModule } from '@angular/forms';
 import { jwtDecode } from 'jwt-decode';
 
@@ -13,7 +13,7 @@ import { jwtDecode } from 'jwt-decode';
   templateUrl: './navbar.html',
   styleUrl: './navbar.css',
 })
-export class NavbarComponent {
+export class NavbarComponent implements OnInit {
   
   isDropdownOpen: boolean = false;
 
@@ -29,14 +29,48 @@ export class NavbarComponent {
   // Para mostrar un cartel rojo si se equivocan
   mensajeError = '';
 
+  datosUsuario: any = null;
 
   // Capturamos la caja del menú desde el HTML
   @ViewChild('dropdownMenu') dropdownMenu!: ElementRef;
 
   constructor(
     private authService: AuthService,
+    private personaService: PersonaService,
     public router: Router
   ) {}
+
+  ngOnInit() {
+    if (this.logged) {
+      this.cargarDatosUsuario();
+    }
+  }
+
+  /**
+   * Nueva función para ir a buscar el nombre real usando el DNI del token
+   */
+  cargarDatosUsuario() {
+    const token = this.authService.obtenerToken();
+    if (token) {
+      try {
+        const decodedToken: any = jwtDecode(token);
+        const dni = decodedToken.sub; // Extraemos el DNI
+        
+        if (dni) {
+          this.personaService.obtenerPorDni(dni).subscribe({
+            next: (data) => {
+              this.datosUsuario = data;
+            },
+            error: (err) => {
+              console.error('No se pudieron cargar los datos del usuario en la barra:', err);
+            }
+          });
+        }
+      } catch (e) {
+        console.error('Error al decodificar token en navbar', e);
+      }
+    }
+  }
 
   // Creamos el escuchador global de clics
   @HostListener('document:click', ['$event'])
@@ -48,6 +82,16 @@ export class NavbarComponent {
         this.isDropdownOpen = false;
       }
     }
+  }
+
+  // ✨ Modificamos el getter de iniciales para que use las iniciales reales
+  get inicialesUsuario(): string {
+    if (this.datosUsuario && this.datosUsuario.nombre) {
+      const nombre = this.datosUsuario.nombre.trim().charAt(0).toUpperCase();
+      const apellido = this.datosUsuario.apellido ? this.datosUsuario.apellido.trim().charAt(0).toUpperCase() : '';
+      return `${nombre}${apellido}`;
+    }
+    return 'U'; // 'U' de Usuario por defecto si no cargó todavía
   }
 
   /**
@@ -118,6 +162,9 @@ export class NavbarComponent {
             // ✨ 2. AQUÍ ESTÁ LA CLAVE: Cerramos el modal
             this.mostrarModalLogin = false;
   
+            // ✨ CLAVE: Como se acaba de loguear con éxito, disparamos la carga de sus datos
+            this.cargarDatosUsuario();
+
             // Sacamos la lista de roles del token recién llegado
             const roles: string[] = tokenDecodificado.roles || [];
             console.log('3. Lista de roles extraída:', roles);

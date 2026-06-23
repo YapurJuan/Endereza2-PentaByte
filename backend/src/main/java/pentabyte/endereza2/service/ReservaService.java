@@ -479,6 +479,8 @@ public class ReservaService {
                     dto.setId(reserva.getId());
                     dto.setActivo(reserva.isActivo());
                     dto.setIdSuscripcion(reserva.getSuscripcion() != null ? reserva.getSuscripcion().getId() : null);               }
+                    dto.setCancelada(cancelacionRepository.existsByReservaId(reserva.getId()));
+                
             }
             return dto;
         }).collect(Collectors.toList());

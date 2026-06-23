@@ -14,4 +14,5 @@ import pentabyte.endereza2.enums.EstadoListaEspera;
 public interface CancelacionRepository extends JpaRepository<Cancelacion, Long> {
     long countByClienteId(Long clienteId);
 
+    boolean existsByReservaId(long reservaId);
 }
