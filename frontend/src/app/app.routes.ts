@@ -22,6 +22,7 @@ import { authGuard } from './guards/auth-guard';
 import { adminGuard } from './guards/admin-guard';
 import { authCrearActividadGuard } from './guards/auth-crear-actividad.guard';
 import { noAdminGuard } from './guards/no-admin-guard'; // Lo conservamos por si lo necesitas
+import { AdministrarSecretarios } from './components/administrar-secretarios/administrar-secretarios';
 
 export const routes: Routes = [
   // 1. Rutas de navegación general
@@ -36,7 +37,7 @@ export const routes: Routes = [
   { path: 'historial-reservas', component: HistorialReservasComponent, canActivate: [authGuard] },
   { path: 'registrar-pagos', component: RegistrarPagosReservas, canActivate: [authGuard] },
   { path: 'reservar-pack', component: RealizarPackReservas, canActivate: [authGuard] },
-  {path:'historial-reseñas',component : Resenas,canActivate:[authGuard]},
+  { path:'historial-reseñas',component : Resenas,canActivate:[authGuard]},
 
   // 3. Panel de Administrador (Protegido con adminGuard)
   {
@@ -51,9 +52,9 @@ export const routes: Routes = [
       { path: 'turnos/crear', component: TurnoFormComponent },          
       { path: 'turnos/editar/:id', component: TurnoFormComponent },      
       { path: 'administrar-actividad', component: AdministrarActividad }, 
-      { path: 'registrar-secretario', component: HomeComponent },  
+      { path: 'administrar-secretarios', component: AdministrarSecretarios },
       { path: 'registrar-encargado', component: HomeComponent },   
-      { path: 'estadisticas', component: HomeComponent }      
+      { path: 'estadisticas', component: HomeComponent }
     ]
   },
   
