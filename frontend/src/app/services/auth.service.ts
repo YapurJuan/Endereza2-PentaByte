@@ -65,7 +65,8 @@ export class AuthService {
    * MÉTODO ÚTIL 1: Verifica si el usuario tiene un token guardado
    */
   estaLogueado(): boolean {
-    return localStorage.getItem('token_endereza2') !== null;
+    const token = this.obtenerToken();
+    return token !== null && !this.tokenExpirado();
   }
 
   /**
@@ -119,4 +120,19 @@ export class AuthService {
       return null;
     }
   }
+  tokenExpirado(): boolean {
+    const token = this.obtenerToken();
+    if (!token) return true; // Si no hay token, cuenta como expirado
+
+    try {
+      const decodedToken: any = jwtDecode(token);
+      // Date.now() da milisegundos, el token viene en segundos. Hay que dividir por 1000.
+      const tiempoActual = Math.floor(Date.now() / 1000); 
+      
+      return decodedToken.exp < tiempoActual;
+    } catch (error) {
+      return true; // Ante la duda o si el token está corrupto, lo damos por expirado
+    }
+  }
+
 }

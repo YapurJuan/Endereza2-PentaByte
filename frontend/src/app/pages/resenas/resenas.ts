@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common'; // 👈 Importante
 import { FormsModule } from '@angular/forms';
 import { ResenaService,MisResenasDTO } from '../../services/reseña.service';
 import { AuthService } from '../../services/auth.service';
+import { ToastrService } from 'ngx-toastr';
+
 @Component({
   selector: 'app-resenas',
   standalone : true,
@@ -23,8 +25,11 @@ export class Resenas implements OnInit {
   puntajeSeleccionado: number = 0;
   puntajeHover: number = 0;
   comentarioResena: string = '';
+  modalConfirmacionVisible: boolean = false;
+  resenaParaEliminar: MisResenasDTO | null = null;
 
-  constructor(private resenaService: ResenaService, private authService : AuthService ) { }
+  constructor(private resenaService: ResenaService, private authService : AuthService ,    private toastr: ToastrService, 
+) { }
 
   ngOnInit(): void {
     this.cargarHistorial();
@@ -84,32 +89,27 @@ cargarHistorial(): void {
    */
   enviarResena(): void {
     if (this.puntajeSeleccionado === 0) {
-      alert('Por favor, selecciona una calificación.');
+      this.toastr.warning('Por favor, selecciona una calificación.', 'Atención');
       return;
     }
 
-    // 1. Armamos el DTO exactamente como lo espera ModificarReseñaDto en Java
     const datosActualizados = {
-      idReseña: this.resenaParaEvaluar.idReseña, // El ID ahora viaja en el body
+      idReseña: this.resenaParaEvaluar.idReseña,
       descripcion: (this.comentarioResena || '').trim(),
-      valoracion: this.puntajeSeleccionado       // Usamos 'valoracion' en vez de 'puntos'
+      valoracion: this.puntajeSeleccionado
     };
 
-    // 2. Le pegamos al servicio
     this.resenaService.modificarResena(datosActualizados).subscribe({
-      next: (respuesta) => {
-        console.log('Respuesta del servidor:', respuesta);
-        
+      next: () => {
         this.cerrarModalFormularioResena();
-        
-        // 3. Volvemos a traer el historial desde la base de datos para ver los cambios reales
         this.cargarHistorial(); 
-        
-        alert('¡Tu reseña fue modificada con éxito!'); 
+        // 🟢 Toast en vez de alert
+        this.toastr.success('¡Tu reseña fue modificada con éxito!', 'Guardado'); 
       },
       error: (err) => {
         console.error('Error al modificar la reseña:', err);
-        alert('Hubo un problema al guardar los cambios en el servidor.');
+        // 🔴 Toast en vez de alert
+        this.toastr.error('No se pudieron guardar los cambios.', 'Error');
       }
     });
   }
@@ -122,12 +122,34 @@ cargarHistorial(): void {
   /**
    * SIMULACIÓN: Elimina la reseña directamente de la vista local (Sin pegarle al DELETE del servicio)
    */
+  ejecutarEliminar(): void {
+    if (!this.resenaParaEliminar) return;
+
+    this.resenaService.eliminarResena(this.resenaParaEliminar.idReseña).subscribe({
+      next: () => {
+        // 🟢 Reemplazamos el alert() por un Toast de Éxito
+        this.toastr.success('La opinión fue eliminada correctamente.', '¡Listo!');
+        
+        this.cargarHistorial(); 
+        this.cancelarEliminacion(); // Cerramos el modal emergente
+      },
+      error: (err) => {
+        console.error('Error al intentar eliminar la reseña:', err);
+        // 🔴 Reemplazamos el alert() por un Toast de Error
+        this.toastr.error('Hubo un problema de conexión con el servidor.', 'Error');
+        this.cancelarEliminacion();
+      }
+    });
+  }
   confirmarEliminar(resena: MisResenasDTO): void {
-    if (confirm(`¿Eliminar reseña de "${resena.actividad}"?`)) {
-      // Filtramos la lista para remover la tarjeta reactivamente de la pantalla
-      this.listadoResenas = this.listadoResenas.filter(r => r.idReseña !== resena.idReseña);
-      console.log('[SIMULACIÓN] Reseña con ID ' + resena.idReseña + ' eliminada de la vista.');
-      alert('Reseña eliminada correctamente (Simulación).');
-    }
+    this.resenaParaEliminar = resena;
+    this.modalConfirmacionVisible = true;
+  }
+
+  /** * Paso 2A: Si el usuario se arrepiente y cierra el modal 
+   */
+  cancelarEliminacion(): void {
+    this.modalConfirmacionVisible = false;
+    this.resenaParaEliminar = null;
   }
 }

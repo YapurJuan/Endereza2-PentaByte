@@ -110,7 +110,7 @@ public class ReseñaService {
         ).toList();
     }
 
-@Transactional
+    @Transactional
     public void modificarDatos(ModificarReseñaDto dto) throws Exception { 
         
         Reseña reseña = reseñaRepository.findById(dto.getIdReseña())
@@ -120,5 +120,15 @@ public class ReseñaService {
         reseña.setDescripcion(dto.getDescripcion());
         
         reseñaRepository.save(reseña);
+    }
+
+    @Transactional
+    public void eliminarReseña(Long idReseña) throws Exception {
+        // Buena práctica: Verificar si existe antes de intentar borrarla
+        if (!reseñaRepository.existsById(idReseña)) {
+            throw new Exception("No se encontró la reseña con el ID especificado");
+        }
+        
+        reseñaRepository.deleteById(idReseña);
     }
 }

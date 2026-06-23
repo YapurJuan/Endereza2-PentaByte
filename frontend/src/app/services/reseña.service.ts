@@ -36,10 +36,9 @@ export class ResenaService {
     // Usamos template literals (las comillas invertidas ``) para inyectar el DNI en la URL
     return this.http.get<MisResenasDTO[]>(`${this.apiUrl}/misReseñas/${dni}`);
   }
-  eliminarResena(idReseña: number): Observable<any> {
-    console.log('Simulando eliminación de reseña ID:', idReseña);
-    // Temporalmente podés retornar un observable vacío o comentarlo si preferís
-    return new Observable(subscriber => subscriber.next({ mensaje: 'Simulado' }));
+eliminarResena(idReseña: number): Observable<any> {
+    // Apesta al endpoint @DeleteMapping("/eliminarReseña/{idReseña}")
+    return this.http.delete(`${this.apiUrl}/eliminarReseña/${idReseña}`);
   }
 
   /**
