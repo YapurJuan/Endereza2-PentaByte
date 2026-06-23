@@ -7,7 +7,6 @@ import { PagoService } from '../../services/pago.service';
 import { ToastrService } from 'ngx-toastr';
 import { SuscripcionService, SubsDetalles } from '../../services/suscripcion.service'; 
 import { AuthService } from '../../services/auth.service';
-import { jwtDecode } from 'jwt-decode';
 
 export interface ReservaListaDTO {
   id: number; 
@@ -15,7 +14,8 @@ export interface ReservaListaDTO {
   fechaHora: string;
   estadoPago: string;
   activo: boolean;
-  idSuscripcion?: number; // <--- 1. AGREGAMOS ESTO PARA SABER SI ES DE UN ABONO
+  cancelada?: boolean; 
+  idSuscripcion?: number; 
 }
 
 export interface ReservaDetalleDTO {
@@ -37,30 +37,28 @@ export interface ReservaDetalleDTO {
 })
 export class HistorialReservasComponent implements OnInit {
   
-  // --- ESTADO DE LAS PESTAÑAS (TABS) ---
   vistaActual: 'reservas' | 'suscripciones' = 'reservas';
 
-  // --- VARIABLES DE RESERVAS INDIVIDUALES ---
   misReservas: ReservaListaDTO[] = [];
   reservasFiltradas: ReservaListaDTO[] = []; 
-  
   cargando: boolean = true;
   errorMensaje: string | null = null;
+  cargandoModal: boolean = false; 
 
-  // --- VARIABLES DE SUSCRIPCIONES (NUEVO) ---
   misSuscripciones: SubsDetalles[] = [];
   cargandoSubs: boolean = true;
   errorSubs: string | null = null;
   subSeleccionada: SubsDetalles | null = null;
   subACancelar: SubsDetalles | null = null;
 
-  // --- VARIABLES DE LOS FILTROS (Para Reservas) ---
   filtroTexto: string = '';
   filtroEstado: string = 'TODOS'; 
-  filtroPago: string = 'TODOS';   
+  filtroPago: string = 'TODOS';
+  // 👇 AQUÍ ESTÁ EL CAMBIO: El filtro inicia en VIGENTES por defecto 👇
+  filtroCancelacion: string = 'VIGENTES';  
   ordenFecha: string = 'DESC';    
+  filtrosVisibles: boolean = false;
 
-  // --- VARIABLES PARA MODALES Y TOAST ---
   reservaACancelar: number | null = null;
   estadoPagoACancelar: string = '';
   tipoReembolsoSeleccionado: string = 'SIN_REEMBOLSO';
@@ -72,32 +70,48 @@ export class HistorialReservasComponent implements OnInit {
   toastTipo: 'success' | 'error' | 'info' = 'info';
   private toastTimeout: any;
 
-  // 👇 CONSTRUCTOR COMBINADO: Todos los servicios inyectados juntos 👇
   constructor(
     private reservaService: ReservaService,
     private suscripcionService: SuscripcionService, 
     private pagoService: PagoService,
-    private authService : AuthService,
+    private authService: AuthService,
     private router: Router,
     private toastr: ToastrService 
   ) {}
 
   ngOnInit(): void {
-    // Cargamos ambos historiales al iniciar el componente
     this.cargarHistorial();
     this.cargarSuscripciones();
   }
-  // --- CARGA DE DATOS: SUSCRIPCIONES (NUEVO) ---
+
+  toggleFiltros(): void {
+    this.filtrosVisibles = !this.filtrosVisibles;
+  }
+
+  cargarHistorial(): void {
+    this.cargando = true;
+    this.errorMensaje = null;
+
+    this.reservaService.obtenerMisReservas().subscribe({
+      next: (datos: ReservaListaDTO[]) => {
+        this.misReservas = datos;
+        this.aplicarFiltros(); 
+        this.cargando = false;
+      },
+      error: (err) => {
+        console.error('Error al cargar historial', err);
+        this.errorMensaje = 'Ocurrió un error al intentar cargar tu historial.';
+        this.cargando = false;
+      }
+    });
+  } 
+
   cargarSuscripciones(): void {
     this.cargandoSubs = true;
     this.errorSubs = null;
+    const dniUsuario = this.authService.obtenerDniUsuarioLogueado(); 
 
-    const token = this.authService.obtenerToken(); 
-
-    if (token) {
-      const decodedToken: any = jwtDecode(token);
-      const dniUsuario = decodedToken.sub; 
-
+    if (dniUsuario) {
       this.suscripcionService.getSubsDelCliente(dniUsuario).subscribe({
         next: (datos: SubsDetalles[]) => {
           this.misSuscripciones = datos;
@@ -115,66 +129,68 @@ export class HistorialReservasComponent implements OnInit {
     }
   }
 
-  // --- LÓGICA DE FILTRADO Y ORDENAMIENTO (Reservas) ---
-  aplicarFiltros(): void {
-    // <--- 2. FILTRAMOS DE ENTRADA: Solo mostramos las que NO tienen suscripción
-    let resultado = this.misReservas.filter(r => !r.idSuscripcion);
+  aplicarFiltros() {
+    let resultado = this.misReservas.filter(reserva => {
+      if (reserva.idSuscripcion) return false;
 
-    if (this.filtroTexto.trim() !== '') {
-      const texto = this.filtroTexto.toLowerCase();
-      resultado = resultado.filter(r => r.actividadNombre.toLowerCase().includes(texto));
-    }
+      const coincideTexto = !this.filtroTexto || 
+        reserva.actividadNombre.toLowerCase().includes(this.filtroTexto.toLowerCase());
 
-    if (this.filtroEstado !== 'TODOS') {
-      const isActivo = this.filtroEstado === 'ACTIVO';
-      resultado = resultado.filter(r => r.activo === isActivo);
-    }
+      const coincidePago = this.filtroPago === 'TODOS' || 
+        reserva.estadoPago === this.filtroPago;
 
-    if (this.filtroPago !== 'TODOS') {
-      resultado = resultado.filter(r => r.estadoPago === this.filtroPago);
-    }
-
-    resultado.sort((a, b) => {
-      const fechaA = new Date(a.fechaHora).getTime();
-      const fechaB = new Date(b.fechaHora).getTime();
-      
-      if (this.ordenFecha === 'DESC') {
-        return fechaB - fechaA; 
-      } else {
-        return fechaA - fechaB; 
+      let coincideCancelacion = true;
+      if (this.filtroCancelacion === 'VIGENTES') {
+        coincideCancelacion = reserva.activo === true;
+      } else if (this.filtroCancelacion === 'CANCELADAS_USUARIO') {
+        coincideCancelacion = reserva.cancelada === true; 
+      } else if (this.filtroCancelacion === 'CANCELADAS_CENTRO') {
+        coincideCancelacion = reserva.activo === false && !reserva.cancelada;
       }
+
+      return coincideTexto && coincidePago && coincideCancelacion;
+    });
+      
+    resultado.sort((a, b) => {
+      const obtenerMilisegundos = (fecha: any): number => {
+        if (!fecha) return 0;
+        let timestamp = new Date(fecha).getTime();
+        if (!isNaN(timestamp)) return timestamp;
+        
+        const partes = String(fecha).split(/[\s/:-]/); 
+        if (partes.length >= 3) {
+          const dia = parseInt(partes[0], 10);
+          const mes = parseInt(partes[1], 10) - 1;
+          const anio = parseInt(partes[2], 10);
+          const horas = partes[3] ? parseInt(partes[3], 10) : 0;
+          const minutos = partes[4] ? parseInt(partes[4], 10) : 0;
+          return new Date(anio, mes, dia, horas, minutos).getTime();
+        }
+        return 0; 
+      };
+
+      const tiempoA = obtenerMilisegundos(a.fechaHora);
+      const tiempoB = obtenerMilisegundos(b.fechaHora);
+
+      return this.ordenFecha === 'DESC' ? tiempoB - tiempoA : tiempoA - tiempoB;
     });
 
     this.reservasFiltradas = resultado;
   }
 
-  // --- CARGA DE DATOS: RESERVAS INDIVIDUALES ---
-  cargarHistorial(): void {
-    this.cargando = true;
-    this.errorMensaje = null;
-
-    this.reservaService.obtenerMisReservas().subscribe({
-      next: (datos: ReservaListaDTO[]) => {
-        this.misReservas = datos;
-        this.aplicarFiltros(); 
-        this.cargando = false;
-      },
-      error: (err) => {
-        console.error('Error al cargar historial', err);
-        this.errorMensaje = 'Ocurrió un error al intentar cargar tu historial.';
-        this.cargando = false;
-      }
-    });
-  }
-
-  // --- MÉTODOS DEL MODAL DE DETALLE Y PAGOS ---
   abrirModalDetalle(id: number): void {
+    console.log('✅ Botón Ver Detalle presionado. ID:', id);
+    this.cargandoModal = true; 
+    
     this.reservaService.obtenerDetalleReserva(id).subscribe({
       next: (detalle: any) => {
-        this.reservaSeleccionada = detalle;
+        console.log('✅ Datos recibidos del backend:', detalle);
+        this.cargandoModal = false;
+        this.reservaSeleccionada = detalle; 
       },
       error: (err) => {
-        console.error('Error al obtener detalle:', err);
+        this.cargandoModal = false;
+        console.error('❌ Error al obtener detalle:', err);
         this.mostrarToast('No tienes permisos o la reserva no existe.', 'error');
       }
     });
@@ -186,11 +202,9 @@ export class HistorialReservasComponent implements OnInit {
 
   pagarReserva(reservaId: number): void {
     this.cargando = true; 
-
     this.pagoService.generarLinkPago(reservaId).subscribe({
       next: (respuestaMP: any) => {
         const linkDePago = respuestaMP.initPoint; 
-        
         if (linkDePago) {
           window.location.href = linkDePago; 
         } else {
@@ -210,13 +224,11 @@ export class HistorialReservasComponent implements OnInit {
     this.cargando = true; 
     this.mostrarToast('Redirigiendo a la pasarela de pago para abonar tu suscripción...', 'info');
 
-    // Llamamos al servicio de pagos especializado en suscripciones
     this.pagoService.generarLinkSuscripcion(id).subscribe({
       next: (respuestaMP: any) => {
         const linkDePago = respuestaMP.initPoint; 
-        
         if (linkDePago) {
-          window.location.href = linkDePago; // Saca al usuario hacia Mercado Pago
+          window.location.href = linkDePago; 
         } else {
           this.cargando = false;
           this.toastr.error('Mercado Pago no devolvió el enlace de la suscripción.', 'Error'); 
@@ -230,12 +242,22 @@ export class HistorialReservasComponent implements OnInit {
     });
   }
 
-  // --- LÓGICA DEL MODAL DE CANCELACIÓN ---
   abrirModalCancelacion(reserva: ReservaListaDTO): void {
+    console.log('✅ Botón Cancelar presionado. Reserva:', reserva);
     this.reservaACancelar = reserva.id;
     this.estadoPagoACancelar = reserva.estadoPago; 
 
-    const fechaReserva = new Date(reserva.fechaHora);
+    let fechaReserva = new Date(reserva.fechaHora);
+    if (isNaN(fechaReserva.getTime())) {
+      const partes = String(reserva.fechaHora).split(/[\s/:-]/); 
+      if (partes.length >= 3) {
+        const dia = parseInt(partes[0], 10);
+        const mes = parseInt(partes[1], 10) - 1;
+        const anio = parseInt(partes[2], 10);
+        fechaReserva = new Date(anio, mes, dia);
+      }
+    }
+
     const ahora = new Date();
     const diferenciaMilisegundos = fechaReserva.getTime() - ahora.getTime();
     this.cumpleAnticipacion = (diferenciaMilisegundos / (1000 * 60 * 60)) >= 48;
@@ -268,7 +290,6 @@ export class HistorialReservasComponent implements OnInit {
     });
   }
 
-  // --- MÉTODO PARA MOSTRAR NOTIFICACIONES TOAST ---
   mostrarToast(mensaje: string, tipo: 'success' | 'error' | 'info' = 'info'): void {
     this.toastMensaje = mensaje;
     this.toastTipo = tipo;
@@ -277,20 +298,19 @@ export class HistorialReservasComponent implements OnInit {
     this.toastTimeout = setTimeout(() => { this.toastVisible = false; }, 3500);
   }
 
-  // --- MODALES DE SUSCRIPCIONES Y TURNOS ASOCIADOS ---
-  
-
-
   abrirModalDetalleSub(sub: SubsDetalles): void {
+    console.log('✅ Abriendo detalle de abono:', sub);
     this.subSeleccionada = sub;
   }
   
   cerrarModalDetalleSub(): void {
     this.subSeleccionada = null;
   }
+
   obtenerTurnosDeSub(subId: number): ReservaListaDTO[] {
     return this.misReservas.filter(r => r.idSuscripcion === subId);
   }
+
   abrirModalCancelacionSub(sub: SubsDetalles): void {
     this.subACancelar = sub;
   }
@@ -308,7 +328,7 @@ export class HistorialReservasComponent implements OnInit {
       next: (respuesta) => {
         this.mostrarToast(respuesta.mensaje || `El abono de ${this.subACancelar!.actividad} fue dado de baja.`, 'success');
         this.cerrarModalCancelacionSub();
-        this.cargarSuscripciones(); // Recargamos para que Angular actualice los estados
+        this.cargarSuscripciones(); 
         this.cargarHistorial();     
       },
       error: (err) => {
@@ -319,13 +339,11 @@ export class HistorialReservasComponent implements OnInit {
       }
     });
   }
+
   esSuscripcionFinalizada(fechaInicio: string): boolean {
     if (!fechaInicio) return false;
-    
     const fechaSub = new Date(fechaInicio);
     const hoy = new Date();
-    
-    // Si el año actual es mayor, o si es el mismo año pero el mes actual es mayor, ya finalizó.
     return (hoy.getFullYear() > fechaSub.getFullYear()) || 
            (hoy.getFullYear() === fechaSub.getFullYear() && hoy.getMonth() > fechaSub.getMonth());
   }

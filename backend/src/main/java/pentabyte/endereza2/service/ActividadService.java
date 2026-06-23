@@ -24,12 +24,12 @@ import pentabyte.endereza2.repository.TurnoRepository;
 public class ActividadService {
 
 	private final ActividadRepository actividadRepository;
-	private final TurnoRepository turnoRepository; // 1. INYECTAR EL REPOSITORIO DE TURNOS
+	private final TurnoRepository turnoRepository;
 	private final TurnoService turnoService;
 
-
-	public ActividadService(ActividadRepository actividadRepository, TurnoRepository turnoRepository,
-	                        TurnoService turnoService) {
+	
+	public ActividadService(ActividadRepository actividadRepository, TurnoRepository turnoRepository, 
+			TurnoService turnoService) {
 		this.turnoRepository = turnoRepository; // 2. ASIGNARLO EN EL CONSTRUCTOR
 		this.actividadRepository = actividadRepository;
 		this.turnoService = turnoService;
@@ -99,6 +99,7 @@ public class ActividadService {
 		// 3. Borrado lógico en cascada de todos sus turnos asociados
 		List<Turno> turnos = turnoRepository.findByActividadIdAndActivoTrue(id);
 
+		
 		for(Turno t : turnos) {
 			this.turnoService.eliminarOcurrencia(t.getId());
 		}
