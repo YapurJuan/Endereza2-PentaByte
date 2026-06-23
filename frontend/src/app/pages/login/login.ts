@@ -4,16 +4,18 @@ import { AuthService } from '../../services/auth.service';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { jwtDecode } from 'jwt-decode';
+import { SolicitarRecuperacion } from '../../components/generar-link-recuperacion/generar-link-recuperacion';
 
 @Component({
   selector: 'app-login',
   standalone: true,
   // ¡Faltaba agregarlo en esta lista de acá abajo! 👇
-  imports: [FormsModule, CommonModule, RouterModule], 
+  imports: [FormsModule, CommonModule, RouterModule, SolicitarRecuperacion], 
   templateUrl: './login.html',
   styleUrl: './login.css'
 })
 export class LoginComponent {
+  mostrarOlvidarPassword: boolean = false;
   // Esta "cajita" guardará lo que el usuario escriba en vivo
   credenciales = {
     dni: '',

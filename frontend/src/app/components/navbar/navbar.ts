@@ -5,16 +5,18 @@ import { CommonModule } from '@angular/common'; // <-- VITAL para poder usar *ng
 import { PersonaService } from '../../services/persona.service';
 import { FormsModule } from '@angular/forms';
 import { jwtDecode } from 'jwt-decode';
+import { SolicitarRecuperacion } from '../generar-link-recuperacion/generar-link-recuperacion';
 
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  imports: [RouterModule, CommonModule, FormsModule ], // <-- Lo sumamos acá
+  imports: [RouterModule, CommonModule, FormsModule, SolicitarRecuperacion ], // <-- Lo sumamos acá
   templateUrl: './navbar.html',
   styleUrl: './navbar.css',
 })
 export class NavbarComponent implements OnInit {
-  
+  mostrarOlvidarPassword: boolean = false;
+
   isDropdownOpen: boolean = false;
 
   // Nueva variable para el Modal de Login
@@ -143,6 +145,8 @@ export class NavbarComponent implements OnInit {
 
   cerrarModalLogin() {
     this.mostrarModalLogin = false;
+    this.mostrarOlvidarPassword = false; // 👈 Si lo cierran, que la próxima empiece en Login limpio
+    this.mensajeError = '';
   }
 
   iniciarSesion() {

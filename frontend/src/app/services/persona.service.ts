@@ -42,4 +42,8 @@ export class PersonaService {
   recuperarPassword(password: RecuperarPasswordRequest){
     return this.http.put<any>(`${this.apiUrl}/recuperarPassword`, password);
   }
+
+  solicitarRecuperacion(email: string): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/solicitarRecuperacion`, { email });
+  }
 }
