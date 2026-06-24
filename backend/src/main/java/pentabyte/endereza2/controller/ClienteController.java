@@ -56,9 +56,15 @@ public class ClienteController {
     }    
     
     @PutMapping("/modificarDatos/{id}")
-    public ResponseEntity<ClienteDTO> modificarDatos(@PathVariable Long id, @RequestBody ClienteDTO cliente){
-    	Cliente actualizado = this.clienteService.modificarCliente(id, cliente);
-    	return new ResponseEntity<>(ClienteDTO.fromEntity(actualizado), HttpStatus.OK);
+    public ResponseEntity<?> modificarDatos(@PathVariable Long id, @RequestBody ClienteDTO cliente){
+    	try {
+    		Cliente actualizado = this.clienteService.modificarCliente(id, cliente);
+    		return new ResponseEntity<>(ClienteDTO.fromEntity(actualizado), HttpStatus.OK);
+    	} catch (Exception e) {
+    		return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of("error", e.getMessage()));
+    	}
     }
     
     @GetMapping("/{id}")

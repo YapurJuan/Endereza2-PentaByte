@@ -18,6 +18,7 @@ import { TurnoFormComponent } from './components/turno-form/turno-form';
 import { AdministrarTurnos } from './components/administrar-turnos/administrar-turnos';
 import { ModificarDatos } from './components/modificar-datos/modificar-datos';
 import { MiPerfil } from './pages/mi-perfil/mi-perfil';
+import { RecuperarPassword } from './pages/recuperar-password/recuperar-password';
 
 import { Resenas } from './pages/resenas/resenas';
 // Guards integrados de tu rama de pruebas
@@ -32,7 +33,7 @@ export const routes: Routes = [
   { path: 'home', component: HomeComponent, canActivate: [noAdminGuard] },
   { path: 'registro', component: RegistroClienteComponent, canActivate: [loginGuard] },
   { path: 'login', component: LoginComponent, canActivate: [loginGuard] },
-
+  { path: 'recuperar-password', component: RecuperarPassword },
   // 2. Rutas Protegidas de Usuario / Cliente (Cualquier usuario logueado entra acá) ✨
   { path: 'perfil', component: MiPerfil, canActivate: [authGuard] },
   { path: 'perfil/editar', component: ModificarDatos, canActivate: [authGuard] },

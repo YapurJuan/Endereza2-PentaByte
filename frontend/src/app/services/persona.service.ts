@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Persona } from '../models/Persona.model';
-import { PasswordRequest } from '../models/passwordRequest.model';
+import { PasswordRequest, RecuperarPasswordRequest } from '../models/passwordRequest.model';
 
 @Injectable({
   providedIn: 'root'
@@ -37,5 +37,13 @@ export class PersonaService {
 
   modificarPassword(dni: string, passwords: PasswordRequest): Observable<any> {
     return this.http.put<any>(`${this.apiUrl}/modificarPassword/${dni}`, passwords);
+  }
+
+  recuperarPassword(password: RecuperarPasswordRequest){
+    return this.http.put<any>(`${this.apiUrl}/recuperarPassword`, password);
+  }
+
+  solicitarRecuperacion(email: string): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/solicitarRecuperacion`, { email });
   }
 }

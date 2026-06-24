@@ -1,6 +1,8 @@
 package pentabyte.endereza2.service;
 
+import java.time.LocalDateTime;
 import java.util.Optional;
+import java.util.UUID;
 
 import org.springframework.context.annotation.Lazy;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,13 +22,16 @@ public class PersonaService {
 	
 	private final PersonaRepository personaRepository;
 	private final ClienteService clienteService;
+	private final EmailService emailService;
 	private PasswordEncoder passwordEncoder;
 	
 	@Autowired
-	public PersonaService(PersonaRepository personaRepository,@Lazy ClienteService clienteService, PasswordEncoder passwordEncoder) {
+	public PersonaService(PersonaRepository personaRepository,@Lazy ClienteService clienteService, 
+			PasswordEncoder passwordEncoder, EmailService emailService) {
 		this.personaRepository = personaRepository;
 		this.clienteService = clienteService;
 		this.passwordEncoder = passwordEncoder;
+		this.emailService = emailService;
 	}
 
 	@Transactional
@@ -67,6 +72,49 @@ public class PersonaService {
 		String nuevaEncriptada = this.passwordEncoder.encode(contraseniaNueva);
 		persona.setPassword(nuevaEncriptada);
 		return this.personaRepository.save(persona);
+	}
+	
+	@Transactional 
+	public Persona recuperarPassword(String token, String passwordNueva) {
+		Persona persona = this.personaRepository.findByTokenRecuperacion(token)
+				.orElseThrow(() -> new RuntimeException("El enlace de recuperación es inválido o ya ha expirado."));
+		
+		if (persona.getFechaExpiracionToken() == null || persona.getFechaExpiracionToken().isBefore(java.time.LocalDateTime.now())) {
+			// Opcional: Limpiamos los campos en la BD si ya vino vencido para que no quede basura
+			persona.setTokenRecuperacion(null);
+			persona.setFechaExpiracionToken(null);
+			this.personaRepository.save(persona);
+			
+			throw new RuntimeException("El enlace de recuperación ha expirado. Por favor, solicite uno nuevo.");
+		}
+		
+		this.clienteService.validarPassword(passwordNueva);
+		String nuevaEncriptada = this.passwordEncoder.encode(passwordNueva);
+		persona.setPassword(nuevaEncriptada);
+		
+		persona.setTokenRecuperacion(null);
+		persona.setFechaExpiracionToken(null);
+		
+		return this.personaRepository.save(persona);
+	}
+	
+	@Transactional
+	public void generarTokenRecuperacion(String email) {
+	    // 1. Buscamos que el email exista en el sistema de Endereza2
+	    Persona persona = this.personaRepository.findByEmail(email)
+	            .orElseThrow(() -> new RuntimeException("El correo electrónico ingresado no está registrado."));
+
+	    // 2. Generamos un token único, aleatorio y seguro (Ej: "4f3b2a1c-8d7e-...")
+	    String token = UUID.randomUUID().toString();
+	    
+	    LocalDateTime tiempoLimite = LocalDateTime.now().plusMinutes(15);
+	    
+	    // 3. Lo guardamos en la columna de la persona
+	    persona.setTokenRecuperacion(token);
+	    persona.setFechaExpiracionToken(tiempoLimite);
+	    this.personaRepository.save(persona);
+
+	    this.emailService.enviarLinkRecuperacion(persona, token);
 	}
 	
 	public PersonaDTO findPersonaById(Long id) {
