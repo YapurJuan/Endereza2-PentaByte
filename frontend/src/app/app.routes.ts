@@ -18,6 +18,7 @@ import { AdministrarTurnos } from './components/administrar-turnos/administrar-t
 import { ModificarDatos } from './components/modificar-datos/modificar-datos';
 import { MiPerfil } from './pages/mi-perfil/mi-perfil';
 
+import { Resenas } from './pages/resenas/resenas';
 // Guards integrados de tu rama de pruebas
 import { loginGuard } from './guards/login-guard';
 import { authGuard } from './guards/auth-guard';
@@ -41,7 +42,7 @@ export const routes: Routes = [
   { path: 'historial-reservas', component: HistorialReservasComponent, canActivate: [authGuard] },
   { path: 'registrar-pagos', component: RegistrarPagosReservas, canActivate: [authGuard] },
   { path: 'reservar-pack', component: RealizarPackReservas, canActivate: [authGuard] },
-  
+  {path:'historial-reseñas',component : Resenas,canActivate:[authGuard]},
 
   // 3. Panel de Administrador (Protegido con adminGuard)
   {

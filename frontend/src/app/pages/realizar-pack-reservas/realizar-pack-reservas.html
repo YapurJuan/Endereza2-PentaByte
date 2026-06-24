@@ -128,35 +128,59 @@
   </div>
 </div>
 
-<div class="fixed inset-0 bg-black bg-opacity-60 z-50 flex items-center justify-center p-4 backdrop-blur-sm transition-opacity" 
-     *ngIf="mostrarModalPago">
-  
-  <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 text-center transform transition-all">
-    <h3 class="text-2xl font-bold text-[#7BA67E] mb-3">¡Pack Reservado!</h3>
+<div *ngIf="mostrarModalPago" class="modal-overlay">
+  <div class="modal-container">
     
-    <p class="text-slate-600 mb-8">
-      Tus turnos ya se encuentran agendados en el sistema. Seleccioná cómo preferís abonar este pack:
-    </p>
+    <div class="modal-header">
+      <h3>¡Pack Reservado!</h3>
+      <button type="button" class="modal-close" (click)="cerrarModalPago()">&times;</button>
+    </div>
 
-    <div class="flex flex-col sm:flex-row gap-4 justify-center mb-6">
-      <button class="flex-1 bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 px-4 rounded-xl transition-colors shadow-md"
-              (click)="generarPagoPack(true)">
-        Pagar Seña (50%)
-      </button>
+    <div class="modal-body">
       
-      <button class="flex-1 bg-[#7BA67E] hover:bg-green-700 text-white font-bold py-3 px-4 rounded-xl transition-colors shadow-md"
-              (click)="generarPagoPack(false)">
-        Pagar Total
-      </button>
+      <div class="modal-resumen">
+        <p>Tus turnos ya se encuentran agendados en el sistema. Clases seleccionadas:</p>
+        
+        <div *ngFor="let turno of turnosSeleccionadosDetalle" class="modal-fecha-resaltada" style="margin-bottom: 8px; font-size: 0.95em;">
+          {{ turno.nombreActividad }} - {{ turno.fechaHora | date:'EEEE dd/MM/yyyy' }} a las {{ turno.fechaHora | date:'HH:mm' }} hs
+        </div>
+      </div>
+
+      <p class="modal-texto-pregunta">Seleccioná cómo preferís abonar este pack:</p>
+
+      <div class="modal-acciones">
+        
+        <button 
+          type="button" 
+          class="btn-principal" 
+          (click)="generarPagoPack(false)"
+        >
+          Pagar Total
+        </button>
+
+        <button 
+          type="button" 
+          class="btn-secundario" 
+          (click)="generarPagoPack(true)"
+        >
+          Pagar Seña (50%)
+        </button>
+
+      </div>
+
+      <div style="text-align: center; margin-top: 20px; border-top: 1px solid #e2e8f0; pt: 15px;">
+        <button 
+          type="button" 
+          style="background: none; border: none; color: #64748b; font-size: 0.9rem; font-weight: 600; text-decoration: underline; cursor: pointer; padding: 10px 0;"
+          (click)="cerrarModalPago()"
+        >
+          Cancelar
+        </button>
+      </div>
+
     </div>
 
-    <div class="border-t border-slate-200 pt-5 mt-2">
-      <button class="text-sm font-semibold text-slate-500 hover:text-slate-800 transition-colors underline"
-              (click)="cerrarModalPago()">
-        Cancelar
-      </button>
-    </div>
-  </div> 
+  </div>
 </div>
 
 <div *ngIf="toastVisible" 

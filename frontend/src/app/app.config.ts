@@ -5,20 +5,21 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import { provideNativeDateAdapter } from '@angular/material/core';
 import { provideToastr } from 'ngx-toastr';
-
-// Asegúrate de que esta sea la ruta correcta donde tienes guardado tu interceptor
 import { authInterceptor } from './interceptors/auth.interceptor';
 
-// Fíjate si 'provideBrowserGlobalErrorListeners' realmente existe o es una función custom de tu equipo. 
-// Si te marca error aquí, es porque no pertenece a @angular/core y deberías importarlo de su archivo correspondiente.
-import { provideBrowserGlobalErrorListeners } from '@angular/core'; 
+// 🇦🇷 IMPORTANTE: Importar y registrar los datos regionales de Argentina
+import localeEsAr from '@angular/common/locales/es-AR';
+import { registerLocaleData } from '@angular/common';
+
+// Ejecutamos el registro antes de declarar la configuración
+registerLocaleData(localeEsAr, 'es-AR');
 
 export const appConfig: ApplicationConfig = {
   providers: [
     // 1. Optimización de renderizado
     provideZoneChangeDetection({ eventCoalescing: true }),
     
-    // 2. Rutas y Comunicación HTTP
+    // 2. Rutas y Comunicación HTTP (con tu Interceptor de tokens)
     provideRouter(routes),
     provideHttpClient(
       withInterceptors([authInterceptor])
@@ -35,13 +36,7 @@ export const appConfig: ApplicationConfig = {
       preventDuplicates: true,
     }),
 
-    // 5. Localización
-    { provide: LOCALE_ID, useValue: 'es-AR' },
-
-    // 6. Escuchador de errores globales
-    provideBrowserGlobalErrorListeners(),
-
-    // 🚀 LE AVISAMOS A ANGULAR QUE TRABAJE EN ESPAÑOL DE ARGENTINA:
+    // 5. Localización: Le avisamos a Angular que trabaje en Español de Argentina
     { provide: LOCALE_ID, useValue: 'es-AR' }
   ]
 };
