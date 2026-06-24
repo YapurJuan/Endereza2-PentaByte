@@ -94,7 +94,7 @@ export class AdministrarSecretarios implements OnInit {
         const yaEsSecretario = res.roles && res.roles.some((rol: any) => rol.nombre === 'ROL_SECRETARIO' || rol === 'ROL_SECRETARIO');
 
         if (yaEsSecretario) {
-          this.toastr.warning('El DNI ingresado ya pertenece a un secretario activo.', 'Usuario Duplicado');
+          this.toastr.warning('El DNI ingresado ya pertenece a un secretario activo.', 'Secretario Duplicado');
           this.resetearFormulario(); // Limpiamos la búsqueda y evitamos que siga
           return; 
         }
