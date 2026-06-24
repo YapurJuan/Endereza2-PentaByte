@@ -71,6 +71,7 @@ public class SecurityConfig {
                         // Endpoint secretario / admin para ver reservas de otros
                         .requestMatchers(HttpMethod.GET, "/api/reservas/listaReservas/**").hasAnyAuthority("ROL_SECRETARIO", "ROL_ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/pagos/reserva/**").hasAnyAuthority("ROL_SECRETARIO", "ROL_ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/reservas/asistencia", "/api/reservas/asistencia/**").permitAll()
                         
                         // 🔓 EL WEBHOOK SIEMPRE ABIERTO (Para que Mercado Pago pueda entrar)
                         .requestMatchers("/api/pagos/webhook").permitAll()
@@ -84,7 +85,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/pagos/**").authenticated()
                         // Aseguramos que tanto /api/salas como /api/salas/ sub-rutas funcionen
                         .requestMatchers(HttpMethod.GET, "/api/salas", "/api/salas/**").authenticated()
-
+            
                         // Todo lo demás requiere Token
                         .anyRequest().authenticated()
                 )
