@@ -58,6 +58,12 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
     long countByTurnoId(Long idTurno);
 
     boolean existsByTurnoIdAndActivoTrue(long idTurno);
+
+    Optional<Reserva> findFirstByClienteIdAndActivoTrueAndTurno_FechaHoraBetween(
+        Long clienteId, 
+        LocalDateTime inicioVentana, 
+        LocalDateTime finVentana
+    );
     
 
 }

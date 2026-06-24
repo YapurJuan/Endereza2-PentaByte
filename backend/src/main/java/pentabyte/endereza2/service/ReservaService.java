@@ -290,7 +290,7 @@ public class ReservaService {
         dto.setActivo(reserva.isActivo());
 
         if (reserva.getEstadoPago() == EstadoPago.PAGO) {
-            dto.setQrData("END2-RESERVA-" + reserva.getId());
+            dto.setQrData(dni + "-" + reserva.getId());
         } else {
             dto.setQrData(null);
         }
@@ -301,14 +301,13 @@ public class ReservaService {
     // =================================================================================
     // 4. CANCELACIONES Y LISTA DE ESPERA (De tu compañero)
     // =================================================================================
-    @Transactional
+     @Transactional
     public GenericResponseDTO cancelarReserva(CancelacionRequestDTO request, String dni) {
         Cliente cliente = clienteRepository.findByPersonaDni(dni)
                 .orElseThrow(() -> new RuntimeException("Cliente no encontrado"));
 
         Reserva reserva = reservaRepository.findById(request.getIdTarget())
                 .orElseThrow(() -> new RuntimeException("Reserva no encontrada")); 
-
 
         boolean estaPago = EstadoPago.PAGO == reserva.getEstadoPago();
         darDeBajaReserva(cliente, reserva);
@@ -323,38 +322,42 @@ public class ReservaService {
         cancelacion.setReserva(reserva);
         cancelacion.setUtilizada(false);
 
-        boolean esCredito = request.getTipoCompensacion() == TipoReembolso.CREDITO;
+        // Solo es crédito si lo pidió Y además había pagado
+        boolean esCredito = request.getTipoCompensacion() == TipoReembolso.CREDITO && estaPago;
         cancelacion.setCredito(esCredito);
 
         TipoReembolso tipo = request.getTipoCompensacion();
         String mensajeRespuesta = "";
 
-        if (conAnticipacion && estaPago) {
-            Reembolso reembolso = new Reembolso();
-            reembolso.setReserva(reserva);
-            reembolso.setUtilizado(false);
+        if (conAnticipacion) {
+            // SOLO creamos el reembolso si la reserva estaba pagada previamente
+            if (estaPago) {
+                Reembolso reembolso = new Reembolso();
+                reembolso.setReserva(reserva);
+                reembolso.setUtilizado(false);
 
-            if (TipoReembolso.CREDITO == tipo) {
-                reembolso.setTipoReembolso(TipoReembolso.CREDITO);
-                mensajeRespuesta = "Cancelación registrada con éxito. Se te ha otorgado un Crédito disponible para la misma actividad.";
-            } else if (TipoReembolso.DINERO == tipo) {
-                reembolso.setTipoReembolso(TipoReembolso.DINERO);
-                mensajeRespuesta = "Cancelación registrada con éxito. Tu solicitud de reembolso monetario quedó pendiente de aprobación.";
-                this.emailService.notificarReembolsoDineroReserva(reserva);
+                if (TipoReembolso.CREDITO == tipo) {
+                    reembolso.setTipoReembolso(TipoReembolso.CREDITO);
+                    mensajeRespuesta = "Cancelación registrada con éxito. Se te ha otorgado un Crédito disponible para la misma actividad.";
+                } else if (TipoReembolso.DINERO == tipo) {
+                    reembolso.setTipoReembolso(TipoReembolso.DINERO);
+                    mensajeRespuesta = "Cancelación registrada con éxito. Tu solicitud de reembolso monetario quedó pendiente de aprobación.";
+                    this.emailService.notificarReembolsoDineroReserva(reserva);
+                } 
+                reembolsoRepository.save(reembolso);
             } else {
-                reembolso.setTipoReembolso(TipoReembolso.SIN_REEMBOLSO);
-                mensajeRespuesta = "Cancelación registrada con éxito. No se otorgará ninguna devolución monetaria";
+                // Si canceló a tiempo pero no había pagado, no hay reembolso
+                mensajeRespuesta = "Cancelación registrada con éxito. Al no registrar pagos previos, no se generan reembolsos.";
             }
-            reembolsoRepository.save(reembolso);
 
-        } else {
+        } else { 
             long totalCancelaciones = cancelacionRepository.countByClienteId(cliente.getId());
 
             if (totalCancelaciones % 3 == 2) {
                 Penalizacion penalizacion = new Penalizacion();
                 penalizacion.setCliente(cliente);
                 penalizacion.setFechaInicio(LocalDateTime.now());
-                penalizacion.setActivo(true); // <-- Agregado por si acaso
+                penalizacion.setActivo(true);
                 penalizacionRepository.save(penalizacion);
                 mensajeRespuesta = "Cancelación registrada fuera de término. Se ha generado una penalización por acumulación de 3 cancelaciones.";
             } else {
@@ -365,6 +368,8 @@ public class ReservaService {
         cancelacionRepository.save(cancelacion);
         return GenericResponseDTO.success(mensajeRespuesta);
     }
+
+
 
     private void darDeBajaReserva(Cliente cliente, Reserva reserva) {
         reserva.setActivo(false);
@@ -480,8 +485,79 @@ public class ReservaService {
                     dto.setActivo(reserva.isActivo());
                     dto.setAsistio(reserva.getAsistencia());
                     dto.setIdSuscripcion(reserva.getSuscripcion() != null ? reserva.getSuscripcion().getId() : null);               }
+                    dto.setCancelada(cancelacionRepository.existsByReservaId(reserva.getId()));
+                
             }
             return dto;
         }).collect(Collectors.toList());
     }
+
+    // =================================================================================
+    // 5. REGISTRO DE ASISTENCIA  (Suscripciones y turnos individuales)
+    // =================================================================================
+    @Transactional
+    public GenericResponseDTO registrarAsistencia(String dni, Long reservaId) {
+    // 1. Validar Cliente
+    Optional<Cliente> clienteOpt = clienteRepository.findByPersonaDni(dni);
+    
+    if (clienteOpt.isEmpty()) {
+        return GenericResponseDTO.error("El cliente no existe");
+    }
+    
+    Cliente cliente = clienteOpt.get();
+    LocalDateTime ahora = LocalDateTime.now();
+    Reserva reserva = null;
+
+    // 2. Buscar la Reserva (Dinámica o Estática)
+    if (reservaId != null) {
+        reserva = reservaRepository.findById(reservaId).orElse(null);
+    } else {
+        reserva = reservaRepository.findFirstByClienteIdAndActivoTrueAndTurno_FechaHoraBetween(
+                cliente.getId(), ahora.minusMinutes(30), ahora.plusMinutes(30)
+        ).orElse(null);
+    }
+
+    // 3. Validaciones iniciales
+    if (reserva == null) {
+        return GenericResponseDTO.error("Error: No se encontró una reserva activa para este turno.");
+    }
+    
+    // Validar que la reserva pertenezca al cliente
+    if (!reserva.getCliente().getId().equals(cliente.getId())) {
+        return GenericResponseDTO.error("Error: Esta reserva no corresponde al DNI escaneado.");
+    }
+
+    //Control estricto de horario (+/- 30 min) 👇
+    LocalDateTime inicioClase = reserva.getTurno().getFechaHora();
+    if (ahora.isBefore(inicioClase.minusMinutes(30)) || ahora.isAfter(inicioClase.plusMinutes(30))) {
+        return GenericResponseDTO.error("Error: El turno de esta reserva no corresponde al horario actual.");
+    }
+
+    // Validar si la asistencia ya fue registrada
+    if (reserva.getAsistencia()) { 
+        return GenericResponseDTO.error("Atención: La asistencia para este turno ya fue registrada previamente.");
+    }
+
+    // 4. Validar Pago / Periodo de Gracia
+    if (reserva.getEstadoPago() != EstadoPago.PAGO) {
+        boolean esSuscripcion = reserva.getSuscripcion() != null;
+        int diaDelMes = ahora.getDayOfMonth();
+
+        if (esSuscripcion && diaDelMes <= 10) {
+            // Se permite igual, marcamos asistencia
+            reserva.setAsistencia(true);
+            reservaRepository.saveAndFlush(reserva);
+            return GenericResponseDTO.success("Asistencia registrada (Aviso: Pago pendiente - Periodo de gracia)");
+        } else {
+            return GenericResponseDTO.error("No se puede registrar: El cliente tiene el pago pendiente.");
+        }
+    }
+
+    // 5. Registro Exitoso
+    System.out.println("🚨 Registrando asistencia para ID: " + reserva.getId());
+    reserva.setAsistencia(true);
+    reservaRepository.saveAndFlush(reserva);
+    
+    return GenericResponseDTO.success("Se registró la asistencia correctamente.");
+}
 }

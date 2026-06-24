@@ -90,4 +90,23 @@ public class ReseñaController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(respuesta);    
         }
     }
+    @DeleteMapping("/eliminarReseña/{idReseña}")
+    public ResponseEntity<?> eliminarReseña(@PathVariable Long idReseña) { // 👈 Agregado el <?> y Long con mayúscula
+        try {
+            reseñaService.eliminarReseña(idReseña);
+            
+            // Armamos el JSON de respuesta exitosa para el front
+            Map<String, String> respuestaExito = new HashMap<>();
+            respuestaExito.put("exito", "Reseña eliminada correctamente");
+            
+            return ResponseEntity.status(HttpStatus.OK).body(respuestaExito); // 👈 Agregado el .body()
+        } 
+        catch (Exception e) {
+            Map<String, String> respuestaError = new HashMap<>();
+            respuestaError.put("Error", "No se pudo eliminar la reseña");
+            respuestaError.put("Detalle", e.getMessage());
+            
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(respuestaError);
+        }    
+    }
 }

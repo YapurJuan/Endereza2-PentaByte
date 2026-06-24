@@ -86,3 +86,28 @@
     </div>
   </div>
 </div>
+
+<div class="modal-overlay" *ngIf="modalConfirmacionVisible">
+  <div class="modal-content" style="max-width: 400px; text-align: center; padding: 2rem;">
+    
+    <i class="fas fa-exclamation-triangle text-4xl text-red-800 mb-4"></i>
+    
+    <h3 class="text-xl font-bold text-gray-800 mb-2">¿Eliminar opinión?</h3>
+    
+    <p class="text-gray-600 mb-6 leading-relaxed">
+      Estás a punto de borrar tu reseña de la actividad <br>
+      <strong class="text-gray-900">"{{ resenaParaEliminar?.actividad }}"</strong>. <br>
+      Esta acción no se puede deshacer.
+    </p>
+    
+    <div class="modal-acciones" style="justify-content: center; gap: 1rem;">
+      <button class="btn btn-detalle" (click)="cancelarEliminacion()">
+        Cancelar
+      </button>
+      <button class="btn btn-resena" (click)="ejecutarEliminar()">
+        Sí, eliminar
+      </button>
+    </div>
+    
+  </div>
+</div>

@@ -1,0 +1,96 @@
+<div class="max-w-[650px] mx-auto my-4 md:my-10 p-5 md:p-9 bg-white border border-gray-200 rounded-lg md:rounded-xl shadow-lg">
+  
+  <h2 class="text-2xl md:text-[28px] text-[#e30613] text-center mb-6 pb-2.5 border-b-2 border-[#e30613]">
+    Editar Mis Datos
+  </h2>
+
+  <form #perfilForm="ngForm" (ngSubmit)="onSubmit(perfilForm)">
+    
+    <fieldset class="border border-gray-200 rounded-md mb-6 p-4">
+      <legend class="font-bold text-gray-900 px-2">Datos Personales</legend>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label for="nombreInput" class="block text-sm font-medium text-gray-700 mb-1">Nombre</label>
+          <input id="nombreInput" type="text" [(ngModel)]="perfil.persona.nombre" name="nombre" #nombreCtrl="ngModel" required
+                 class="w-full p-3 border rounded-md bg-gray-50 text-gray-800 focus:outline-none focus:ring-2 border-gray-400 focus:border-[#e30613] focus:ring-[#e30613]/70">
+          <div *ngIf="nombreCtrl.invalid && (nombreCtrl.dirty || nombreCtrl.touched)" class="text-red-500 text-xs mt-1">
+            * El nombre es obligatorio.
+          </div>
+        </div>
+
+        <div>
+          <label for="apellidoInput" class="block text-sm font-medium text-gray-700 mb-1">Apellido</label>
+          <input id="apellidoInput" type="text" [(ngModel)]="perfil.persona.apellido" name="apellido" #apellidoCtrl="ngModel" required
+                 class="w-full p-3 border rounded-md bg-gray-50 text-gray-800 focus:outline-none focus:ring-2 border-gray-400 focus:border-[#e30613] focus:ring-[#e30613]/70">
+          <div *ngIf="apellidoCtrl.invalid && (apellidoCtrl.dirty || apellidoCtrl.touched)" class="text-red-500 text-xs mt-1">
+            * El apellido es obligatorio.
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-400 mb-1">DNI (No modificable)</label>
+          <input type="text" [value]="perfil.persona.dni" disabled
+                 class="w-full p-3 border rounded-md bg-gray-200 text-gray-500 cursor-not-allowed border-gray-300 outline-none">
+        </div>
+        
+        <div>
+          <label for="emailInput" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+          <input id="emailInput" type="email" [(ngModel)]="perfil.persona.email" name="email" #emailCtrl="ngModel" required pattern="^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,4}$"
+                 class="w-full p-3 border rounded-md bg-gray-50 text-gray-800 focus:outline-none focus:ring-2 border-gray-400 focus:border-[#e30613] focus:ring-[#e30613]/70">
+          <div *ngIf="emailCtrl.invalid && (emailCtrl.dirty || emailCtrl.touched)" class="text-red-500 text-xs mt-1">
+            <span *ngIf="emailCtrl.errors?.['required']">* El email es obligatorio.</span>
+            <span *ngIf="emailCtrl.errors?.['pattern']">* Formato de email inválido.</span>
+          </div>
+        </div>
+
+        <div>
+          <label for="telefonoInput" class="block text-sm font-medium text-gray-700 mb-1">Teléfono</label>
+          <input id="telefonoInput" type="text" [(ngModel)]="perfil.persona.telefono" name="telefono" placeholder="Ej: 221555555"
+                 class="w-full p-3 border border-gray-400 rounded-md bg-gray-50 text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#e30613]/70">
+        </div>
+
+        <div *ngIf="esCliente">
+          <label for="fechaNacimientoInput" class="block text-sm font-medium text-gray-700 mb-1">Fecha de Nacimiento</label>
+          <input id="fechaNacimientoInput" type="date" [(ngModel)]="perfil.fechaNacimiento" name="fechaNacimiento" #fechaCtrl="ngModel" required [max]="fechaMaxima"
+                 class="w-full p-3 border rounded-md bg-gray-50 text-gray-800 focus:outline-none focus:ring-2 border-gray-400 focus:border-[#e30613] focus:ring-[#e30613]/70">
+          <div *ngIf="fechaCtrl.invalid && (fechaCtrl.dirty || fechaCtrl.touched)" class="text-red-500 text-xs mt-1">
+            <span *ngIf="fechaCtrl.errors?.['required']">* La fecha es obligatoria.</span>
+            <span *ngIf="fechaCtrl.errors?.['max'] || fechaCtrl.errors?.['menorDeEdad']">* Debes tener al menos 15 años.</span>
+          </div>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset *ngIf="esCliente" class="border border-gray-200 rounded-md mb-6 p-4">
+      <legend class="font-bold text-gray-900 px-2">Información Médica</legend>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label for="obraSocialInput" class="block text-sm font-medium text-gray-700 mb-1">Obra Social (opcional)</label>
+          <input id="obraSocialInput" type="text" [(ngModel)]="perfil.obraSocial" name="obraSocial" placeholder="Ej: IOMA"
+                 class="w-full p-3 border border-gray-400 rounded-md bg-gray-50 text-gray-800 focus:outline-none focus:border-[#e30613] focus:ring-2 focus:ring-[#e30613]/70">
+        </div>
+        
+        <div>
+          <label for="historialInput" class="block text-sm font-medium text-gray-700 mb-1">Breve historial clínico (opcional)</label>
+          <input id="historialInput" type="text" [(ngModel)]="perfil.historialClinico" name="historialClinico" placeholder="Ej: lesión en espalda baja"
+                 class="w-full p-3 border border-gray-400 rounded-md bg-gray-50 text-gray-800 focus:outline-none focus:border-[#e30613] focus:ring-2 focus:ring-[#e30613]/70">
+        </div>
+      </div>
+    </fieldset>
+
+    <div class="flex gap-4">
+      <button type="button" routerLink="/perfil" class="w-1/3 border border-gray-400 text-gray-700 p-3.5 rounded-md font-bold hover:bg-gray-100 text-center cursor-pointer">
+        Cancelar
+      </button>
+      <button type="submit" 
+              [disabled]="perfilForm.invalid" 
+              class="w-2/3 bg-[#e30613] text-white p-3.5 rounded-md font-bold hover:bg-[#b3050f] hover:shadow-lg transition-colors cursor-pointer
+                      disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed disabled:shadow-none">
+        Guardar Cambios
+      </button>
+    </div>
+
+  </form>
+</div>

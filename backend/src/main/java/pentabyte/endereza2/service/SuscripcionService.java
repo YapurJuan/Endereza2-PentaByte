@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import pentabyte.endereza2.dto.CancelacionRequestDTO;
 import pentabyte.endereza2.dto.ConfirmarSuscripcionDTO;
+import pentabyte.endereza2.dto.GenericResponseDTO;
 import pentabyte.endereza2.dto.SuscripcionDraftDTO;
 import pentabyte.endereza2.dto.TurnoDosDTO;
 import pentabyte.endereza2.dto.SubsDetalles;
@@ -403,5 +404,76 @@ public class SuscripcionService {
         respuesta.put("suscripcionId", suscripcionId);
         
         return respuesta;
+    }
+
+    // =================================================================================
+    // 5. REGISTRO DE ASISTENCIA(Suscripciones y Turnos individuales)
+    // =================================================================================
+    @Transactional
+    public GenericResponseDTO registrarAsistencia(String dni, Long reservaId) {
+        // 1. Validar que el cliente exista (Aplica para todos los escenarios)
+        Optional<Cliente> clienteOpt = clienteRepository.findByPersonaDni(dni);
+        if (clienteOpt.isEmpty()) {
+            return GenericResponseDTO.error("El cliente no posee un turno para una actividad en el horario actual");
+        }
+        Cliente cliente = clienteOpt.get();
+
+        LocalDateTime ahora = LocalDateTime.now();
+        Reserva reserva = null;
+
+        // 2. Buscar la reserva dependiendo de los datos que llegaron
+        if (reservaId != null) {
+            // CASO A: QR Dinamico (Viene con ID de reserva)
+            Optional<Reserva> reservaOpt = reservaRepository.findById(reservaId);
+            
+            if (reservaOpt.isPresent() && reservaOpt.get().isActivo()) {
+                Reserva resTemp = reservaOpt.get();
+                // Validamos que el DNI del QR coincida con el dueño y que esté en horario
+                if (resTemp.getCliente().getId().equals(cliente.getId())) {
+                    LocalDateTime inicioClase = resTemp.getTurno().getFechaHora();
+                    if (ahora.isAfter(inicioClase.minusMinutes(30)) && ahora.isBefore(inicioClase.plusMinutes(30))) {
+                        reserva = resTemp;
+                    }
+                }
+            }
+        } else {
+            // CASO B: QR Estático de Suscripción (Solo viene el DNI, reservaId es null)
+            // Buscamos automáticamente si tiene alguna reserva para este momento
+            Optional<Reserva> reservaActualOpt = reservaRepository
+                .findFirstByClienteIdAndActivoTrueAndTurno_FechaHoraBetween(
+                    cliente.getId(), 
+                    ahora.minusMinutes(30), 
+                    ahora.plusMinutes(30)
+                );
+            if (reservaActualOpt.isPresent()) {
+                reserva = reservaActualOpt.get();
+            }
+        }
+
+        // 3. ESCENARIO 3 (Criterio de Aceptación): No se encontró turno válido
+        if (reserva == null) {
+            return GenericResponseDTO.error("El cliente no posee un turno para una actividad en el horario actual");
+        }
+
+        // 4. ESCENARIO 2 (Criterio de Aceptación): Validación de pago y período de gracia
+        if (reserva.getEstadoPago() != EstadoPago.PAGO) {
+            boolean esReservaDeSuscripcion = reserva.getSuscripcion() != null;
+            int diaDelMes = ahora.getDayOfMonth();
+
+            // Período de gracia del 1 al 10 exclusivo para suscripciones
+            if (esReservaDeSuscripcion && diaDelMes <= 10) {
+                reserva.setAsistencia(true);
+                reservaRepository.save(reserva);
+                return GenericResponseDTO.success("Se registró la asistencia. (Aviso: El cliente tiene el pago pendiente del mes en curso)");
+            }
+            
+            return GenericResponseDTO.error("Pago pendiente, no se registró la asistencia");
+        }
+
+        // 5. ESCENARIO 1 (Criterio de Aceptación): Registro exitoso
+        reserva.setAsistencia(true);
+        reservaRepository.save(reserva);
+        
+        return GenericResponseDTO.success("Se registró la asistencia");
     }
 }
