@@ -53,9 +53,15 @@ public class PersonaController {
     }
     
     @PutMapping("/modificarDatos/{id}")
-    public ResponseEntity<PersonaDTO> modificarPersona(@PathVariable Long id,@RequestBody PersonaDTO persona){
-    	Persona actualizada = this.personaService.modificarPersona(id, persona);
-    	return new ResponseEntity<>(PersonaDTO.fromEntity(actualizada), HttpStatus.OK);
+    public ResponseEntity<?> modificarPersona(@PathVariable Long id,@RequestBody PersonaDTO persona){
+    	try {
+    		Persona actualizada = this.personaService.modificarPersona(id, persona);
+    		return new ResponseEntity<>(PersonaDTO.fromEntity(actualizada), HttpStatus.OK);
+    	} catch (Exception e) {
+    		return ResponseEntity
+                    .status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of("error", e.getMessage()));
+    	}
     }
     
     @PutMapping("/modificarPassword/{dni}")
@@ -71,7 +77,7 @@ public class PersonaController {
             // ✨ CLAVE: Devolvemos un estado BAD_REQUEST (400) con el mensaje exacto de la excepción
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)
-                    .body(java.util.Map.of("error", e.getMessage()));
+                    .body(Map.of("error", e.getMessage()));
         }
     }
     
@@ -96,7 +102,7 @@ public class PersonaController {
         try {
             this.personaService.generarTokenRecuperacion(request.getEmail());
             // Por seguridad, devolvemos un mensaje genérico de éxito
-            return ResponseEntity.ok(Map.of("mensaje", "Si el correo existe, se ha enviado el enlace de recuperación."));
+            return ResponseEntity.ok(Map.of("mensaje", "Se ha enviado el enlace de recuperación al email ingresado."));
         } catch (Exception e) {
             // Excepción si el mail no existe o hay problemas de BD
             return ResponseEntity

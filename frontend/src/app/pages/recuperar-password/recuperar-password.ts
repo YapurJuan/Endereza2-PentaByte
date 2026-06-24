@@ -66,7 +66,7 @@ export class RecuperarPassword implements OnInit {
     // Le pegamos al backend enviándole directamente el DTO con el token interno
     this.personaService.recuperarPassword(this.datosRecuperacion).subscribe({
       next: () => {
-        this.toastr.success('La contraseña ha sido restablecida con éxito.', '¡Blanqueo Exitoso!');
+        this.toastr.success('La contraseña ha sido restablecida con éxito.', '¡Recuperación Exitosa!');
         this.volver();
       },
       error: (err) => {

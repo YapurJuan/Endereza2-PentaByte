@@ -27,8 +27,8 @@ export class SolicitarRecuperacion {
 
     this.personaService.solicitarRecuperacion(this.emailInput).subscribe({
       next: (res) => {
-        const mensajeExito = res.mensaje || 'Si el correo existe, se ha enviado el enlace de recuperación.';
-        this.toastr.success(mensajeExito, 'Correo Despachado');
+        const mensajeExito = res.mensaje || 'Se ha enviado el enlace de recuperación al email ingresado.';
+        this.toastr.success(mensajeExito, 'Correo Enviado');
         this.alEnviarExitoso.emit(); // Le avisa al login que cierre la vista
       },
       error: (err) => {

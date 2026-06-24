@@ -129,12 +129,25 @@ export class ModificarDatos implements OnInit {
   }
 
   manejarErroresBackend(err: any) {
-    console.error(err);
-    const mensaje = err.error?.error ? err.error.error.toLowerCase() : JSON.stringify(err.error).toLowerCase();
-    if (mensaje.includes('email') || mensaje.includes('registrado')) {
-      this.toastr.error('El correo electrónico ya se encuentra en uso.', 'Email Duplicado');
-    } else {
-      this.toastr.error(err.error?.error || 'Ocurrió un error inesperado.', 'Error');
+    console.error('Error completo del backend:', err); // Clave mirar la consola (F12) para ver qué llegó
+
+    let errorAMostrar = 'Ocurrió un error inesperado al procesar la solicitud.';
+
+    // 1. Si el backend devolvió el mapa estructurado { "error": "mensaje" }
+    if (err.error && typeof err.error === 'object' && err.error.error) {
+      errorAMostrar = err.error.error;
+    } 
+    // 2. Si el backend devolvió un texto plano o un JSON sin parsear
+    else if (err.error && typeof err.error === 'string') {
+      try {
+        const parsed = JSON.parse(err.error);
+        errorAMostrar = parsed.error || err.error;
+      } catch (e) {
+        errorAMostrar = err.error; // Si no es JSON, es el texto limpio
+      }
     }
+
+    // 3. Lo mostramos en pantalla sin "Http failure" molestos
+    this.toastr.error(errorAMostrar, 'Error');
   }
 }
