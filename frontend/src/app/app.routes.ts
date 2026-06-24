@@ -17,6 +17,7 @@ import { TurnoFormComponent } from './components/turno-form/turno-form';
 import { AdministrarTurnos } from './components/administrar-turnos/administrar-turnos';
 import { ModificarDatos } from './components/modificar-datos/modificar-datos';
 import { MiPerfil } from './pages/mi-perfil/mi-perfil';
+import { VerResenasComponent } from './pages/ver-resenas/ver-resenas';
 
 // Guards integrados de tu rama de pruebas
 import { loginGuard } from './guards/login-guard';
@@ -58,7 +59,8 @@ export const routes: Routes = [
       { path: 'administrar-actividad', component: AdministrarActividad }, 
       { path: 'registrar-secretario', component: HomeComponent },  
       { path: 'registrar-encargado', component: HomeComponent },   
-      { path: 'estadisticas', component: HomeComponent }      
+      { path: 'estadisticas', component: HomeComponent },
+      { path: 'ver-resenas', component: VerResenasComponent}      
     ]
   },
   

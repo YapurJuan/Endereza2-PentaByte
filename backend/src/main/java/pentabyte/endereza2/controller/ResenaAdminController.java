@@ -11,28 +11,28 @@ import org.springframework.web.bind.annotation.RestController;
 
 import lombok.RequiredArgsConstructor;
 import pentabyte.endereza2.dto.DetalleValoracionDTO;
-import pentabyte.endereza2.dto.ResumenActividadDTO;
+import pentabyte.endereza2.dto.ResumenTurnoDTO;
 import pentabyte.endereza2.service.ResenaAdminService;
 
 @RestController
-@RequestMapping("/admin/resenas") // Ajustá la ruta base según tu proyecto
+@RequestMapping("api/admin/resenas") // Ajustá la ruta base según tu proyecto
 @RequiredArgsConstructor
 public class ResenaAdminController {
 
     private final ResenaAdminService resenaAdminService;
 
     // Protegemos el endpoint para que solo personal autorizado lo vea
-    @PreAuthorize("hasAnyRole('ADMIN', 'SECRETARIO')") 
+    @PreAuthorize("hasAnyAuthority('ROL_ADMIN', 'ROL_SECRETARIO')") 
     @GetMapping("/resumen")
-    public ResponseEntity<List<ResumenActividadDTO>> obtenerResumenGeneral() {
-        List<ResumenActividadDTO> resumen = resenaAdminService.obtenerResumenGeneral();
+    public ResponseEntity<List<ResumenTurnoDTO>> obtenerResumenGeneral() {
+        List<ResumenTurnoDTO> resumen = resenaAdminService.obtenerResumenGeneral();
         return ResponseEntity.ok(resumen);
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN', 'SECRETARIO')")
-    @GetMapping("/actividad/{id}")
-    public ResponseEntity<DetalleValoracionDTO> obtenerDetalleActividad(@PathVariable Long id) {
-        DetalleValoracionDTO detalle = resenaAdminService.obtenerDetallePorActividad(id);
+    @PreAuthorize("hasAnyAuthority('ROL_ADMIN', 'ROL_SECRETARIO')")
+    @GetMapping("/turno/{id}")
+    public ResponseEntity<DetalleValoracionDTO> obtenerDetalleTurno(@PathVariable Long id) {
+        DetalleValoracionDTO detalle = resenaAdminService.obtenerDetallePorTurno(id);
         return ResponseEntity.ok(detalle);
     }
 }
