@@ -11,6 +11,7 @@ import { ReservaClienteComponent } from './pages/reserva-cliente/reserva-cliente
 import { HistorialReservasComponent } from './pages/historial-reservas/historial-reservas';
 import { CrearActividad } from './pages/crear-actividad/crear-actividad';
 import { RegistrarPagosReservas } from './pages/registrar-pagos-reservas/registrar-pagos-reservas';
+import { RegistroAsistencia} from './pages/registro-asistencia/registro-asistencia';
 import { Component } from '@angular/core';
 import { RealizarPackReservas } from './pages/realizar-pack-reservas/realizar-pack-reservas';
 import { TurnoFormComponent } from './components/turno-form/turno-form';
@@ -40,6 +41,7 @@ export const routes: Routes = [
   { path: 'reservar', component: ReservaClienteComponent, canActivate: [authGuard] },
   { path: 'historial-reservas', component: HistorialReservasComponent, canActivate: [authGuard] },
   { path: 'registrar-pagos', component: RegistrarPagosReservas, canActivate: [authGuard] },
+  { path: 'registro-asistencia', component: RegistroAsistencia, canActivate: [authGuard] },
   { path: 'reservar-pack', component: RealizarPackReservas, canActivate: [authGuard] },
   
 
@@ -58,7 +60,8 @@ export const routes: Routes = [
       { path: 'administrar-actividad', component: AdministrarActividad }, 
       { path: 'registrar-secretario', component: HomeComponent },  
       { path: 'registrar-encargado', component: HomeComponent },   
-      { path: 'estadisticas', component: HomeComponent }      
+      { path: 'estadisticas', component: HomeComponent },
+      { path: 'registrar-asistencia', component: HomeComponent},
     ]
   },
   

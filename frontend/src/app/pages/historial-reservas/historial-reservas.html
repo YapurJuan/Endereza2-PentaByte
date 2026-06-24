@@ -1,8 +1,5 @@
 <div class="historial-container">
 
-  <!-- ========================================================= -->
-  <!-- ENCABEZADO DE PESTAÑAS (TABS)                             -->
-  <!-- ========================================================= -->
   <div class="tabs-header">
     <button 
       class="tab-btn" 
@@ -18,12 +15,8 @@
     </button>
   </div>
 
-  <!-- ========================================================= -->
-  <!-- VISTA 1: RESERVAS INDIVIDUALES                            -->
-  <!-- ========================================================= -->
   <div *ngIf="vistaActual === 'reservas'">
     
-    <!-- Filtros Desplegables -->
     <div class="contenedor-filtros-desplegable">
       <button class="btn-toggle-filtros" (click)="toggleFiltros()">
         <span><i class="icono-filtro"></i> Filtrar y Ordenar</span>
@@ -56,11 +49,9 @@
       </div>
     </div>
 
-    <!-- Estados de Carga y Error -->
     <div *ngIf="cargando" class="estado-mensaje">Cargando tus reservas...</div>
     <div *ngIf="errorMensaje" class="estado-mensaje error">{{ errorMensaje }}</div>
 
-    <!-- Grilla de Reservas -->
     <div class="grid-reservas" *ngIf="!cargando && !errorMensaje">
       
       <div *ngIf="reservasFiltradas.length === 0" class="estado-mensaje nulo">
@@ -88,7 +79,6 @@
         <div class="tarjeta-acciones">
           <button class="btn btn-detalle" (click)="abrirModalDetalle(reserva.id)">Ver Detalle</button>
           
-          <!-- Botón de pago agregado directamente en la tarjeta -->
           <button 
             class="btn btn-pagar" 
             *ngIf="reserva.activo && !reserva.cancelada && reserva.estadoPago !== 'PAGO' && reserva.estadoPago !== 'PAGADO'" 
@@ -107,16 +97,11 @@
     </div>
   </div>
 
-  <!-- ========================================================= -->
-  <!-- VISTA 2: ABONOS MENSUALES (SUSCRIPCIONES)                 -->
-  <!-- ========================================================= -->
   <div *ngIf="vistaActual === 'suscripciones'">
     
-    <!-- Estados de Carga y Error -->
     <div *ngIf="cargandoSubs" class="estado-mensaje">Cargando tus abonos mensuales...</div>
     <div *ngIf="errorSubs" class="estado-mensaje error">{{ errorSubs }}</div>
 
-    <!-- Grilla de Abonos -->
     <div class="grid-reservas" *ngIf="!cargandoSubs && !errorSubs">
       
       <div *ngIf="misSuscripciones.length === 0" class="estado-mensaje nulo">
@@ -168,11 +153,6 @@
 
 </div>
 
-<!-- ========================================================= -->
-<!-- MODALES DE RESERVAS INDIVIDUALES                          -->
-<!-- ========================================================= -->
-
-<!-- Modal Detalle Reserva -->
 <div class="modal-overlay" *ngIf="reservaSeleccionada !== null">
   <div class="modal-content">
     <h3 class="modal-titulo titulo-detalle">Detalle de la Reserva</h3>
@@ -191,7 +171,7 @@
       <div class="qr-container" *ngIf="reservaSeleccionada.qrData">
          <p class="qr-titulo" style="text-align: center; font-weight: bold; margin-top: 15px;">Tu Código de Acceso QR</p>
          <div style="display: flex; justify-content: center; margin-top: 10px;">
-           <img [src]="reservaSeleccionada.qrData" alt="Código QR" class="qr-imagen" style="max-width: 200px; border-radius: 8px;">
+           <qrcode [qrdata]="reservaSeleccionada.qrData" [width]="200" [errorCorrectionLevel]="'M'"></qrcode>
          </div>
       </div>
       <div class="qr-advertencia" *ngIf="!reservaSeleccionada.qrData && (reservaSeleccionada.estadoPago === 'PAGO' || reservaSeleccionada.estadoPago === 'PAGADO')" style="text-align: center; color: #666; margin-top: 15px;">
@@ -206,7 +186,6 @@
   </div>
 </div>
 
-<!-- Modal Cancelación Reserva -->
 <div class="modal-overlay" *ngIf="reservaACancelar !== null">
   <div class="modal-content">
     <h3 class="modal-titulo">Cancelar Reserva</h3>
@@ -235,11 +214,6 @@
   </div> 
 </div>
 
-<!-- ========================================================= -->
-<!-- MODALES DE ABONOS MENSUALES                               -->
-<!-- ========================================================= -->
-
-<!-- Modal Detalle Suscripción -->
 <div class="modal-overlay" *ngIf="subSeleccionada !== null">
   <div class="modal-content">
     <h3 class="modal-titulo titulo-detalle">Detalle del Abono Mensual</h3>
@@ -278,7 +252,6 @@
   </div>
 </div>
 
-<!-- Modal Cancelación Suscripción -->
 <div class="modal-overlay" *ngIf="subACancelar !== null">
   <div class="modal-content">
     <h3 class="modal-titulo">Cancelar Abono Mensual</h3>
@@ -298,9 +271,6 @@
   </div> 
 </div>
 
-<!-- ========================================================= -->
-<!-- NOTIFICACIONES TOAST GLOBALES                             -->
-<!-- ========================================================= -->
 <div class="toast-container" *ngIf="toastVisible" [ngClass]="toastTipo" style="position: fixed; bottom: 20px; right: 20px; padding: 15px 25px; border-radius: 8px; color: white; z-index: 9999; box-shadow: 0 4px 6px rgba(0,0,0,0.1); display: flex; align-items: center; gap: 10px; transition: opacity 0.3s;"
      [style.backgroundColor]="toastTipo === 'success' ? '#10b981' : (toastTipo === 'error' ? '#ef4444' : '#3b82f6')">
   <span class="toast-icon" style="font-size: 1.2rem;">
