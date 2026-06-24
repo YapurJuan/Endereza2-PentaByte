@@ -1,5 +1,6 @@
 package pentabyte.endereza2.service;
 
+import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -78,10 +79,22 @@ public class PersonaService {
 		Persona persona = this.personaRepository.findByTokenRecuperacion(token)
 				.orElseThrow(() -> new RuntimeException("El enlace de recuperación es inválido o ya ha expirado."));
 		
+		if (persona.getFechaExpiracionToken() == null || persona.getFechaExpiracionToken().isBefore(java.time.LocalDateTime.now())) {
+			// Opcional: Limpiamos los campos en la BD si ya vino vencido para que no quede basura
+			persona.setTokenRecuperacion(null);
+			persona.setFechaExpiracionToken(null);
+			this.personaRepository.save(persona);
+			
+			throw new RuntimeException("El enlace de recuperación ha expirado. Por favor, solicite uno nuevo.");
+		}
+		
 		this.clienteService.validarPassword(passwordNueva);
 		String nuevaEncriptada = this.passwordEncoder.encode(passwordNueva);
 		persona.setPassword(nuevaEncriptada);
+		
 		persona.setTokenRecuperacion(null);
+		persona.setFechaExpiracionToken(null);
+		
 		return this.personaRepository.save(persona);
 	}
 	
@@ -93,9 +106,12 @@ public class PersonaService {
 
 	    // 2. Generamos un token único, aleatorio y seguro (Ej: "4f3b2a1c-8d7e-...")
 	    String token = UUID.randomUUID().toString();
-
+	    
+	    LocalDateTime tiempoLimite = LocalDateTime.now().plusMinutes(15);
+	    
 	    // 3. Lo guardamos en la columna de la persona
 	    persona.setTokenRecuperacion(token);
+	    persona.setFechaExpiracionToken(tiempoLimite);
 	    this.personaRepository.save(persona);
 
 	    this.emailService.enviarLinkRecuperacion(persona, token);
