@@ -9,6 +9,10 @@ import { SuscripcionService, SubsDetalles } from '../../services/suscripcion.ser
 import { AuthService } from '../../services/auth.service';
 import { jwtDecode } from 'jwt-decode';
 import { ResenaService,PublicarResenaDTO } from '../../services/reseña.service';
+
+// 👇 AQUÍ ESTÁ EL CAMBIO: Importación de la librería para generar el QR 👇
+import { QRCodeComponent } from 'angularx-qrcode'; 
+
 export interface ReservaListaDTO {
   id: number; 
   actividadNombre: string;
@@ -34,7 +38,8 @@ export interface ReservaDetalleDTO {
 @Component({
   selector: 'app-historial-reservas',
   standalone: true,
-  imports: [CommonModule, FormsModule], 
+  // 👇 AQUÍ ESTÁ EL CAMBIO: Se agrega QRCodeComponent a los imports 👇
+  imports: [CommonModule, FormsModule, QRCodeComponent], 
   templateUrl: './historial-reservas.html',
   styleUrls: ['./historial-reservas.css']
 })
@@ -57,7 +62,6 @@ export class HistorialReservasComponent implements OnInit {
   filtroTexto: string = '';
   filtroEstado: string = 'TODOS'; 
   filtroPago: string = 'TODOS';
-  // 👇 AQUÍ ESTÁ EL CAMBIO: El filtro inicia en VIGENTES por defecto 👇
   filtroCancelacion: string = 'VIGENTES';  
   ordenFecha: string = 'DESC';    
   filtrosVisibles: boolean = false;

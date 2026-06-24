@@ -343,17 +343,14 @@ public class ReservaService {
                     reembolso.setTipoReembolso(TipoReembolso.DINERO);
                     mensajeRespuesta = "Cancelación registrada con éxito. Tu solicitud de reembolso monetario quedó pendiente de aprobación.";
                     this.emailService.notificarReembolsoDineroReserva(reserva);
-                } else {
-                    reembolso.setTipoReembolso(TipoReembolso.SIN_REEMBOLSO);
-                    mensajeRespuesta = "Cancelación registrada con éxito. No se otorgará ninguna devolución monetaria.";
-                }
+                } 
                 reembolsoRepository.save(reembolso);
             } else {
                 // Si canceló a tiempo pero no había pagado, no hay reembolso
                 mensajeRespuesta = "Cancelación registrada con éxito. Al no registrar pagos previos, no se generan reembolsos.";
             }
 
-        } else { // 👈 CORRECCIÓN CRÍTICA: Cambiado de 'else if (conAnticipacion = false)' a 'else'
+        } else { 
             long totalCancelaciones = cancelacionRepository.countByClienteId(cliente.getId());
 
             if (totalCancelaciones % 3 == 2) {
@@ -530,7 +527,7 @@ public class ReservaService {
         return GenericResponseDTO.error("Error: Esta reserva no corresponde al DNI escaneado.");
     }
 
-    // 👇 NUEVA VALIDACIÓN: Control estricto de horario (+/- 30 min) 👇
+    //Control estricto de horario (+/- 30 min) 👇
     LocalDateTime inicioClase = reserva.getTurno().getFechaHora();
     if (ahora.isBefore(inicioClase.minusMinutes(30)) || ahora.isAfter(inicioClase.plusMinutes(30))) {
         return GenericResponseDTO.error("Error: El turno de esta reserva no corresponde al horario actual.");
