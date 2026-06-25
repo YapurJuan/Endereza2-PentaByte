@@ -28,6 +28,7 @@ import { adminGuard } from './guards/admin-guard';
 import { authCrearActividadGuard } from './guards/auth-crear-actividad.guard';
 import { noAdminGuard } from './guards/no-admin-guard'; // Lo conservamos por si lo necesitas
 import { Estadisticas } from './pages/estadisticas/estadisticas';
+import { AdministrarSecretarios } from './components/administrar-secretarios/administrar-secretarios';
 
 export const routes: Routes = [
   // 1. Rutas de navegación general
@@ -61,7 +62,7 @@ export const routes: Routes = [
       { path: 'turnos/crear', component: TurnoFormComponent },          
       { path: 'turnos/editar/:id', component: TurnoFormComponent },      
       { path: 'administrar-actividad', component: AdministrarActividad }, 
-      { path: 'registrar-secretario', component: HomeComponent },  
+      { path: 'administrar-secretarios', component: AdministrarSecretarios },  
       { path: 'registrar-encargado', component: HomeComponent },   
       { path: 'estadisticas', component:Estadisticas },
       { path: 'registrar-asistencia', component: HomeComponent},
