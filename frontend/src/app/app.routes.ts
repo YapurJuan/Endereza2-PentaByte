@@ -25,6 +25,7 @@ import { authGuard } from './guards/auth-guard';
 import { adminGuard } from './guards/admin-guard';
 import { authCrearActividadGuard } from './guards/auth-crear-actividad.guard';
 import { noAdminGuard } from './guards/no-admin-guard'; // Lo conservamos por si lo necesitas
+import { Estadisticas } from './pages/estadisticas/estadisticas';
 
 export const routes: Routes = [
   // 1. Rutas de navegación general
@@ -59,7 +60,7 @@ export const routes: Routes = [
       { path: 'administrar-actividad', component: AdministrarActividad }, 
       { path: 'registrar-secretario', component: HomeComponent },  
       { path: 'registrar-encargado', component: HomeComponent },   
-      { path: 'estadisticas', component: HomeComponent }      
+      { path: 'estadisticas', component:Estadisticas }      
     ]
   },
   

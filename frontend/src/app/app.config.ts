@@ -6,6 +6,8 @@ import { provideAnimations } from '@angular/platform-browser/animations';
 import { provideNativeDateAdapter } from '@angular/material/core';
 import { provideToastr } from 'ngx-toastr';
 import { authInterceptor } from './interceptors/auth.interceptor';
+import { provideCharts, withDefaultRegisterables } from 'ng2-charts';
+
 
 // 🇦🇷 IMPORTANTE: Importar y registrar los datos regionales de Argentina
 import localeEsAr from '@angular/common/locales/es-AR';
@@ -21,6 +23,7 @@ export const appConfig: ApplicationConfig = {
     
     // 2. Rutas y Comunicación HTTP (con tu Interceptor de tokens)
     provideRouter(routes),
+    provideCharts(withDefaultRegisterables()),
     provideHttpClient(
       withInterceptors([authInterceptor])
     ),

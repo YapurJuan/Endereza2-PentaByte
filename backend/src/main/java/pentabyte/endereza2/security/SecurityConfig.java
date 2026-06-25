@@ -67,6 +67,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.DELETE, "/api/turnos", "/api/turnos/**").hasAuthority("ROL_ADMIN")
                         //Pero quizás los pacientes necesitan hacer GET para ver los disponibles
                         .requestMatchers(HttpMethod.GET, "/api/turnos/**").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/estadisticas/financieras").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/estadisticas/demanda").permitAll()
 
                         // Reglas para personas (encargados)
                         .requestMatchers(HttpMethod.GET, "/api/personas", "/api/personas/**").authenticated()
