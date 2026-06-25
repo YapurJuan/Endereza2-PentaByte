@@ -49,6 +49,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/suscripciones/subsDelCliente/**").permitAll()
                         .requestMatchers("/api/clientes/registrarse").permitAll()
                         .requestMatchers("/api/dev/mock-login").permitAll()
+                        .requestMatchers(HttpMethod.PUT, "/api/personas/recuperarPassword").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/personas/solicitarRecuperacion").permitAll()
                         .requestMatchers("/api/actividades/lista-actividades").permitAll()
                         // 🛠️ Agregamos la ruta exacta para que el permitAll funcione sin token si es necesario
                         .requestMatchers("/api/turnos/disponibles", "/api/turnos/disponibles/**").permitAll()
@@ -57,7 +59,12 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/actividades/**").hasAuthority("ROL_ADMIN")
                         // Permitir que vean la lista de actividades (base y subrutas)
                         .requestMatchers(HttpMethod.GET, "/api/actividades", "/api/actividades/**").permitAll()
-
+                        .requestMatchers(HttpMethod.POST, "/api/reseñas/publicar").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/reseñas/misReseñas/**").permitAll()
+                        .requestMatchers(HttpMethod.PUT, "/api/reseñas/modificar").permitAll()
+                        .requestMatchers(HttpMethod.PUT, "/api/reseñas/eliminarReseñas/**").permitAll()
+                        .requestMatchers(HttpMethod.PUT, "/api/clientes/modificarDatos/**").authenticated()
+                        .requestMatchers(HttpMethod.PUT, "/api/personas/modificarDatos/**").authenticated()
                         //Solo los administradores pueden hacer POST o PUT o DELETE en los turnos
                         .requestMatchers(HttpMethod.POST, "/api/turnos", "/api/turnos/**").hasAuthority("ROL_ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/turnos", "/api/turnos/**").hasAuthority("ROL_ADMIN")
@@ -71,6 +78,7 @@ public class SecurityConfig {
                         // Endpoint secretario / admin para ver reservas de otros
                         .requestMatchers(HttpMethod.GET, "/api/reservas/listaReservas/**").hasAnyAuthority("ROL_SECRETARIO", "ROL_ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/pagos/reserva/**").hasAnyAuthority("ROL_SECRETARIO", "ROL_ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/reservas/asistencia", "/api/reservas/asistencia/**").permitAll()
                         
                         // 🔓 EL WEBHOOK SIEMPRE ABIERTO (Para que Mercado Pago pueda entrar)
                         .requestMatchers("/api/pagos/webhook").permitAll()
@@ -84,7 +92,9 @@ public class SecurityConfig {
                         .requestMatchers("/api/pagos/**").authenticated()
                         // Aseguramos que tanto /api/salas como /api/salas/ sub-rutas funcionen
                         .requestMatchers(HttpMethod.GET, "/api/salas", "/api/salas/**").authenticated()
+
                         .requestMatchers("/api/admin/resenas/**").hasAnyAuthority("ROL_ADMIN", "ROL_SECRETARIO")
+
 
                         // Todo lo demás requiere Token
                         .anyRequest().authenticated()

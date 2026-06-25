@@ -5,8 +5,11 @@ import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import pentabyte.endereza2.entity.Reserva;
+import pentabyte.endereza2.repository.ReservaRepository;
+import pentabyte.endereza2.repository.PersonaRepository;
 import pentabyte.endereza2.entity.Reseña;
+import pentabyte.endereza2.entity.Persona;
 import pentabyte.endereza2.repository.ReseñaRepository;
 import pentabyte.endereza2.entity.Cliente;
 import pentabyte.endereza2.repository.ClienteRepository;
@@ -14,14 +17,22 @@ import pentabyte.endereza2.entity.Turno;
 import pentabyte.endereza2.repository.TurnoRepository;
 import pentabyte.endereza2.dto.ReseñaRequest;
 import pentabyte.endereza2.enums.Valoracion; // O la ruta exacta de tu enum
+import pentabyte.endereza2.dto.PublicarReseñaDto;
+import pentabyte.endereza2.dto.MisReseñasDto;
+import pentabyte.endereza2.dto.ModificarReseñaDto;
 @Service
 public class ReseñaService {
 
+    @Autowired
+    private PersonaRepository personaRepository;
     @Autowired
     private ReseñaRepository reseñaRepository;
 
     @Autowired
     private ClienteRepository clienteRepository;
+
+    @Autowired
+    private ReservaRepository reservaRepository; 
 
     @Autowired
     private TurnoRepository turnoRepository;
@@ -54,5 +65,70 @@ public class ReseñaService {
         } else { 
             throw new Exception("No hay reseñas de la actividad");
         }
+    }
+    @Transactional
+    public void publicarReseña(PublicarReseñaDto reseñaDto) throws Exception {
+        // 1. Buscamos la reserva asociada para validar (asumiendo que viene el id en la reseña)
+        Reserva reserva = reservaRepository.findById(reseñaDto.getIdReserva())
+                .orElseThrow(() -> new Exception("No se encontró la reserva especificada."));
+
+        // 2. Validamos la regla de negocio: el cliente debe haber asistido a la clase/turno
+        if (reserva.getAsistencia()) {
+            
+            Cliente cliente = reserva.getCliente();
+            // 3. Vinculamos el cliente a la instancia de la reseña
+            Reseña reseña = new Reseña();
+            reseña.setCliente(cliente);
+            reseña.setDescripcion(reseñaDto.getDescripcion());
+            reseña.setTurno(reserva.getTurno());
+            try {
+                reseña.setValoracion(Valoracion.desdeInt(reseñaDto.getValoracion()));
+            } 
+            catch (IllegalArgumentException e) {
+                throw new Exception(e.getMessage());
+            }
+            // 4. Guardamos la reseña a través de su repositorio correspondiente
+            reseñaRepository.save(reseña);
+        } else {
+            throw new Exception("No se puede publicar una reseña si no se registró asistencia a la reserva.");
+        }
+    }
+
+    @Transactional
+    public List<MisReseñasDto> misReseñas(String dni) throws Exception{
+        Persona persona = personaRepository.findByDni(dni).orElseThrow(()-> new Exception("no se encontro una persona con ese DNI"));
+        Cliente cliente = clienteRepository.findByPersona(persona);
+        List<Reseña> reseñasCliente = reseñaRepository.findAllByCliente(cliente);
+        return reseñasCliente.stream().map(r -> {
+            MisReseñasDto dto = new MisReseñasDto();
+            dto.setFechaHora(r.getTurno().getFechaHora());
+            dto.setIdReseña(r.getId());
+            dto.setActividad(r.getTurno().getActividad().getNombre());
+            dto.setDescripcion(r.getDescripcion());
+            dto.setValoracion(MisReseñasDto.convertirEnumAInt(r.getValoracion()));
+            return dto;}
+        ).toList();
+    }
+
+    @Transactional
+    public void modificarDatos(ModificarReseñaDto dto) throws Exception { 
+        
+        Reseña reseña = reseñaRepository.findById(dto.getIdReseña())
+                .orElseThrow(() -> new Exception("No se encontró la reseña con el ID especificado"));
+        
+        reseña.setValoracion(Valoracion.desdeInt(dto.getValoracion()));
+        reseña.setDescripcion(dto.getDescripcion());
+        
+        reseñaRepository.save(reseña);
+    }
+
+    @Transactional
+    public void eliminarReseña(Long idReseña) throws Exception {
+        // Buena práctica: Verificar si existe antes de intentar borrarla
+        if (!reseñaRepository.existsById(idReseña)) {
+            throw new Exception("No se encontró la reseña con el ID especificado");
+        }
+        
+        reseñaRepository.deleteById(idReseña);
     }
 }

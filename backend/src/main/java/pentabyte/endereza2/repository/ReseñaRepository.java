@@ -9,9 +9,12 @@ import org.springframework.stereotype.Repository;
 import pentabyte.endereza2.dto.ResumenTurnoDTO;
 import pentabyte.endereza2.entity.Reseña;
 import pentabyte.endereza2.enums.Valoracion;
+import pentabyte.endereza2.entity.Cliente;
+
 @Repository
 public interface ReseñaRepository extends JpaRepository<Reseña,Long> {
     List<Reseña> findByTurnoActividadIdAndValoracion(Long actividadId,Valoracion valoracion);
+
  // 1. Trae solo turnos con reseñas, su promedio y total de opiniones
     @Query("SELECT new pentabyte.endereza2.dto.ResumenTurnoDTO(t.id, a.nombre, t.fechaHora, AVG(r.valoracion), COUNT(r)) " +
            "FROM Reseña r JOIN r.turno t JOIN t.actividad a " +
@@ -30,4 +33,7 @@ public interface ReseñaRepository extends JpaRepository<Reseña,Long> {
            "WHERE r.turno.id = :turnoId " +
            "AND r.descripcion IS NOT NULL AND TRIM(r.descripcion) != ''")
     List<Reseña> buscarComentariosValidosPorTurno(@Param("turnoId") Long turnoId);
+
+    List<Reseña> findAllByCliente(Cliente cliente); // Debe llamarse exactamente así
+
 }

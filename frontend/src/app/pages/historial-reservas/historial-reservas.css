@@ -59,6 +59,7 @@
   overflow: hidden;
 }
 
+
 /* Efecto al pasar el mouse por encima de la tarjeta */
 .tarjeta-reserva:hover {
   transform: translateY(-5px);
@@ -118,7 +119,20 @@
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
+.etiqueta-asistencia{
+    margin: 0 0 5px 0;
+  font-size: 0.85rem;
+  color: #040505c5;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
 .fecha-valor {
+  margin: 0;
+  font-size: 1.1rem;
+  color: #0f0101;
+  font-weight: bold;
+}
+.valor-asistencia{
   margin: 0;
   font-size: 1.1rem;
   color: #0f0101;
@@ -547,4 +561,32 @@
 @keyframes spin {
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
+}
+.btn-resena {
+  background-color: #3b82f6; /* Un color azul clínico o el que prefiera PentaByte */
+  color: white;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-resena:hover {
+  background-color: #2563eb;
+}
+/* Color por defecto de la estrella vacía */
+.estrella-item {
+  color: #e5e7eb; /* Gris claro (Tailwind gray-200) */
+}
+
+/* Efecto hover sutil para agrandar la estrella donde se apoya el mouse */
+.estrella-item:hover {
+  transform: scale(1.15);
+}
+
+/* Color dorado cuando la estrella está activa (Mercado Pago style) */
+.estrella-activa {
+  color: #f59e0b; /* Amarillo/Dorado brillante (Tailwind amber-500) */
 }

@@ -13,10 +13,14 @@ import { FormsModule } from '@angular/forms';
   selector: 'app-realizar-pack-reservas',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterModule, FormsModule],
-  templateUrl: './realizar-pack-reservas.html'
+  templateUrl: './realizar-pack-reservas.html',
+  styleUrl: './realizar-pack-reservas.css'
 })
 export class RealizarPackReservas implements OnInit {
   
+  turnosSeleccionadosDetalle: any[] = []; 
+  nombreActividad: string = '';
+
   // --- VARIABLES DE ACTIVIDADES ---
   actividades: any[] = [];
   actividadSeleccionada: number | null = null;
@@ -96,10 +100,32 @@ export class RealizarPackReservas implements OnInit {
 
   toggleSeleccionTurno(idTurno: number): void {
     const indice = this.turnosSeleccionados.indexOf(idTurno);
+    
     if (indice > -1) {
+      // Si ya estaba seleccionado, lo quitamos de la lista de IDs...
       this.turnosSeleccionados.splice(indice, 1);
+      
+      // ...y TAMBIÉN lo quitamos de nuestro carrito de detalles visuales
+      this.turnosSeleccionadosDetalle = this.turnosSeleccionadosDetalle.filter(t => t.id !== idTurno);
     } else {
+      // Si no estaba, lo agregamos a la lista de IDs a reservar
       this.turnosSeleccionados.push(idTurno);
+
+      // 1. Buscamos el objeto del turno para saber su fecha y hora
+      const turnoCompleto = this.turnosDisponibles.find(t => t.id === idTurno);
+
+      // 2. Buscamos el nombre de la actividad que el usuario está viendo AHORA MISMO
+      const actividadActual = this.actividades.find(a => Number(a.id) === Number(this.actividadSeleccionada));
+      const nombreAct = actividadActual ? actividadActual.nombre : 'Clase';
+
+      // 3. Guardamos toda la información congelada en el "carrito" de detalles
+      if (turnoCompleto) {
+        this.turnosSeleccionadosDetalle.push({
+          id: idTurno,
+          fechaHora: turnoCompleto.fechaHora,
+          nombreActividad: nombreAct // <-- Guardamos el nombre exacto de la actividad de este turno
+        });
+      }
     }
   }
 
@@ -123,17 +149,15 @@ export class RealizarPackReservas implements OnInit {
     }
 
     this.procesandoReserva = true;
-    //this.mostrarToast('Registrando tus reservas, aguardá un momento...', 'info');
 
     this.reservaService.reservarPack(this.turnosSeleccionados).subscribe({
       next: (respuestaReserva: any) => {
         this.idsReservasCreadas = respuestaReserva.reservaIds;
         this.mostrarToast('¡Petición procesada! Elegí tu método de pago.', 'success');
         this.procesandoReserva = false;
-        
-        // Vaciamos el carrito y abrimos el modal
-        this.turnosSeleccionados = []; 
-        this.mostrarModalPago = true;
+
+        this.turnosSeleccionados = []; // Vaciamos la selección de fondo
+        this.mostrarModalPago = true;  // Abrimos el modal
       },
       error: (errReserva) => {
         console.error('Error al crear el pack en la BD:', errReserva);
@@ -149,12 +173,17 @@ export class RealizarPackReservas implements OnInit {
     this.reservaService.generarLinkPagoPack(this.idsReservasCreadas, esSena).subscribe({
       next: (respuestaPago) => {
         if (respuestaPago && respuestaPago.initPoint) {
+          //Vaciamos el resumen visual para el próximo pack
+          this.turnosSeleccionadosDetalle = [];
           window.location.href = respuestaPago.initPoint;
         }
       },
       error: (errPago) => {
         console.error('Error al conectar con Mercado Pago:', errPago);
         this.mostrarToast('Falló la redirección. Podés abonar este pack desde tu Historial.', 'error');
+        
+        //Vaciamos el resumen visual para el próximo pack
+        this.turnosSeleccionadosDetalle = [];
         this.mostrarModalPago = false; 
         
         // Opcional: Como falló el pago pero la reserva se hizo, lo mandamos al historial
@@ -167,6 +196,9 @@ export class RealizarPackReservas implements OnInit {
     this.mostrarModalPago = false;
     //this.mostrarToast('Podrás pagar este pack más tarde desde tu Historial.', 'info');
     
+    //Vaciamos el resumen visual para el próximo pack
+    this.turnosSeleccionadosDetalle = [];
+
     // Si cierra el modal, lo redirigimos al historial para que vea sus reservas
     setTimeout(() => this.router.navigate(['/reservar-pack']));
   }

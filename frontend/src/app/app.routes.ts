@@ -11,14 +11,20 @@ import { ReservaClienteComponent } from './pages/reserva-cliente/reserva-cliente
 import { HistorialReservasComponent } from './pages/historial-reservas/historial-reservas';
 import { CrearActividad } from './pages/crear-actividad/crear-actividad';
 import { RegistrarPagosReservas } from './pages/registrar-pagos-reservas/registrar-pagos-reservas';
+import { RegistroAsistencia} from './pages/registro-asistencia/registro-asistencia';
 import { Component } from '@angular/core';
 import { RealizarPackReservas } from './pages/realizar-pack-reservas/realizar-pack-reservas';
 import { TurnoFormComponent } from './components/turno-form/turno-form';
 import { AdministrarTurnos } from './components/administrar-turnos/administrar-turnos';
 import { ModificarDatos } from './components/modificar-datos/modificar-datos';
 import { MiPerfil } from './pages/mi-perfil/mi-perfil';
+
 import { VerResenasComponent } from './pages/ver-resenas/ver-resenas';
 
+import { RecuperarPassword } from './pages/recuperar-password/recuperar-password';
+
+
+import { Resenas } from './pages/resenas/resenas';
 // Guards integrados de tu rama de pruebas
 import { loginGuard } from './guards/login-guard';
 import { authGuard } from './guards/auth-guard';
@@ -31,7 +37,7 @@ export const routes: Routes = [
   { path: 'home', component: HomeComponent, canActivate: [noAdminGuard] },
   { path: 'registro', component: RegistroClienteComponent, canActivate: [loginGuard] },
   { path: 'login', component: LoginComponent, canActivate: [loginGuard] },
-
+  { path: 'recuperar-password', component: RecuperarPassword },
   // 2. Rutas Protegidas de Usuario / Cliente (Cualquier usuario logueado entra acá) ✨
   { path: 'perfil', component: MiPerfil, canActivate: [authGuard] },
   { path: 'perfil/editar', component: ModificarDatos, canActivate: [authGuard] },
@@ -41,8 +47,9 @@ export const routes: Routes = [
   { path: 'reservar', component: ReservaClienteComponent, canActivate: [authGuard] },
   { path: 'historial-reservas', component: HistorialReservasComponent, canActivate: [authGuard] },
   { path: 'registrar-pagos', component: RegistrarPagosReservas, canActivate: [authGuard] },
+  { path: 'registro-asistencia', component: RegistroAsistencia, canActivate: [authGuard] },
   { path: 'reservar-pack', component: RealizarPackReservas, canActivate: [authGuard] },
-  
+  {path:'historial-reseñas',component : Resenas,canActivate:[authGuard]},
 
   // 3. Panel de Administrador (Protegido con adminGuard)
   {
@@ -60,7 +67,11 @@ export const routes: Routes = [
       { path: 'registrar-secretario', component: HomeComponent },  
       { path: 'registrar-encargado', component: HomeComponent },   
       { path: 'estadisticas', component: HomeComponent },
-      { path: 'ver-resenas', component: VerResenasComponent}      
+
+      { path: 'ver-resenas', component: VerResenasComponent},   
+
+      { path: 'registrar-asistencia', component: HomeComponent}
+
     ]
   },
   

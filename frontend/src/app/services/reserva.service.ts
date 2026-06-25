@@ -108,4 +108,12 @@ reservarPack(turnosIds: number[]): Observable<any> {
     // Pasamos el booleano en la URL y el array en el body
     return this.http.post<any>(`${this.baseUrl}/pagos/generar-link-pack?esSena=${esSena}`, idsReservas, { headers: headers });
   }
+
+  registrarAsistencia(codigoEscaneado: string): Observable<any> {
+    const payload = {
+      datosQr: codigoEscaneado
+    };
+    
+    return this.http.post(`${this.baseUrl}/reservas/asistencia`, payload);
+  }
 }

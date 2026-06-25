@@ -15,4 +15,5 @@ public class ReservaDetalleDTO {
     private Boolean activo;
     private Long idSuscripcion;
     private Boolean cancelada;
+    private Boolean asistio;
 }

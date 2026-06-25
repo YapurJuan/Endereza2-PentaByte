@@ -12,7 +12,14 @@ public enum Valoracion {
     Valoracion(int valor) {
         this.valor = valor;
     }
-
+    public static Valoracion desdeInt(int numeroEstrellas) throws IllegalArgumentException {
+        for (Valoracion v : Valoracion.values()) {
+            if (v.getValor() == numeroEstrellas) {
+                return v;
+            }
+        }
+        throw new IllegalArgumentException("Valoración inválida: " + numeroEstrellas + ". Debe ser entre 1 y 5.");
+    }
     public int getValor() {
         return valor;
     }

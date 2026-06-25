@@ -65,7 +65,8 @@ export class AuthService {
   }
 
   estaLogueado(): boolean {
-    return this.obtenerToken() !== null;
+    const token = this.obtenerToken();
+    return token !== null && !this.tokenExpirado();
   }
 
   logout(): void {
@@ -81,4 +82,40 @@ export class AuthService {
     // Si tienes un array de roles, devolvemos el primero, o null si está vacío
     return roles.length > 0 ? roles[0] : null; 
   }
+  /**
+   * EXTRAE EL DNI DEL PAYLOAD DEL JWT (Mapeado a 'sub')
+   */
+  obtenerDni(): string | null {
+    const token = this.obtenerToken();
+    if (!token) return null;
+
+    try {
+      // Decodificamos el token usando jwtDecode
+      const decodedToken: any = jwtDecode(token);
+      
+      // Ya confirmamos en el log que el DNI viaja en 'sub' (ej: "34555212")
+      const dni = decodedToken.sub;
+      
+      // Lo convertimos a número antes de enviarlo
+      return dni || null;
+    } catch (error) {
+      console.error('Error al extraer el DNI del token:', error);
+      return null;
+    }
+  }
+  tokenExpirado(): boolean {
+    const token = this.obtenerToken();
+    if (!token) return true; // Si no hay token, cuenta como expirado
+
+    try {
+      const decodedToken: any = jwtDecode(token);
+      // Date.now() da milisegundos, el token viene en segundos. Hay que dividir por 1000.
+      const tiempoActual = Math.floor(Date.now() / 1000); 
+      
+      return decodedToken.exp < tiempoActual;
+    } catch (error) {
+      return true; // Ante la duda o si el token está corrupto, lo damos por expirado
+    }
+  }
+
 }
