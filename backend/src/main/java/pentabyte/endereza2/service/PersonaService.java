@@ -1,5 +1,6 @@
 package pentabyte.endereza2.service;
 
+import java.util.HashSet;
 import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
@@ -14,19 +15,24 @@ import pentabyte.endereza2.dto.ClienteDTO;
 import pentabyte.endereza2.dto.PersonaDTO;
 import pentabyte.endereza2.entity.Cliente;
 import pentabyte.endereza2.entity.Persona;
+import pentabyte.endereza2.entity.Rol;
 import pentabyte.endereza2.exception.TurnoNoEncontradoException;
 import pentabyte.endereza2.repository.PersonaRepository;
+import pentabyte.endereza2.repository.RolRepository;
 
 @Service
 public class PersonaService {
-	
+
 	private final PersonaRepository personaRepository;
 	private final ClienteService clienteService;
 	private final EmailService emailService;
 	private PasswordEncoder passwordEncoder;
-	
+
 	@Autowired
-	public PersonaService(PersonaRepository personaRepository,@Lazy ClienteService clienteService, 
+	private RolRepository rolRepository;
+
+	@Autowired
+	public PersonaService(PersonaRepository personaRepository,@Lazy ClienteService clienteService,
 			PasswordEncoder passwordEncoder, EmailService emailService) {
 		this.personaRepository = personaRepository;
 		this.clienteService = clienteService;
@@ -38,12 +44,12 @@ public class PersonaService {
 	public Persona modificarPersona(Long id, PersonaDTO persona) {
 		Persona personaExistente = this.personaRepository.findById(id)
     			.orElseThrow(() -> new RuntimeException("Persona no encontrada con id: " + id));
-		
+
 		// valido que el dni sea el mismo
     	if((persona.getDni() != null) && !persona.getDni().equals(personaExistente.getDni())) {
     		throw new RuntimeException("No puede modificarse el dni");
     	}
-    	
+
     	if (persona.getEmail() != null && !persona.getEmail().trim().isEmpty()) {
 	    	// valido que el email no exista
 	    	Optional<Persona> busquedaEmail = this.personaRepository.findByEmail(persona.getEmail());
@@ -52,19 +58,19 @@ public class PersonaService {
 	    	}
 	    	personaExistente.setEmail(persona.getEmail());
     	}
-    	
+
     	personaExistente.setNombre(persona.getNombre());
     	personaExistente.setApellido(persona.getApellido());
     	personaExistente.setTelefono(persona.getTelefono());
-    	
+
     	return this.personaRepository.save(personaExistente);
 	}
-	
+
 	@Transactional
 	public Persona modificarContrasenia(String dni, String contraseniaActual, String contraseniaNueva) {
 		Persona persona = this.personaRepository.findByDni(dni)
 				.orElseThrow(() -> new RuntimeException("Persona no encontrada dni: " + dni));
-		
+
 		if(!this.passwordEncoder.matches(contraseniaActual, persona.getPassword())) {
 			throw new RuntimeException("La contraseña actual ingresada es incorrecta");
 		}
@@ -73,31 +79,31 @@ public class PersonaService {
 		persona.setPassword(nuevaEncriptada);
 		return this.personaRepository.save(persona);
 	}
-	
-	@Transactional 
+
+	@Transactional
 	public Persona recuperarPassword(String token, String passwordNueva) {
 		Persona persona = this.personaRepository.findByTokenRecuperacion(token)
 				.orElseThrow(() -> new RuntimeException("El enlace de recuperación es inválido o ya ha expirado."));
-		
+
 		if (persona.getFechaExpiracionToken() == null || persona.getFechaExpiracionToken().isBefore(java.time.LocalDateTime.now())) {
 			// Opcional: Limpiamos los campos en la BD si ya vino vencido para que no quede basura
 			persona.setTokenRecuperacion(null);
 			persona.setFechaExpiracionToken(null);
 			this.personaRepository.save(persona);
-			
+
 			throw new RuntimeException("El enlace de recuperación ha expirado. Por favor, solicite uno nuevo.");
 		}
-		
+
 		this.clienteService.validarPassword(passwordNueva);
 		String nuevaEncriptada = this.passwordEncoder.encode(passwordNueva);
 		persona.setPassword(nuevaEncriptada);
-		
+
 		persona.setTokenRecuperacion(null);
 		persona.setFechaExpiracionToken(null);
-		
+
 		return this.personaRepository.save(persona);
 	}
-	
+
 	@Transactional
 	public void generarTokenRecuperacion(String email) {
 	    // 1. Buscamos que el email exista en el sistema de Endereza2
@@ -106,9 +112,9 @@ public class PersonaService {
 
 	    // 2. Generamos un token único, aleatorio y seguro (Ej: "4f3b2a1c-8d7e-...")
 	    String token = UUID.randomUUID().toString();
-	    
+
 	    LocalDateTime tiempoLimite = LocalDateTime.now().plusMinutes(15);
-	    
+
 	    // 3. Lo guardamos en la columna de la persona
 	    persona.setTokenRecuperacion(token);
 	    persona.setFechaExpiracionToken(tiempoLimite);
@@ -116,18 +122,100 @@ public class PersonaService {
 
 	    this.emailService.enviarLinkRecuperacion(persona, token);
 	}
-	
+
 	public PersonaDTO findPersonaById(Long id) {
     	// 1. Buscamos el turno activo. Si no existe, disparamos la excepción personalizada del grupo
         Persona encontrado = this.personaRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Persona no encontrada ID: " + id));
         return PersonaDTO.fromEntity(encontrado);
     }
-	
+
 	public PersonaDTO findPersonaByDni(String dni) {
     	// 1. Buscamos el turno activo. Si no existe, disparamos la excepción personalizada del grupo
         Persona encontrado = this.personaRepository.findByDni(dni)
                 .orElseThrow(() -> new RuntimeException("Persona no encontrada ID: " + dni));
         return PersonaDTO.fromEntity(encontrado);
     }
+
+	// SECRETARIOS:
+	// 1. Buscar si la persona ya existe para el front
+	public Optional<Persona> buscarPorDni(String dni) {
+		return personaRepository.findByDni(dni);
+	}
+
+	// 2. Escenario A: La persona ya existe, solo le agregamos el rol de secretario
+	@Transactional
+	public Persona asignarRolSecretario(String dni, String telefonoOpcional) {
+		Persona persona = personaRepository.findByDni(dni)
+				.orElseThrow(() -> new RuntimeException("La persona no existe"));
+
+		// Buscamos el rol de secretario en la BD
+		Rol rolSecretario = rolRepository.findByNombre("ROL_SECRETARIO")
+				.orElseThrow(() -> new RuntimeException("El rol ROL_SECRETARIO no está configurado en el sistema"));
+
+		// Agregamos el rol sin pisar los anteriores (así conserva ROL_CLIENTE si ya lo tenía)
+		if (!persona.getRoles().contains(rolSecretario)) {
+			persona.getRoles().add(rolSecretario);
+		}
+
+		// Si mandaron un teléfono, se lo actualizamos
+		if (telefonoOpcional != null && !telefonoOpcional.isBlank()) {
+			persona.setTelefono(telefonoOpcional);
+		}
+
+		return personaRepository.save(persona);
+	}
+
+	// 3. Escenario B: No existe, se crea completo con el rol asignado
+	@Transactional
+	public Persona crearSecretarioNuevo(Persona nuevaPersona) {
+		// 1. Validar si el email ya existe en el sistema
+		if (personaRepository.findByEmail(nuevaPersona.getEmail()).isPresent()) {
+			throw new RuntimeException("El email ya está registrado");
+		}
+
+		// 2. Hashear la contraseña antes de guardar
+		String contraseniaHasheada = passwordEncoder.encode(nuevaPersona.getPassword());
+		nuevaPersona.setPassword(contraseniaHasheada);
+
+		// 3. Buscar y asignar los roles
+		Rol rolSecretario = rolRepository.findByNombre("ROL_SECRETARIO")
+				.orElseThrow(() -> new RuntimeException("El rol ROL_SECRETARIO no está configurado"));
+
+		Rol rolCliente = rolRepository.findByNombre("ROL_CLIENTE")
+				.orElseThrow(() -> new RuntimeException("El rol ROL_CLIENTE no está configurado"));
+
+		// Inicializamos el conjunto de roles si viene vacío o null
+		if (nuevaPersona.getRoles() == null) {
+			nuevaPersona.setRoles(new HashSet<>());
+		}
+
+		// Le inyectamos AMBOS roles a la misma cuenta
+		nuevaPersona.getRoles().add(rolSecretario);
+		nuevaPersona.getRoles().add(rolCliente);
+
+		return personaRepository.save(nuevaPersona);
+	}
+
+	// Dar de baja a un secretario (quitarle el rol)
+	@Transactional
+	public Persona quitarRolSecretario(String dni) {
+		Persona persona = personaRepository.findByDni(dni)
+				.orElseThrow(() -> new RuntimeException("La persona no existe en el sistema"));
+
+		Rol rolSecretario = rolRepository.findByNombre("ROL_SECRETARIO")
+				.orElseThrow(() -> new RuntimeException("El rol ROL_SECRETARIO no está configurado"));
+
+		// Verificamos si realmente tiene el rol antes de intentar quitarlo
+		if (persona.getRoles().contains(rolSecretario)) {
+			persona.getRoles().remove(rolSecretario);
+			// Borramos el teléfono de la base de datos
+			persona.setTelefono(null);
+		} else {
+			throw new RuntimeException("El usuario ingresado no posee el rol de secretario.");
+		}
+
+		// Guardamos los cambios. La persona seguirá existiendo con su ROL_CLIENTE.
+		return personaRepository.save(persona);
+	}
 }
