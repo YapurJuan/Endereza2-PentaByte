@@ -188,4 +188,24 @@ public class EmailService {
             mailSender.send(message);
         }
     }
+    
+    
+    public void enviarLinkRecuperacion(Persona persona, String token) {
+    	
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setFrom("no-reply@endereza2.com");
+        message.setSubject("Solicitud de Recuperación de Contraseña - Endereza2");
+        
+        
+    	message.setTo(persona.getEmail());
+    	message.setText("Hola " + persona.getNombre() + ",\n\n" +
+                "Recibimos una solicitud para restablecer la contraseña de tu cuenta en el sistema de Endereza2 (Centro de Kinesiología).\n\n" + 
+                "Para elegir tu nueva clave de acceso, ingresá al siguiente enlace:\n\n" +
+                "http://localhost:4200/recuperar-password?token=" + token + " \n\n" +
+                "Este enlace es de un solo uso y expirará pronto por razones de seguridad. Si no solicitaste este blanqueo, ignorá este mensaje y tu clave actual se mantendrá sin cambios.\n\n" +
+                "Saludos,\nEl equipo de Endereza2.");
+
+        // Despachamos el correo hacia la bandeja de Mailtrap
+        mailSender.send(message);
+    }
 }

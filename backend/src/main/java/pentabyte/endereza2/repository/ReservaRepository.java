@@ -59,6 +59,13 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
 
     boolean existsByTurnoIdAndActivoTrue(long idTurno);
 
+    Optional<Reserva> findFirstByClienteIdAndActivoTrueAndTurno_FechaHoraBetween(
+        Long clienteId, 
+        LocalDateTime inicioVentana, 
+        LocalDateTime finVentana
+    );
+    
+
     @Query("SELECT COALESCE(SUM(p.monto), 0) FROM Reserva r JOIN r.pagos p WHERE r.suscripcion IS NULL AND r.activo = true")
     BigDecimal sumarIngresosPorReservasIndividuales();
 

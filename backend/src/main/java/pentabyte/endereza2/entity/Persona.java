@@ -13,6 +13,7 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.time.LocalDateTime;
 
 @Getter
 @Setter
@@ -31,6 +32,12 @@ public class Persona implements UserDetails {
     // Variables de acceso a cuenta:
     private String dni;
     private String password;
+    
+    // token para recuperar contraseña
+    private String tokenRecuperacion;
+    
+    @Column(name = "fecha_expiracion_token")
+    private LocalDateTime fechaExpiracionToken;
 
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(

@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import pentabyte.endereza2.dto.QRRequest;
 import pentabyte.endereza2.dto.CancelacionRequestDTO;
 import pentabyte.endereza2.dto.GenericResponseDTO;
 import pentabyte.endereza2.dto.ReservaDetalleDTO;
@@ -160,6 +161,50 @@ public class ReservaController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("mensaje", e.getMessage()));
         }
     }
+    //@PreAuthorize("hasAnyAuthority('ROL_SECRETARIO', 'ROL_ADMIN')")
+    @PostMapping("/asistencia")
+    public ResponseEntity<?> registrarAsistencia(@RequestBody QRRequest request) {
+        
+        try {
+            String textoDelQR = request.getDatosQr();
+            
+            if (textoDelQR == null || textoDelQR.trim().isEmpty()) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("mensaje", "El código QR no puede estar vacío"));
+            }
+
+            GenericResponseDTO respuesta;
+
+            // Verificamos si el QR contiene un guion (Formato "ID-DNI")
+            if (textoDelQR.contains("-")) {
+                String[] partes = textoDelQR.split("-");
+                
+                // Validación rápida por si el QR está mal formado
+                if (partes.length < 2) {
+                    return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("mensaje", "Formato de QR dinámico inválido"));
+                }
+                
+                Long id = Long.parseLong(partes[1].trim());
+                String dni = partes[0].trim();
+                
+                respuesta = reservaService.registrarAsistencia(dni, id);
+            } 
+            // Si no tiene guion, asumimos que es el formato estático (Solo "DNI")
+            else {
+                String dni = textoDelQR.trim();
+                respuesta = reservaService.registrarAsistencia(dni, null);
+            }
+
+            // Si el registro fue exitoso o fallido (pero controlado por el Service), 
+            // enviamos el DTO de respuesta con el status OK para que el front lo muestre en pantalla
+            return ResponseEntity.ok(respuesta);
+
+        } catch (NumberFormatException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("mensaje", "El ID de la reserva en el QR no es válido"));
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("mensaje", e.getMessage()));
+        }
+    }
+
 }
 
 // ====================================================================================
