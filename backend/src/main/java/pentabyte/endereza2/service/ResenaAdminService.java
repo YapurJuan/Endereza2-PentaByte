@@ -57,11 +57,11 @@ public class ResenaAdminService {
 
         for (Object[] fila : resultadosBD) {
             // 1. Obtenemos el Enum directamente
-            Valoracion valEnum = (Valoracion) fila[0]; 
+        	Valoracion valEnum = (Valoracion) fila[0]; 
             Long cantidad = (Long) fila[1];
             
-            // 2. Convertimos el Enum a su valor numérico (sumándole 1 si empieza en 0)
-            int valorNumerico = valEnum.ordinal() ; 
+            // CORRECCIÓN: Sumamos 1 para que el rango sea 1-5
+            int valorNumerico = valEnum.ordinal() + 1; 
             
             distribucion.put(valorNumerico, cantidad);
             totalResenas += cantidad;
@@ -94,7 +94,7 @@ public class ResenaAdminService {
                 dto.setFecha(r.getTurno().getFechaHora()); 
             }
             if (r.getValoracion() != null) {
-                dto.setValoracion(r.getValoracion().ordinal());
+                dto.setValoracion(r.getValoracion().ordinal()+1);
             } else {
                 dto.setValoracion(0);
             }
