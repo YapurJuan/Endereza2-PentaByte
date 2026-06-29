@@ -100,8 +100,8 @@
                     (click)="pagarReserva(reserva.id)">
               {{ reserva.estadoPago === 'SENIADO' ? 'Completar Pago' : 'Pagar' }}
             </button>
-            <button class="btn btn-cancelar" (click)="abrirModalCancelacion(reserva)">
-              Cancelar
+            <button class="btn btn-cancelar" *ngIf="!reserva.asistio" (click)="abrirModalCancelacion(reserva)">
+                Cancelar
             </button>
           </ng-container>
         </div>
