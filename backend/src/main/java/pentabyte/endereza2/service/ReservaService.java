@@ -519,7 +519,7 @@ public class ReservaService {
 
     // 3. Validaciones iniciales
     if (reserva == null) {
-        return GenericResponseDTO.error("Error: No se encontró una reserva activa para este turno.");
+        return GenericResponseDTO.error("Error: La reserva no corresponde al turno.");
     }
     
     // Validar que la reserva pertenezca al cliente
@@ -556,6 +556,7 @@ public class ReservaService {
     // 5. Registro Exitoso
     System.out.println("🚨 Registrando asistencia para ID: " + reserva.getId());
     reserva.setAsistencia(true);
+    reserva.setActivo(false);
     reservaRepository.saveAndFlush(reserva);
     
     return GenericResponseDTO.success("Se registró la asistencia correctamente.");

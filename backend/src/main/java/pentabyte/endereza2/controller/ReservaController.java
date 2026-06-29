@@ -199,7 +199,7 @@ public class ReservaController {
             return ResponseEntity.ok(respuesta);
 
         } catch (NumberFormatException e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("mensaje", "El ID de la reserva en el QR no es válido"));
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("mensaje", "El formato del QR es inválido"));
         } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("mensaje", e.getMessage()));
         }

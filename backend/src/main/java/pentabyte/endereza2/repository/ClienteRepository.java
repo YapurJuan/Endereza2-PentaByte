@@ -25,6 +25,7 @@ public interface ClienteRepository extends JpaRepository<Cliente, Long> {
 
 
     Optional<Cliente> findByPersonaDni(String dni);
+    //boolean existsByCliente_IdAndAsistencia(Long clienteId, boolean estado);
     
-    
+
 }

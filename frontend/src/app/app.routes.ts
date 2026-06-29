@@ -20,6 +20,7 @@ import { ModificarDatos } from './components/modificar-datos/modificar-datos';
 import { MiPerfil } from './pages/mi-perfil/mi-perfil';
 import { RecuperarPassword } from './pages/recuperar-password/recuperar-password';
 
+
 import { Resenas } from './pages/resenas/resenas';
 // Guards integrados de tu rama de pruebas
 import { loginGuard } from './guards/login-guard';
@@ -29,6 +30,7 @@ import { authCrearActividadGuard } from './guards/auth-crear-actividad.guard';
 import { noAdminGuard } from './guards/no-admin-guard'; // Lo conservamos por si lo necesitas
 import { Estadisticas } from './pages/estadisticas/estadisticas';
 import { AdministrarSecretarios } from './components/administrar-secretarios/administrar-secretarios';
+import { BajaLogicaComponent } from './pages/baja-cliente/baja-cliente';
 
 export const routes: Routes = [
   // 1. Rutas de navegación general
@@ -47,7 +49,8 @@ export const routes: Routes = [
   { path: 'registrar-pagos', component: RegistrarPagosReservas, canActivate: [authGuard] },
   { path: 'registro-asistencia', component: RegistroAsistencia, canActivate: [authGuard] },
   { path: 'reservar-pack', component: RealizarPackReservas, canActivate: [authGuard] },
-  {path:'historial-reseñas',component : Resenas,canActivate:[authGuard]},
+  { path:'historial-reseñas',component : Resenas,canActivate:[authGuard]},
+  { path: 'baja-logica', component : BajaLogicaComponent, canActivate:[authGuard]},
 
   // 3. Panel de Administrador (Protegido con adminGuard)
   {
