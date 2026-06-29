@@ -19,7 +19,7 @@ import { AdministrarTurnos } from './components/administrar-turnos/administrar-t
 import { ModificarDatos } from './components/modificar-datos/modificar-datos';
 import { MiPerfil } from './pages/mi-perfil/mi-perfil';
 import { RecuperarPassword } from './pages/recuperar-password/recuperar-password';
-
+import {ListarReembolsos} from './pages/listar-reembolsos/listar-reembolsos'
 import { Resenas } from './pages/resenas/resenas';
 // Guards integrados de tu rama de pruebas
 import { loginGuard } from './guards/login-guard';
@@ -64,6 +64,7 @@ export const routes: Routes = [
       { path: 'registrar-encargado', component: HomeComponent },   
       { path: 'estadisticas', component: HomeComponent },
       { path: 'registrar-asistencia', component: HomeComponent},
+      { path: 'reembolsos', component: ListarReembolsos},
     ]
   },
   

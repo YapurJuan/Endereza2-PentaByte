@@ -1,4 +1,6 @@
 package pentabyte.endereza2.entity;
+import java.time.LocalDate;
+
 import jakarta.persistence.*;
 import pentabyte.endereza2.enums.TipoReembolso;
 
@@ -18,6 +20,10 @@ public class Reembolso {
     private TipoReembolso tipoReembolso;   
     
     private boolean utilizado;
+    
+    private boolean pagado;
+    
+    private LocalDate fechaCreacion;
 
     @OneToOne
     @JoinColumn(name = "reserva_id", nullable = true) // 👈 Ahora puede ser null
