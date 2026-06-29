@@ -271,10 +271,9 @@ export class HistorialReservasComponent implements OnInit {
   }
 
   abrirModalCancelacion(reserva: ReservaListaDTO): void {
-    console.log('✅ Botón Cancelar presionado. Reserva:', reserva);
-    this.reservaACancelar = reserva.id;
-    this.estadoPagoACancelar = reserva.estadoPago; 
+    console.log('Botón Cancelar presionado. Reserva:', reserva);
 
+    // 1. Convertimos la fecha de la reserva asegurándonos de incluir la hora exacta
     let fechaReserva = new Date(reserva.fechaHora);
     if (isNaN(fechaReserva.getTime())) {
       const partes = String(reserva.fechaHora).split(/[\s/:-]/); 
@@ -282,11 +281,31 @@ export class HistorialReservasComponent implements OnInit {
         const dia = parseInt(partes[0], 10);
         const mes = parseInt(partes[1], 10) - 1;
         const anio = parseInt(partes[2], 10);
-        fechaReserva = new Date(anio, mes, dia);
+        const horas = partes[3] ? parseInt(partes[3], 10) : 0;
+        const minutos = partes[4] ? parseInt(partes[4], 10) : 0;
+        // Ahora sí armamos la fecha con su hora y minuto
+        fechaReserva = new Date(anio, mes, dia, horas, minutos);
       }
     }
 
     const ahora = new Date();
+
+    // 1: ¿Ya asistio?
+    if (reserva.asistio) {
+      this.mostrarToast('No puedes cancelar una reserva a la que ya asististe.', 'error');
+      return; // Cortamos la ejecución acá, el modal no se abre
+    }
+
+    // 2: ¿El turno ya paso?
+    if (fechaReserva.getTime() < ahora.getTime()) {
+      this.mostrarToast('No puedes cancelar un turno que ya pasó.', 'error');
+      return; // Cortamos la ejecución acá
+    }
+
+    // 2.1: sigo con la logica anterior
+    this.reservaACancelar = reserva.id;
+    this.estadoPagoACancelar = reserva.estadoPago; 
+
     const diferenciaMilisegundos = fechaReserva.getTime() - ahora.getTime();
     this.cumpleAnticipacion = (diferenciaMilisegundos / (1000 * 60 * 60)) >= 48;
     this.tipoReembolsoSeleccionado = this.cumpleAnticipacion ? 'CREDITO' : 'SIN_REEMBOLSO'; 

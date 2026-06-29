@@ -82,4 +82,6 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
            "GROUP BY a.nombre " +
            "ORDER BY COUNT(r.id) DESC") // Los ordena del más popular al menos popular
     List<Object[]> contarReservasPorActividad();
+    boolean existsByCliente_IdAndAsistencia(Long  clienteId, String estado);
+    boolean existsByClienteIdAndActivo(Long clienteId, boolean activo);
 }
