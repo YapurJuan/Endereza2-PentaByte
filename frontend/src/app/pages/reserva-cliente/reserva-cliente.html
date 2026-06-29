@@ -61,7 +61,7 @@
 
             <div class="turno-accion">
               <button 
-                *ngIf="turno.cupo > 0"
+                *ngIf="turno.cuposDisponibles > 0"
                 type="button" 
                 class="btn-principal btn-sm"
                 (click)="abrirModal(turno)"
@@ -70,7 +70,7 @@
               </button>
 
               <button 
-                *ngIf="turno.cupo <= 0"
+                *ngIf="turno.cuposDisponibles <= 0"
                 type="button" 
                 class="btn-secundario btn-sm"
                 (click)="ingresarListaEsperaDirecto(turno)"
