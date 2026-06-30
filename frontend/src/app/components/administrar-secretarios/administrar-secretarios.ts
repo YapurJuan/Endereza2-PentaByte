@@ -40,7 +40,7 @@ export class AdministrarSecretarios implements OnInit {
   
   // Objeto para el secretario nuevo
   nuevoSecretario: any = { 
-    dni: '', nombre: '', apellido: '', email: '', password: '', fechaNacimiento: '', telefono: '' 
+    dni: '', nombre: '', apellido: '', email: '', fechaNacimiento: '', telefono: '' 
   };
 
   constructor(private http: HttpClient, private toastr: ToastrService) {}
@@ -78,7 +78,7 @@ export class AdministrarSecretarios implements OnInit {
     this.estadoBusqueda = 'INICIAL';
     this.dniBusqueda = '';
     this.telefonoOpcional = '';
-    this.nuevoSecretario = { dni: '', nombre: '', apellido: '', email: '', password: '', fechaNacimiento: '', telefono: '' };
+    this.nuevoSecretario = { dni: '', nombre: '', apellido: '', email: '', fechaNacimiento: '', telefono: '' };
   }
 
   verificarDni() {
