@@ -18,7 +18,7 @@
         <p>Cargando gráfico de demanda...</p>
       </div>
 
-      <div class="chart-container" style="height: 280px ;width: 100%; position: relative;" *ngIf="demandaCargada">
+      <div class="chart-container" style="height: 280px ;" *ngIf="demandaCargada">
         <canvas baseChart
           [data]="demandaData"
           [options]="opcionesDemanda"

@@ -89,7 +89,7 @@ cargarHistorial(): void {
    */
   enviarResena(): void {
     if (this.puntajeSeleccionado === 0) {
-      this.toastr.warning('Por favor, selecciona una calificación.', 'Atención');
+      this.toastr.error('Por favor, selecciona una calificación.', 'Atención');
       return;
     }
 
