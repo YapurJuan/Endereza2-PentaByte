@@ -27,14 +27,14 @@ export class SolicitarRecuperacion {
 
     this.personaService.solicitarRecuperacion(this.emailInput).subscribe({
       next: (res) => {
-        const mensajeExito = res.mensaje || 'Se ha enviado el enlace de recuperación al email ingresado.';
+        const mensajeExito = res.mensaje || 'Si el email existe se ha enviado el enlace de recuperación';
         this.toastr.success(mensajeExito, 'Correo Enviado');
         this.alEnviarExitoso.emit(); // Le avisa al login que cierre la vista
       },
       error: (err) => {
         console.error(err);
-        const mensajeError = err.error?.error || 'No se pudo procesar la solicitud.';
-        this.toastr.error(mensajeError, 'Error');
+        const mensajeExito = 'Si el email existe se ha enviado el enlace de recuperación';
+        this.toastr.success(mensajeExito, 'Correo Enviado');
       }
     });
   }
