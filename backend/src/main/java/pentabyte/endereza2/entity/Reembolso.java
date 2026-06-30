@@ -1,10 +1,19 @@
 package pentabyte.endereza2.entity;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
+import lombok.Getter;
+import lombok.Setter;
 import pentabyte.endereza2.enums.TipoReembolso;
-
-import lombok.*;
 
 
 @Getter
@@ -32,4 +41,8 @@ public class Reembolso {
     @ManyToOne // 👈 AGREGAMOS ESTA RELACIÓN
     @JoinColumn(name = "suscripcion_id", nullable = true)
     private Suscripcion suscripcion; 
+    
+    public Reembolso() {
+    	this.fechaCreacion = LocalDate.now();
+    }
 }

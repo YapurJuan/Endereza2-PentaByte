@@ -64,8 +64,8 @@ export class ListarReembolsos implements OnInit {
     this.reembolsoService.listarReembolsosPorDni(this.dniBusqueda).subscribe({
       next: (data) => {
         if (data.length === 0) {
-          this.mensajeInfo = 'No hay reembolsos registrados para el usuario ingresado.';          
-          this.limpiarFiltros(); 
+          this.reembolsosFiltrados = data;
+          this.mensajeInfo = 'No hay reembolsos registrados para el usuario ingresado.';
         } else {
           this.enriquecerReembolsosConClientes(data);
         }
