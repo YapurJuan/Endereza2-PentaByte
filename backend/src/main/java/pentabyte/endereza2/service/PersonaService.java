@@ -15,6 +15,7 @@ import pentabyte.endereza2.dto.ClienteDTO;
 import pentabyte.endereza2.dto.PersonaDTO;
 import pentabyte.endereza2.entity.Cliente;
 import pentabyte.endereza2.entity.Persona;
+import pentabyte.endereza2.repository.ClienteRepository;
 import pentabyte.endereza2.entity.Rol;
 import pentabyte.endereza2.exception.TurnoNoEncontradoException;
 import pentabyte.endereza2.repository.PersonaRepository;
@@ -29,6 +30,9 @@ public class PersonaService {
 	private final ClienteService clienteService;
 	private final EmailService emailService;
 	private PasswordEncoder passwordEncoder;
+
+	@Autowired
+	private ClienteRepository clienteRepository;
 
 	@Autowired
 	private RolRepository rolRepository;
@@ -213,6 +217,11 @@ public class PersonaService {
 
 		// 4. Guardamos la persona en la base de datos
 		Persona personaGuardada = personaRepository.save(nuevaPersona);
+
+		Cliente nuevoClientePerfil = new Cliente();
+		nuevoClientePerfil.setPersona(personaGuardada);
+		// 4. Guardamos el perfil en la tabla 'clientes'
+		clienteRepository.save(nuevoClientePerfil);
 
 		emailService.enviarCredencialesSecretario(personaGuardada, passwordPlano);
 

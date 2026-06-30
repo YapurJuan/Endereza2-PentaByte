@@ -164,7 +164,7 @@ export class AdministrarSecretarios implements OnInit {
     
     this.http.post('http://localhost:8080/api/personas/crear-secretario', this.nuevoSecretario).subscribe({
       next: () => {
-        this.toastr.success('El nuevo secretario fue registrado exitosamente.', '¡Secretario Creado!');
+        this.toastr.success('El nuevo secretario fue registrado exitosamente. Se envió su clave de acceso al correo ingresado', '¡Secretario Creado!');
         this.toggleFormulario();
         this.cargarSecretarios(); // Recargamos la lista
       },

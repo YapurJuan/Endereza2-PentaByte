@@ -4,6 +4,7 @@ import { RegistroClienteComponent } from './pages/registro-cliente/registro-clie
 import { LoginComponent } from './pages/login/login';
 import { PanelAdmin } from './pages/panel-admin/panel-admin';
 import { AdministrarActividad } from './components/administrar-actividad/administrar-actividad';
+import { AdministrarSecretarios } from './components/administrar-secretarios/administrar-secretarios';
 import { OpcionesReservas } from './pages/opciones-reservas/opciones-reservas';
 import { RealizarSuscripcion } from './pages/realizar-suscripcion/realizar-suscripcion';
 import { ReservarPack } from './components/reservar-pack/reserva-pack';
@@ -60,7 +61,7 @@ export const routes: Routes = [
       { path: 'turnos/crear', component: TurnoFormComponent },          
       { path: 'turnos/editar/:id', component: TurnoFormComponent },      
       { path: 'administrar-actividad', component: AdministrarActividad }, 
-      { path: 'registrar-secretario', component: HomeComponent },  
+      { path: 'administrar-secretarios', component: AdministrarSecretarios },  
       { path: 'registrar-encargado', component: HomeComponent },   
       { path: 'estadisticas', component: HomeComponent },
       { path: 'registrar-asistencia', component: HomeComponent},
