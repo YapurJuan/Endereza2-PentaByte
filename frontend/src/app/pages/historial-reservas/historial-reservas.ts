@@ -476,4 +476,14 @@ export class HistorialReservasComponent implements OnInit {
   return 'Pendiente';
 }
 
+esReservaFutura(fechaReserva: string | Date): boolean {
+  if (!fechaReserva) return false;
+  
+  const hoy = new Date();
+  const fecha = new Date(fechaReserva);
+  
+  // Devuelve true si la fecha de la reserva es mayor a la fecha actual (es en el futuro)
+  return fecha.getTime() > hoy.getTime();
+}
+
 }

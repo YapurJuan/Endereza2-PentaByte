@@ -82,7 +82,7 @@
           <p class="etiqueta-asistencia">Asistencia</p>
           <p class="valor-asistencia">
           {{ obtenerEstadoAsistencia(reserva) }}
-          </p>      
+        </p>      
         </div>
 
         <div class="tarjeta-acciones">
@@ -96,11 +96,13 @@
           
           <ng-container *ngIf="reserva.activo && !reserva.cancelada">
             <button class="btn btn-pagar" 
-                    *ngIf="reserva.estadoPago === 'NO_PAGO' || reserva.estadoPago === 'SENIADO'" 
+                    *ngIf="(reserva.estadoPago === 'NO_PAGO' || reserva.estadoPago === 'SENIADO') && esReservaFutura(reserva.fechaHora)" 
                     (click)="pagarReserva(reserva.id)">
               {{ reserva.estadoPago === 'SENIADO' ? 'Completar Pago' : 'Pagar' }}
             </button>
-            <button class="btn btn-cancelar" *ngIf="!reserva.asistio" (click)="abrirModalCancelacion(reserva)">
+            <button class="btn btn-cancelar" 
+                    *ngIf="!reserva.asistio && esReservaFutura(reserva.fechaHora)" 
+                    (click)="abrirModalCancelacion(reserva)">
                 Cancelar
             </button>
           </ng-container>
@@ -207,7 +209,9 @@
 
     <div class="modal-acciones">
       <button class="btn btn-detalle" (click)="cerrarModalDetalle()">Cerrar</button>
-      <button class="btn btn-pagar" *ngIf="reservaSeleccionada.activo && (reservaSeleccionada.estadoPago === 'NO_PAGO' || reservaSeleccionada.estadoPago === 'SENIADO')" (click)="pagarReserva(reservaSeleccionada.id); cerrarModalDetalle()">
+      <button class="btn btn-pagar" 
+              *ngIf="reservaSeleccionada.activo && (reservaSeleccionada.estadoPago === 'NO_PAGO' || reservaSeleccionada.estadoPago === 'SENIADO') && esReservaFutura(reservaSeleccionada.fechaHora)" 
+              (click)="pagarReserva(reservaSeleccionada.id); cerrarModalDetalle()">
         {{ reservaSeleccionada.estadoPago === 'SENIADO' ? 'Completar Pago' : 'Ir a Pagar' }}
       </button>
     </div>
