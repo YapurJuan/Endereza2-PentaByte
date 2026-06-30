@@ -16,6 +16,8 @@ public class Reseña {
 
     private String descripcion;
 
+    
+    
     @Enumerated(EnumType.ORDINAL)
     private Valoracion valoracion;
 

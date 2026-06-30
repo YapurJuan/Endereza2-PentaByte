@@ -94,7 +94,10 @@ public class SecurityConfig {
                         .requestMatchers("/api/pagos/**").authenticated()
                         // Aseguramos que tanto /api/salas como /api/salas/ sub-rutas funcionen
                         .requestMatchers(HttpMethod.GET, "/api/salas", "/api/salas/**").authenticated()
-            
+
+                        .requestMatchers("/api/admin/resenas/**").hasAnyAuthority("ROL_ADMIN", "ROL_SECRETARIO")
+
+
                         // Todo lo demás requiere Token
                         .anyRequest().authenticated()
                 )
