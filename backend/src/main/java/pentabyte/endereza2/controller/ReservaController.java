@@ -169,43 +169,59 @@ public class ReservaController {
             String textoDelQR = request.getDatosQr();
             
             if (textoDelQR == null || textoDelQR.trim().isEmpty()) {
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("mensaje", "El código QR no puede estar vacío"));
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                        .body(Map.of("mensaje", "El código QR no puede estar vacío"));
             }
 
             GenericResponseDTO respuesta;
 
-            // Verificamos si el QR contiene un guion (Formato "ID-DNI")
-            if (textoDelQR.contains("-")) {
+            // 1. ¿Es un QR de Suscripción/Abono Mensual? (Formato: "SUB-45")
+            if (textoDelQR.startsWith("SUB-")) {
+                Long idSub = Long.parseLong(textoDelQR.substring(4).trim());
+                
+                // Llamamos al método puente que creamos en el Service
+                respuesta = reservaService.registrarAsistenciaPorSuscripcion(idSub);
+            } 
+            
+            // 2. ¿Es un QR de Reserva dinámica? (Formato: "38123456-152")
+            else if (textoDelQR.contains("-")) {
                 String[] partes = textoDelQR.split("-");
                 
                 // Validación rápida por si el QR está mal formado
                 if (partes.length < 2) {
-                    return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("mensaje", "Formato de QR dinámico inválido"));
+                    return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                            .body(Map.of("mensaje", "Formato de QR dinámico inválido"));
                 }
                 
-                Long id = Long.parseLong(partes[1].trim());
                 String dni = partes[0].trim();
+                Long id = Long.parseLong(partes[1].trim());
                 
+                // Llamamos a tu método original
                 respuesta = reservaService.registrarAsistencia(dni, id);
             } 
-            // Si no tiene guion, asumimos que es el formato estático (Solo "DNI")
+            
+            // 3. Formato estático (Formato: Solo "DNI", ej: "38123456")
             else {
                 String dni = textoDelQR.trim();
+                
+                // Llamamos a tu método original pasando null en el ID
                 respuesta = reservaService.registrarAsistencia(dni, null);
             }
 
-            // Si el registro fue exitoso o fallido (pero controlado por el Service), 
-            // enviamos el DTO de respuesta con el status OK para que el front lo muestre en pantalla
+            // Si el registro fue exitoso o manejado por las validaciones del Service, 
+            // enviamos el DTO de respuesta con el status OK (200) para el frontend.
             return ResponseEntity.ok(respuesta);
 
         } catch (NumberFormatException e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("mensaje", "El ID de la reserva en el QR no es válido"));
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of("mensaje", "El formato numérico del QR es inválido"));
         } catch (RuntimeException e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("mensaje", e.getMessage()));
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of("mensaje", e.getMessage()));
         }
     }
-
 }
+
 
 // ====================================================================================
 // CLASES DTO INTERNAS

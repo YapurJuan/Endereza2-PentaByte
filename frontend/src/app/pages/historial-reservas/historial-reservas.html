@@ -26,17 +26,26 @@
 
       <div class="cuerpo-filtros" *ngIf="filtrosVisibles">
         <input type="text" [(ngModel)]="filtroTexto" (input)="aplicarFiltros()" placeholder="Buscar actividad..." class="input-filtro">
+        
         <select [(ngModel)]="filtroPago" (change)="aplicarFiltros()" class="select-filtro">
           <option value="TODOS">Todos los pagos</option>
           <option value="PAGO">Pagado</option>
           <option value="NO_PAGO">Pendiente</option>
         </select>
+        
         <select [(ngModel)]="filtroCancelacion" (change)="aplicarFiltros()" class="select-filtro">
           <option value="TODOS">Todos los estados</option>
           <option value="VIGENTES">Vigentes</option>
           <option value="CANCELADAS_USUARIO">Canceladas por mí</option>
-          <option value="CANCELADAS_CENTRO">Canceladas por el centro</option>
+          <!--<option value="CANCELADAS_CENTRO">Canceladas por el centro</option> -->
         </select>
+
+        <select [(ngModel)]="filtroAsistencia" (change)="aplicarFiltros()" class="select-filtro">
+          <option value="TODOS">Todas las asistencias</option>
+          <option value="ASISTIO">Asistidas</option>
+          <option value="NO_ASISTIO">Ausentes / Pendientes</option>
+        </select>
+        
         <select [(ngModel)]="ordenFecha" (change)="aplicarFiltros()" class="select-filtro">
           <option value="DESC">Más recientes primero</option>
           <option value="ASC">Más antiguas primero</option>
@@ -81,8 +90,8 @@
           <p class="fecha-valor">{{ reserva.fechaHora | date :'dd/MM/yyyy - HH:mm' }} hs</p>
           <p class="etiqueta-asistencia">Asistencia</p>
           <p class="valor-asistencia">
-            {{ reserva.asistio === true ? 'Presente' : (reserva.asistio === false ? 'Ausente' : 'Pendiente') }}
-          </p>        
+          {{ obtenerEstadoAsistencia(reserva) }}
+        </p>      
         </div>
 
         <div class="tarjeta-acciones">
@@ -96,12 +105,14 @@
           
           <ng-container *ngIf="reserva.activo && !reserva.cancelada">
             <button class="btn btn-pagar" 
-                    *ngIf="reserva.estadoPago === 'NO_PAGO' || reserva.estadoPago === 'SENIADO'" 
+                    *ngIf="(reserva.estadoPago === 'NO_PAGO' || reserva.estadoPago === 'SENIADO') && esReservaFutura(reserva.fechaHora)" 
                     (click)="pagarReserva(reserva.id)">
               {{ reserva.estadoPago === 'SENIADO' ? 'Completar Pago' : 'Pagar' }}
             </button>
-            <button class="btn btn-cancelar" (click)="abrirModalCancelacion(reserva)">
-              Cancelar
+            <button class="btn btn-cancelar" 
+                    *ngIf="!reserva.asistio && esReservaFutura(reserva.fechaHora)" 
+                    (click)="abrirModalCancelacion(reserva)">
+                Cancelar
             </button>
           </ng-container>
         </div>
@@ -207,7 +218,9 @@
 
     <div class="modal-acciones">
       <button class="btn btn-detalle" (click)="cerrarModalDetalle()">Cerrar</button>
-      <button class="btn btn-pagar" *ngIf="reservaSeleccionada.activo && (reservaSeleccionada.estadoPago === 'NO_PAGO' || reservaSeleccionada.estadoPago === 'SENIADO')" (click)="pagarReserva(reservaSeleccionada.id); cerrarModalDetalle()">
+      <button class="btn btn-pagar" 
+              *ngIf="reservaSeleccionada.activo && (reservaSeleccionada.estadoPago === 'NO_PAGO' || reservaSeleccionada.estadoPago === 'SENIADO') && esReservaFutura(reservaSeleccionada.fechaHora)" 
+              (click)="pagarReserva(reservaSeleccionada.id); cerrarModalDetalle()">
         {{ reservaSeleccionada.estadoPago === 'SENIADO' ? 'Completar Pago' : 'Ir a Pagar' }}
       </button>
     </div>
@@ -275,7 +288,22 @@
         </li>
       </ul>
     </div>
-    <div class="modal-acciones">
+
+    <div class="qr-container" style="margin-top: 20px; text-align: center;">
+      <ng-container *ngIf="subSeleccionada.estadoPago === 'PAGO' || subSeleccionada.estadoPago === 'SENIADO'">
+        <h4 class="qr-titulo" style="font-weight: bold; margin-bottom: 10px;">Código de Identificación</h4>
+        <div style="display: flex; justify-content: center;">
+          <qrcode [qrdata]="'SUB-' + subSeleccionada.id" [width]="150" [errorCorrectionLevel]="'M'"></qrcode>
+        </div>
+      </ng-container>
+
+      <ng-container *ngIf="subSeleccionada.estadoPago !== 'PAGO' && subSeleccionada.estadoPago !== 'SENIADO'">
+        <div class="qr-advertencia" style="color: #666; font-size: 0.9rem; padding: 10px; background: #f3f4f6; border-radius: 8px;">
+          ⚠️ El código QR estará disponible una vez que se registre al menos una seña del abono mensual.
+        </div>
+      </ng-container>
+    </div>
+    <div class="modal-acciones" style="margin-top: 20px;">
       <button class="btn btn-detalle" (click)="cerrarModalDetalleSub()">Cerrar</button>
     </div>
   </div>

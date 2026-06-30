@@ -1,0 +1,156 @@
+<div class="max-w-6xl mx-auto space-y-6 animate-fade-in">
+  
+  <!-- Encabezado de la Sección -->
+  <div class="flex flex-col md:flex-row md:items-center md:justify-between border-b border-gray-200 pb-4">
+    <div>
+      <h2 class="text-2xl font-bold text-gray-800 tracking-tight">Gestión de Reembolsos</h2>
+      <p class="text-sm text-gray-500 mt-1">Revisá, filtrá y administrá los reembolsos pendientes y emitidos del centro.</p>
+    </div>
+  </div>
+
+  <!-- Barra de Herramientas (Filtros y Búsqueda) -->
+  <div class="grid grid-cols-1 md:grid-cols-12 gap-4 bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
+    
+    <!-- Input de Búsqueda por DNI -->
+    <div class="md:col-span-5">
+      <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Buscar por Afiliado</label>
+      <div class="flex gap-2">
+        <div class="relative flex-1">
+          <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-400">
+            <i class="fas fa-search text-xs"></i>
+          </span>
+          <input type="text" 
+                 class="w-full pl-9 pr-4 py-2.5 bg-gray-50 border border-gray-300 rounded-lg text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-red-900/20 focus:border-red-900 transition-all" 
+                 placeholder="Ingresar DNI del usuario" 
+                 [(ngModel)]="dniBusqueda" 
+                 (keyup.enter)="buscarPorDni()">
+        </div>
+        <button type="button" 
+                class="px-4 py-2.5 bg-gray-800 hover:bg-gray-900 text-white text-sm font-semibold rounded-lg transition-all active:scale-98 shadow-sm"
+                (click)="buscarPorDni()">
+          Ver
+        </button>
+      </div>
+    </div>
+
+    <!-- Filtro Estado de Pago -->
+    <div class="md:col-span-3">
+      <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Estado del Pago</label>
+      <select class="w-full px-3 py-2.5 bg-gray-50 border border-gray-300 rounded-lg text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-red-900/20 focus:border-red-900 transition-all"
+              [(ngModel)]="filtroEstadoPago" 
+              (change)="aplicarFiltrosYOrden()">
+        <option value="TODOS">Todos los estados</option>
+        <option value="PAGADO">Pagado</option>
+        <option value="PENDIENTE">Pendiente</option>
+      </select>
+    </div>
+
+    <!-- Orden por Fecha -->
+    <div class="md:col-span-3">
+      <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Orden Cronológico</label>
+      <select class="w-full px-3 py-2.5 bg-gray-50 border border-gray-300 rounded-lg text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-red-900/20 focus:border-red-900 transition-all"
+              [(ngModel)]="ordenFecha" 
+              (change)="aplicarFiltrosYOrden()">
+        <option value="RECIENTE">Más reciente primero</option>
+        <option value="ANTIGUO">Más antiguo primero</option>
+      </select>
+    </div>
+
+    <!-- Botón Limpiar Filtros -->
+    <div class="md:col-span-1 flex flex-col justify-end">
+        <button type="button" 
+                title="Limpiar filtros"
+                class="w-full py-2.5 border border-gray-300 hover:bg-gray-50 text-gray-600 rounded-lg text-sm flex items-center justify-center transition-all active:scale-95 mb-[2px]"
+                (click)="resetearFiltros()">
+            <i class="fas fa-sync-alt"></i>
+        </button>
+    </div>
+  </div>
+
+  <!-- Cartel Informativo (Lista Vacía) -->
+  <div *ngIf="mensajeInfo" class="flex items-center gap-3 bg-blue-50 border border-blue-200 text-blue-700 px-4 py-3.5 rounded-lg text-sm">
+    <i class="fas fa-info-circle text-base"></i>
+    <span>{{ mensajeInfo }}</span>
+  </div>
+
+  <!-- Tabla de Reembolsos Limpia de IDs -->
+  <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden" *ngIf="reembolsosFiltrados.length > 0">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="bg-gray-800 text-white text-xs font-semibold uppercase tracking-wider">
+            <th class="px-6 py-3.5">Fecha Emisión</th>
+            <th class="px-6 py-3.5">Afiliado</th>
+            <th class="px-6 py-3.5">Concepto Asociado</th>
+            <th class="px-6 py-3.5">Monto</th>
+            <th class="px-6 py-3.5">Estado Pago</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200 text-sm text-gray-700 font-medium">
+          <tr *ngFor="let reembolso of reembolsosFiltrados" class="hover:bg-gray-50/70 transition-colors">
+            
+            <!-- Fecha Reembolso -->
+            <td class="px-6 py-4 text-gray-500">{{ reembolso.fechaCreacion | date:'dd/MM/yyyy' }}</td>
+            
+            <!-- Afiliado Humano (Datos inyectados dinámicamente) -->
+            <td class="px-6 py-4">
+              <div class="flex flex-col" *ngIf="reembolso.nombreCompletoCliente; else cargandoCliente">
+                <span class="font-bold text-gray-900">{{ reembolso.nombreCompletoCliente }}</span>
+                <span class="text-xs text-gray-400 font-normal">DNI: {{ reembolso.dniCliente }}</span>
+              </div>
+              <ng-template #cargandoCliente>
+                <span class="text-xs text-gray-400 italic">Cargando datos...</span>
+              </ng-template>
+            </td>
+            
+            <!-- Concepto Asociado -->
+            <td class="px-6 py-4">
+              <!-- Si es de tipo Reserva -->
+              <div *ngIf="reembolso.reserva" class="flex flex-col gap-0.5">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 w-fit">
+                  <i class="fas fa-calendar-check text-[10px]"></i> Reserva de Turno
+                </span>
+                <span class="text-sm font-semibold text-gray-800 mt-1">
+                  {{ reembolso.reserva.actividadNombre }}
+                </span>
+                <span class="text-xs text-gray-500">
+                  Horario: {{ reembolso.reserva.fechaHora | date:'dd/MM/yyyy HH:mm' }} hs
+                </span>
+              </div>
+              
+              <!-- Si es de tipo Suscripción -->
+              <div *ngIf="reembolso.suscripcion" class="flex flex-col gap-0.5">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200 w-fit">
+                  <i class="fas fa-credit-card text-[10px]"></i> Pase del Centro
+                </span>
+                <span class="text-sm font-semibold text-gray-800 mt-1">
+                  Clase: {{ reembolso.suscripcion.actividadNombre }}
+                </span>
+                <span class="text-xs text-gray-500">
+                  Fecha Turno: {{ reembolso.suscripcion.fechaHora | date:'dd/MM/yyyy HH:mm' }} hs
+                </span>
+              </div>
+            </td>
+
+            <!-- Monto Económico -->
+            <td class="px-6 py-4 font-semibold text-gray-900">
+              <span *ngIf="reembolso.reserva">{{ reembolso.reserva.costo | currency:'ARS':'symbol':'1.2-2' }}</span>
+              <span *ngIf="reembolso.suscripcion">{{ reembolso.suscripcion.costo | currency:'ARS':'symbol':'1.2-2' }}</span>
+            </td>
+            
+            <!-- Estado Pago -->
+            <td class="px-6 py-4">
+              <span [ngClass]="reembolso.pagado ? 'bg-green-100 text-green-800 border-green-200' : 'bg-red-50 text-red-900 border-red-200'"
+                    class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold border">
+                <span [ngClass]="reembolso.pagado ? 'bg-green-500' : 'bg-red-700'" class="w-1.5 h-1.5 rounded-full mr-1.5"></span>
+                {{ reembolso.pagado ? 'Pagado' : 'Pendiente' }}
+              </span>
+            </td>
+
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>

@@ -11,7 +11,7 @@ import org.springframework.stereotype.Repository;
 import pentabyte.endereza2.entity.Cliente;
 import pentabyte.endereza2.entity.Reserva;
 import pentabyte.endereza2.enums.EstadoPago;
-
+import java.math.BigDecimal;
 @Repository
 public interface ReservaRepository extends JpaRepository<Reserva, Long> {
     // 1. Verificar si el cliente ya tiene una reserva activa para ese turno (Baja Lógica)
@@ -66,4 +66,27 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
     );
     
 
+    @Query("SELECT COALESCE(SUM(p.monto), 0) FROM Reserva r JOIN r.pagos p WHERE r.suscripcion IS NULL AND r.activo = true")
+    BigDecimal sumarIngresosPorReservasIndividuales();
+
+    // Suma el COSTO TOTAL de las reservas sueltas activas
+    @Query("SELECT COALESCE(SUM(r.costo), 0) FROM Reserva r WHERE r.suscripcion IS NULL AND r.activo = true")
+    BigDecimal sumarCostoTotalReservasIndividuales();
+
+    // Cuenta las reservas agrupándolas por la actividad asociada al turno
+    @Query("SELECT a.nombre, COUNT(r.id) " +
+           "FROM Reserva r " +
+           "JOIN r.turno t " +
+           "JOIN t.actividad a " +
+           "WHERE r.activo = true " +
+           "GROUP BY a.nombre " +
+           "ORDER BY COUNT(r.id) DESC") // Los ordena del más popular al menos popular
+    List<Object[]> contarReservasPorActividad();
+    boolean existsByCliente_IdAndAsistencia(Long  clienteId, String estado);
+    boolean existsByClienteIdAndActivo(Long clienteId, boolean activo);
+    Optional<Reserva> findFirstBySuscripcionIdAndActivoTrueAndTurno_FechaHoraBetween(
+    Long suscripcionId, 
+    LocalDateTime inicio, 
+    LocalDateTime fin
+);
 }

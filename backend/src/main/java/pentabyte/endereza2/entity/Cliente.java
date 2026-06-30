@@ -2,6 +2,7 @@ package pentabyte.endereza2.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -24,6 +25,8 @@ public class Cliente {
     @Id
     @GeneratedValue (strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(nullable = false)
+    private boolean activo = true;
 
     private LocalDate fechaNacimiento; // para usar calendario en el registro
     private String obraSocial;

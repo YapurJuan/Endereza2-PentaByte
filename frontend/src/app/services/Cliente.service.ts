@@ -35,4 +35,8 @@ export class ClienteService {
    * Podés agregar más métodos según necesites, por ejemplo:
    * obtenerTodos(), obtenerPorDni(dni), etc.
    */
+
+  bajaLogica(id: number): Observable<any> {
+  return this.http.delete(`${this.apiUrl}/baja/${id}`);
+  }
 }

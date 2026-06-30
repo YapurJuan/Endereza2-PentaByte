@@ -1,0 +1,85 @@
+
+.baja-logica {
+  display: flex;
+  justify-content: center; 
+  padding: 40px 20px;
+  width: 100%;
+}
+
+/* Estilos de la tarjeta principal */
+.danger-zone-card {
+  background-color: #ffffff;
+  border: none;
+  padding: 16px;
+  width: 100%;
+  box-shadow: none
+}
+
+/* Cabecera separada por una línea sutil */
+.header-section {
+  border-bottom: 1px solid #f8d7da;
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+}
+
+.header-section h2 {
+  color: #e30613;
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0 0 4px 0;
+}
+
+.header-section .subtitle {
+  color: #6c757d;
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+/* Caja de advertencia estilo alerta */
+.warning-box {
+  background-color: #fff3cd;
+  border-left: 4px solid #ffc107;
+  padding: 16px;
+  border-radius: 4px;
+  margin-bottom: 24px;
+}
+
+.warning-box strong {
+  color: #856404;
+  display: block;
+  margin-bottom: 8px;
+}
+
+.warning-box p {
+  color: #856404;
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+/* Estilos para recuperar el diseño del botón rojo */
+.btn-eliminar {
+  display: block;
+  width: auto;
+  min-width: 200px;
+  background-color: #e30613;
+  color: #ffffff;
+  padding: 12px 20px; 
+  border-radius: 6px;
+  font-weight: bold;
+  font-size: 1rem;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-eliminar:hover {
+  background-color: #b3050f;
+  box-shadow: 0 4px 10px rgba(227, 6, 19, 0.3);
+}
+
+/* Corrección de interlineado para SweetAlert2 pisado por Tailwind */
+.swal2-title {
+  line-height: 1.5 !important;
+  padding-top: 10px !important;
+}

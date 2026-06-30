@@ -65,6 +65,8 @@ export class HistorialReservasComponent implements OnInit {
   filtroCancelacion: string = 'VIGENTES';  
   ordenFecha: string = 'DESC';    
   filtrosVisibles: boolean = false;
+  filtroAsistencia: string = 'TODOS';
+
 
   reservaACancelar: number | null = null;
   estadoPagoACancelar: string = '';
@@ -165,9 +167,19 @@ export class HistorialReservasComponent implements OnInit {
         coincideCancelacion = reserva.activo === false && !reserva.cancelada;
       }
 
-      return coincideTexto && coincidePago && coincideCancelacion;
+      // 👇 NUEVA LÓGICA DE ASISTENCIA 👇
+      let coincideAsistencia = true;
+      if (this.filtroAsistencia === 'ASISTIO') {
+        coincideAsistencia = reserva.asistio === true;
+      } else if (this.filtroAsistencia === 'NO_ASISTIO') {
+        coincideAsistencia = reserva.asistio !== true; // Captura false o undefined
+      }
+
+      // Agregamos coincideAsistencia al return final
+      return coincideTexto && coincidePago && coincideCancelacion && coincideAsistencia;
     });
       
+    // (Aquí sigue tu código de ordenamiento por fecha intacto...)
     resultado.sort((a, b) => {
       const obtenerMilisegundos = (fecha: any): number => {
         if (!fecha) return 0;
@@ -271,10 +283,9 @@ export class HistorialReservasComponent implements OnInit {
   }
 
   abrirModalCancelacion(reserva: ReservaListaDTO): void {
-    console.log('✅ Botón Cancelar presionado. Reserva:', reserva);
-    this.reservaACancelar = reserva.id;
-    this.estadoPagoACancelar = reserva.estadoPago; 
+    console.log('Botón Cancelar presionado. Reserva:', reserva);
 
+    // 1. Convertimos la fecha de la reserva asegurándonos de incluir la hora exacta
     let fechaReserva = new Date(reserva.fechaHora);
     if (isNaN(fechaReserva.getTime())) {
       const partes = String(reserva.fechaHora).split(/[\s/:-]/); 
@@ -282,11 +293,31 @@ export class HistorialReservasComponent implements OnInit {
         const dia = parseInt(partes[0], 10);
         const mes = parseInt(partes[1], 10) - 1;
         const anio = parseInt(partes[2], 10);
-        fechaReserva = new Date(anio, mes, dia);
+        const horas = partes[3] ? parseInt(partes[3], 10) : 0;
+        const minutos = partes[4] ? parseInt(partes[4], 10) : 0;
+        // Ahora sí armamos la fecha con su hora y minuto
+        fechaReserva = new Date(anio, mes, dia, horas, minutos);
       }
     }
 
     const ahora = new Date();
+
+    // 1: ¿Ya asistio?
+    if (reserva.asistio) {
+      this.mostrarToast('No puedes cancelar una reserva a la que ya asististe.', 'error');
+      return; // Cortamos la ejecución acá, el modal no se abre
+    }
+
+    // 2: ¿El turno ya paso?
+    if (fechaReserva.getTime() < ahora.getTime()) {
+      this.mostrarToast('No puedes cancelar un turno que ya pasó.', 'error');
+      return; // Cortamos la ejecución acá
+    }
+
+    // 2.1: sigo con la logica anterior
+    this.reservaACancelar = reserva.id;
+    this.estadoPagoACancelar = reserva.estadoPago; 
+
     const diferenciaMilisegundos = fechaReserva.getTime() - ahora.getTime();
     this.cumpleAnticipacion = (diferenciaMilisegundos / (1000 * 60 * 60)) >= 48;
     this.tipoReembolsoSeleccionado = this.cumpleAnticipacion ? 'CREDITO' : 'SIN_REEMBOLSO'; 
@@ -438,5 +469,33 @@ export class HistorialReservasComponent implements OnInit {
   limpiarHover(): void {
     this.puntajeHover = 0;
   }
+
+  obtenerEstadoAsistencia(reserva: ReservaListaDTO): string {
+  if (reserva.asistio) {
+    return 'Presente';
+  }
+  
+  // Convertimos la fecha de la reserva para compararla con hoy
+  const fechaReserva = new Date(reserva.fechaHora);
+  const ahora = new Date();
+
+  // Si la fecha ya pasó y asistio sigue siendo false
+  if (fechaReserva.getTime() < ahora.getTime() && reserva.asistio === false) {
+    return 'Ausente';
+  }
+
+  // Si la fecha todavía no pasó (es a futuro)
+  return 'Pendiente';
+}
+
+esReservaFutura(fechaReserva: string | Date): boolean {
+  if (!fechaReserva) return false;
+  
+  const hoy = new Date();
+  const fecha = new Date(fechaReserva);
+  
+  // Devuelve true si la fecha de la reserva es mayor a la fecha actual (es en el futuro)
+  return fecha.getTime() > hoy.getTime();
+}
 
 }

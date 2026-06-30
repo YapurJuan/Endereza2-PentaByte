@@ -7,12 +7,12 @@ import { PersonaService } from '../../services/persona.service';
 import { AuthService } from '../../services/auth.service';
 import { jwtDecode } from 'jwt-decode';
 import { ModificarPassword } from '../../components/modificar-password/modificar-password';
-
+import { BajaLogicaComponent } from '../baja-cliente/baja-cliente'; 
 
 @Component({
   selector: 'app-mi-perfil',
   standalone: true,
-  imports: [CommonModule, RouterLink, ModificarPassword],
+  imports: [CommonModule, RouterLink, ModificarPassword, BajaLogicaComponent], 
   templateUrl: './mi-perfil.html',
 })
 export class MiPerfil implements OnInit {
@@ -26,7 +26,10 @@ export class MiPerfil implements OnInit {
   };
 
   esCliente: boolean = false;
-  usuarioLogueadoDni!: string; // ✨ Ahora manejamos el DNI como clave
+  usuarioLogueadoDni!: string; 
+  
+  
+  mostrarModalBaja: boolean = false; 
 
   constructor(
     private authService: AuthService,
@@ -40,7 +43,16 @@ export class MiPerfil implements OnInit {
     this.obtenerPerfilSesion();
   }
 
+  abrirModalBaja() {
+    this.mostrarModalBaja = true;
+  }
+
+  cerrarModalBaja() {
+    this.mostrarModalBaja = false;
+  }
+
   obtenerPerfilSesion() {
+    // ... tu código existente se mantiene intacto ...
     if (!this.authService.estaLogueado()) {
       this.router.navigate(['/login']);
       return;
@@ -52,7 +64,6 @@ export class MiPerfil implements OnInit {
       const token = this.authService.obtenerToken();
       if (token) {
         const decodedToken: any = jwtDecode(token);
-        // ✨ EXTRAEMOS EL DNI DEL 'SUB' REAL QUE MANDASTE
         this.usuarioLogueadoDni = decodedToken.sub; 
       }
 
@@ -69,14 +80,13 @@ export class MiPerfil implements OnInit {
   }
 
   cargarDatosVista() {
+    // ... tu código existente se mantiene intacto ...
     if (this.esCliente) {
-      // Buscamos al cliente directamente por su DNI unívoco
       this.clienteService.obtenerPorDni(this.usuarioLogueadoDni).subscribe({
         next: (data) => this.perfil = data,
         error: () => this.toastr.error('No se pudo traer tu ficha médica.', 'Error de Red')
       });
     } else {
-      // Buscamos a la persona (Secretario/Kine) directamente por su DNI
       this.personaService.obtenerPorDni(this.usuarioLogueadoDni).subscribe({
         next: (data) => {
           this.perfil.persona = data;
