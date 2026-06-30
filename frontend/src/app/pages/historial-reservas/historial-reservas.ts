@@ -458,4 +458,22 @@ export class HistorialReservasComponent implements OnInit {
     this.puntajeHover = 0;
   }
 
+  obtenerEstadoAsistencia(reserva: ReservaListaDTO): string {
+  if (reserva.asistio) {
+    return 'Presente';
+  }
+  
+  // Convertimos la fecha de la reserva para compararla con hoy
+  const fechaReserva = new Date(reserva.fechaHora);
+  const ahora = new Date();
+
+  // Si la fecha ya pasó y asistio sigue siendo false
+  if (fechaReserva.getTime() < ahora.getTime() && reserva.asistio === false) {
+    return 'Ausente';
+  }
+
+  // Si la fecha todavía no pasó (es a futuro)
+  return 'Pendiente';
+}
+
 }

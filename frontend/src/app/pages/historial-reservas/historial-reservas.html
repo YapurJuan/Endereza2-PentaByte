@@ -81,8 +81,8 @@
           <p class="fecha-valor">{{ reserva.fechaHora | date :'dd/MM/yyyy - HH:mm' }} hs</p>
           <p class="etiqueta-asistencia">Asistencia</p>
           <p class="valor-asistencia">
-            {{ reserva.asistio === true ? 'Presente' : (reserva.asistio === false ? 'Ausente' : 'Pendiente') }}
-          </p>        
+          {{ obtenerEstadoAsistencia(reserva) }}
+          </p>      
         </div>
 
         <div class="tarjeta-acciones">
