@@ -6,6 +6,8 @@ import pentabyte.endereza2.entity.Reembolso;
 import pentabyte.endereza2.enums.TipoReembolso;
 
 import java.util.List;
+import java.util.Optional;
+
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -25,4 +27,6 @@ public interface ReembolsoRepository extends JpaRepository<Reembolso, Long> {
             "OR (r.suscripcion IS NOT NULL AND r.reserva.cliente.persona.dni = :dni)) " +
             "ORDER BY r.fechaCreacion DESC")
      List<Reembolso> findReembolsosDineroByDni(@Param("tipo") TipoReembolso tipo, @Param("dni") String dni);
+    
+    Optional<Reembolso> findById(Long id);
 }

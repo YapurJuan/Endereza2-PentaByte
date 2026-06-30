@@ -18,4 +18,8 @@ export class ReembolsoService{
   listarReembolsosPorDni(dni: string): Observable<any[]> {
     return this.http.get<any[]>(`${this.apiUrl}/listarReembolsosPorDni?dni=${dni}`);
   }
+
+  cambiarEstadoPago(id: number): Observable<any> {
+    return this.http.patch<any>(`${this.apiUrl}/cambiarEstado/${id}`,{});
+  }
 }
