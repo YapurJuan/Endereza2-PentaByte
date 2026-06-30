@@ -64,7 +64,7 @@ export class ListarReembolsos implements OnInit {
     this.reembolsoService.listarReembolsosPorDni(this.dniBusqueda).subscribe({
       next: (data) => {
         if (data.length === 0) {
-          this.toastr.error('El DNI ingresado no corresponde a un usuario con reembolsos.', 'Búsqueda Fallida');
+          this.mensajeInfo = 'No hay reembolsos registrados para el usuario ingresado.';          
           this.limpiarFiltros(); 
         } else {
           this.enriquecerReembolsosConClientes(data);
