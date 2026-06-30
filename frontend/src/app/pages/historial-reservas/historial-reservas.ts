@@ -65,6 +65,8 @@ export class HistorialReservasComponent implements OnInit {
   filtroCancelacion: string = 'VIGENTES';  
   ordenFecha: string = 'DESC';    
   filtrosVisibles: boolean = false;
+  filtroAsistencia: string = 'TODOS';
+
 
   reservaACancelar: number | null = null;
   estadoPagoACancelar: string = '';
@@ -165,9 +167,19 @@ export class HistorialReservasComponent implements OnInit {
         coincideCancelacion = reserva.activo === false && !reserva.cancelada;
       }
 
-      return coincideTexto && coincidePago && coincideCancelacion;
+      // 👇 NUEVA LÓGICA DE ASISTENCIA 👇
+      let coincideAsistencia = true;
+      if (this.filtroAsistencia === 'ASISTIO') {
+        coincideAsistencia = reserva.asistio === true;
+      } else if (this.filtroAsistencia === 'NO_ASISTIO') {
+        coincideAsistencia = reserva.asistio !== true; // Captura false o undefined
+      }
+
+      // Agregamos coincideAsistencia al return final
+      return coincideTexto && coincidePago && coincideCancelacion && coincideAsistencia;
     });
       
+    // (Aquí sigue tu código de ordenamiento por fecha intacto...)
     resultado.sort((a, b) => {
       const obtenerMilisegundos = (fecha: any): number => {
         if (!fecha) return 0;

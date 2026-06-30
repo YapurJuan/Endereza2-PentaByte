@@ -84,4 +84,9 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
     List<Object[]> contarReservasPorActividad();
     boolean existsByCliente_IdAndAsistencia(Long  clienteId, String estado);
     boolean existsByClienteIdAndActivo(Long clienteId, boolean activo);
+    Optional<Reserva> findFirstBySuscripcionIdAndActivoTrueAndTurno_FechaHoraBetween(
+    Long suscripcionId, 
+    LocalDateTime inicio, 
+    LocalDateTime fin
+);
 }
