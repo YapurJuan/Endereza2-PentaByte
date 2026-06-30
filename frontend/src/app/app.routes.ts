@@ -29,7 +29,6 @@ import { adminGuard } from './guards/admin-guard';
 import { authCrearActividadGuard } from './guards/auth-crear-actividad.guard';
 import { noAdminGuard } from './guards/no-admin-guard'; // Lo conservamos por si lo necesitas
 import { Estadisticas } from './pages/estadisticas/estadisticas';
-import { AdministrarSecretarios } from './components/administrar-secretarios/administrar-secretarios';
 import { BajaLogicaComponent } from './pages/baja-cliente/baja-cliente';
 
 export const routes: Routes = [
