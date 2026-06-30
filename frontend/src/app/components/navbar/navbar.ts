@@ -17,6 +17,9 @@ export class NavbarComponent implements OnInit {
   isDropdownOpen: boolean = false;
   datosUsuario: any = null;
 
+  // Nuevo estado para el switch de roles
+  modoActivo: 'CLIENTE' | 'SECRETARIO' = 'CLIENTE';
+
   @ViewChild('dropdownMenu') dropdownMenu!: ElementRef;
 
   constructor(
@@ -28,6 +31,11 @@ export class NavbarComponent implements OnInit {
   ngOnInit() {
     if (this.logged) {
       this.cargarDatosUsuario();
+
+      // Si el usuario tiene ambos roles, definimos el modo inicial
+      if (this.tieneAmbosRoles) {
+        this.modoActivo = 'SECRETARIO';
+      }
     }
   }
 
@@ -87,6 +95,22 @@ export class NavbarComponent implements OnInit {
   get esCliente(): boolean {
     return this.authService.tieneRol('ROL_CLIENTE');
   }
+
+  // ------ LÓGICA PARA EL SWITCH ------
+  get tieneAmbosRoles(): boolean {
+    return this.esCliente && this.esSecretario;
+  }
+
+  get mostrarOpcionesSecretario(): boolean {
+    if (this.tieneAmbosRoles) return this.modoActivo === 'SECRETARIO';
+    return this.esSecretario;
+  }
+
+  get mostrarOpcionesCliente(): boolean {
+    if (this.tieneAmbosRoles) return this.modoActivo === 'CLIENTE';
+    return this.esCliente;
+  }
+  // -----------------------------------
 
   toggleDropdown(){
     this.isDropdownOpen = !this.isDropdownOpen;

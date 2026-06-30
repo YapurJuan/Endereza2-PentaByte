@@ -556,9 +556,35 @@ public class ReservaService {
     // 5. Registro Exitoso
     System.out.println("🚨 Registrando asistencia para ID: " + reserva.getId());
     reserva.setAsistencia(true);
-    reserva.setActivo(false);
+
     reservaRepository.saveAndFlush(reserva);
     
     return GenericResponseDTO.success("Se registró la asistencia correctamente.");
+}
+
+
+    @Transactional
+    public GenericResponseDTO registrarAsistenciaPorSuscripcion(Long suscripcionId) {
+    LocalDateTime ahora = LocalDateTime.now();
+    
+    // 1. Buscamos qué turno de este abono corresponde al horario actual (+/- 30 min)
+    Optional<Reserva> reservaOpt = reservaRepository.findFirstBySuscripcionIdAndActivoTrueAndTurno_FechaHoraBetween(
+            suscripcionId, 
+            ahora.minusMinutes(30), 
+            ahora.plusMinutes(30)
+    );
+
+    if (reservaOpt.isEmpty()) {
+        return GenericResponseDTO.error("Error: No tienes un turno asignado en este horario para tu abono mensual.");
+    }
+
+    Reserva reservaActual = reservaOpt.get();
+    
+    // 2. Obtenemos el DNI del cliente asociado a esta reserva
+    // (Ajusta 'getPersona().getDni()' según cómo tengas armada tu entidad Cliente)
+    String dniCliente = reservaActual.getCliente().getPersona().getDni();
+
+    // 3. ¡Reutilizamos tu método original que ya tiene todas las validaciones!
+    return this.registrarAsistencia(dniCliente, reservaActual.getId());
 }
 }

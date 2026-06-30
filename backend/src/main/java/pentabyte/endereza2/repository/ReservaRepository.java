@@ -101,4 +101,9 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
            "AND r.activo = true " +
            "AND r.suscripcion IS NULL")
     BigDecimal sumarCostoIndividualesPorActividad(@Param("actividadId") Long actividadId);
+    Optional<Reserva> findFirstBySuscripcionIdAndActivoTrueAndTurno_FechaHoraBetween(
+    Long suscripcionId, 
+    LocalDateTime inicio, 
+    LocalDateTime fin
+);
 }

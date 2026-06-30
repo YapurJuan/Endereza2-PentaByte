@@ -4,6 +4,7 @@ import { RegistroClienteComponent } from './pages/registro-cliente/registro-clie
 import { LoginComponent } from './pages/login/login';
 import { PanelAdmin } from './pages/panel-admin/panel-admin';
 import { AdministrarActividad } from './components/administrar-actividad/administrar-actividad';
+import { AdministrarSecretarios } from './components/administrar-secretarios/administrar-secretarios';
 import { OpcionesReservas } from './pages/opciones-reservas/opciones-reservas';
 import { RealizarSuscripcion } from './pages/realizar-suscripcion/realizar-suscripcion';
 import { ReservarPack } from './components/reservar-pack/reserva-pack';
@@ -28,7 +29,6 @@ import { adminGuard } from './guards/admin-guard';
 import { authCrearActividadGuard } from './guards/auth-crear-actividad.guard';
 import { noAdminGuard } from './guards/no-admin-guard'; // Lo conservamos por si lo necesitas
 import { Estadisticas } from './pages/estadisticas/estadisticas';
-import { AdministrarSecretarios } from './components/administrar-secretarios/administrar-secretarios';
 import { BajaLogicaComponent } from './pages/baja-cliente/baja-cliente';
 
 export const routes: Routes = [

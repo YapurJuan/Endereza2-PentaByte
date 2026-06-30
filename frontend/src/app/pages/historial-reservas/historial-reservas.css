@@ -12,8 +12,8 @@
 
 /* Título principal de la página (Adaptado al rojo del registro) */
 .titulo {
-  color: #e30613;
-  border-bottom: 2px solid #e30613;
+  color: #9f0712;
+  border-bottom: 2px solid #9f0712;
   padding-bottom: 0.5rem;
   margin-bottom: 2rem;
   text-align: center; /* Alineado al centro como en el registro */
@@ -31,7 +31,7 @@
 }
 .estado-mensaje.error {
   background-color: #fee2e2;
-  color: #e30613;
+  color: #9f0712;
   border: 1px solid #fca5a5;
 }
 
@@ -51,7 +51,7 @@
   background-color: #ffffff;
   border-radius: 12px; /* Adaptado al radio del registro */
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1); /* Sombra del registro */
-  border-left: 5px solid #e30613; /* Borde con el color principal */
+  border-left: 5px solid #9f0712; /* Borde con el color principal */
   border-top: 1px solid #dcdcdc;
   border-right: 1px solid #dcdcdc;
   border-bottom: 1px solid #dcdcdc;
@@ -188,11 +188,11 @@
 }
 
 .btn-cancelar {
-  background-color: #e30613; /* Rojo principal del registro */
+  background-color: #9f0712; /* Rojo principal del registro */
   color: white;
 }
 .btn-cancelar:hover { 
-  background-color: #b3050f; /* Rojo oscuro hover */
+  background-color: #9f0712; /* Rojo oscuro hover */
   transform: translateY(-1px);
   box-shadow: 0 4px 8px rgba(227, 6, 19, 0.3);
 }
@@ -231,10 +231,10 @@
 /* Títulos de los modales */
 .modal-titulo {
   margin-top: 0;
-  color: #e30613; /* Rojo principal */
+  color: #9f0712; /* Rojo principal */
   font-size: 1.5rem;
   font-weight: bold;
-  border-bottom: 2px solid #e30613;
+  border-bottom: 2px solid #9f0712;
   padding-bottom: 0.75rem;
   margin-bottom: 1rem;
   text-align: center;
@@ -272,19 +272,19 @@
 }
 .select-reembolso:focus {
   outline: none;
-  border-color: #e30613; 
-  box-shadow: 0 0 0 2px rgba(227, 6, 21, 0.74); 
+  border-color: #9f0712; 
+  box-shadow: 0 0 0 2px #9f0712; 
 }
 
 /* Colores dinámicos para los textos de estado (Activo, Pagado, etc) */
 .estado-texto { font-weight: bold; }
 .estado-ok { color: #10b981; } /* Verde */
 .estado-alerta { color: #d97706; } /* Naranja */
-.estado-error { color: #e30613; } /* Rojo principal */
+.estado-error { color: #9f0712; } /* Rojo principal */
 
 /* Cartel rojo cuando la cancelación tiene penalidad (< 48hs) */
 .alerta-cancelacion {
-  color: #e30613;
+  color: #9f0712;
   font-weight: bold;
   display: block;
   background-color: #fee2e2;
@@ -389,7 +389,7 @@
   color: #ffffff;            /* Letra blanca para contrastar */
 }
 .toast-container.error {
-  background-color: #e30613; /* Rojo principal del centro */
+  background-color: #9f0712; /* Rojo principal del centro */
   color: #ffffff;            /* Letra blanca */
 }
 .toast-container.info {
@@ -542,15 +542,15 @@
 
 /* Efecto al pasar el mouse (hover) */
 .tab-btn:hover {
-  color: #e30613;
+  color: #9f0712;
   background-color: #f5f5f5f6; /* Fondo suave */
   border-radius: 8px 8px 0 0; /* Redondea solo arriba */
 }
 
 /* Estilo exclusivo para la pestaña seleccionada (activa) */
 .tab-btn.activo {
-  color: #e30613; /* Rojo principal de tu registro */
-  border-bottom: 3px solid #e30613; /* Línea roja gruesa abajo */
+  color: #9f0712; /* Rojo principal de tu registro */
+  border-bottom: 3px solid #9f0712; /* Línea roja gruesa abajo */
 }
 
 @keyframes desplegar {
