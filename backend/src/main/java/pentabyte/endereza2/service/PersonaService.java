@@ -15,10 +15,13 @@ import pentabyte.endereza2.dto.ClienteDTO;
 import pentabyte.endereza2.dto.PersonaDTO;
 import pentabyte.endereza2.entity.Cliente;
 import pentabyte.endereza2.entity.Persona;
+import pentabyte.endereza2.repository.ClienteRepository;
 import pentabyte.endereza2.entity.Rol;
 import pentabyte.endereza2.exception.TurnoNoEncontradoException;
 import pentabyte.endereza2.repository.PersonaRepository;
 import pentabyte.endereza2.repository.RolRepository;
+
+import java.security.SecureRandom;
 
 @Service
 public class PersonaService {
@@ -27,6 +30,9 @@ public class PersonaService {
 	private final ClienteService clienteService;
 	private final EmailService emailService;
 	private PasswordEncoder passwordEncoder;
+
+	@Autowired
+	private ClienteRepository clienteRepository;
 
 	@Autowired
 	private RolRepository rolRepository;
@@ -166,6 +172,18 @@ public class PersonaService {
 		return personaRepository.save(persona);
 	}
 
+	//  Metodo para generar una contraseña de 10 caracteres
+	private String generarPasswordAleatorio() {
+		String caracteres = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%";
+		StringBuilder pwd = new StringBuilder();
+		SecureRandom rnd = new SecureRandom();
+		while (pwd.length() < 10) {
+			int index = (int) (rnd.nextFloat() * caracteres.length());
+			pwd.append(caracteres.charAt(index));
+		}
+		return pwd.toString();
+	}
+
 	// 3. Escenario B: No existe, se crea completo con el rol asignado
 	@Transactional
 	public Persona crearSecretarioNuevo(Persona nuevaPersona) {
@@ -174,8 +192,11 @@ public class PersonaService {
 			throw new RuntimeException("El email ya está registrado");
 		}
 
+		// Generamos la contraseña en texto plano (La guardamos en una variable para el correo)
+		String passwordPlano = generarPasswordAleatorio();
+
 		// 2. Hashear la contraseña antes de guardar
-		String contraseniaHasheada = passwordEncoder.encode(nuevaPersona.getPassword());
+		String contraseniaHasheada = passwordEncoder.encode(passwordPlano);
 		nuevaPersona.setPassword(contraseniaHasheada);
 
 		// 3. Buscar y asignar los roles
@@ -194,7 +215,17 @@ public class PersonaService {
 		nuevaPersona.getRoles().add(rolSecretario);
 		nuevaPersona.getRoles().add(rolCliente);
 
-		return personaRepository.save(nuevaPersona);
+		// 4. Guardamos la persona en la base de datos
+		Persona personaGuardada = personaRepository.save(nuevaPersona);
+
+		Cliente nuevoClientePerfil = new Cliente();
+		nuevoClientePerfil.setPersona(personaGuardada);
+		// 4. Guardamos el perfil en la tabla 'clientes'
+		clienteRepository.save(nuevoClientePerfil);
+
+		emailService.enviarCredencialesSecretario(personaGuardada, passwordPlano);
+
+		return personaGuardada;
 	}
 
 	// Dar de baja a un secretario (quitarle el rol)

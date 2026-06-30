@@ -208,4 +208,24 @@ public class EmailService {
         // Despachamos el correo hacia la bandeja de Mailtrap
         mailSender.send(message);
     }
+
+    // enviar clave aleatoria al secretario
+    public void enviarCredencialesSecretario(Persona persona, String passwordPlano) {
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setFrom("no-reply@endereza2.com");
+        message.setSubject("¡Bienvenido al equipo de Endereza2! - Credenciales de Acceso");
+
+        message.setTo(persona.getEmail());
+        message.setText("Hola " + persona.getNombre() + ",\n\n"
+                + "Se te ha creado una cuenta de Secretario en el sistema de Endereza2 (Centro de Kinesiología).\n"
+                + "Tus credenciales de acceso para el panel administrativo son:\n\n"
+                + "DNI: " + persona.getDni() + "\n"
+                + "Contraseña Temporal: " + passwordPlano + "\n\n"
+                + "Por favor, ingresá al sistema mediante tu DNI y cambiá esta clave a la brevedad desde tu perfil por motivos de seguridad.\n\n"
+                + "Gracias por sumarte al equipo.\n\n"
+                + "Saludos,\nEl equipo de Endereza2.");
+
+        // Despachamos el correo hacia la bandeja de Mailtrap
+        mailSender.send(message);
+    }
 }

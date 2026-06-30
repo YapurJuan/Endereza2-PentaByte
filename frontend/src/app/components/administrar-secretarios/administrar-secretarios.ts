@@ -40,7 +40,7 @@ export class AdministrarSecretarios implements OnInit {
   
   // Objeto para el secretario nuevo
   nuevoSecretario: any = { 
-    dni: '', nombre: '', apellido: '', email: '', password: '', fechaNacimiento: '', telefono: '' 
+    dni: '', nombre: '', apellido: '', email: '', fechaNacimiento: '', telefono: '' 
   };
 
   constructor(private http: HttpClient, private toastr: ToastrService) {}
@@ -78,7 +78,7 @@ export class AdministrarSecretarios implements OnInit {
     this.estadoBusqueda = 'INICIAL';
     this.dniBusqueda = '';
     this.telefonoOpcional = '';
-    this.nuevoSecretario = { dni: '', nombre: '', apellido: '', email: '', password: '', fechaNacimiento: '', telefono: '' };
+    this.nuevoSecretario = { dni: '', nombre: '', apellido: '', email: '', fechaNacimiento: '', telefono: '' };
   }
 
   verificarDni() {
@@ -164,7 +164,7 @@ export class AdministrarSecretarios implements OnInit {
     
     this.http.post('http://localhost:8080/api/personas/crear-secretario', this.nuevoSecretario).subscribe({
       next: () => {
-        this.toastr.success('El nuevo secretario fue registrado exitosamente.', '¡Secretario Creado!');
+        this.toastr.success('El nuevo secretario fue registrado exitosamente. Se envió su clave de acceso al correo ingresado', '¡Secretario Creado!');
         this.toggleFormulario();
         this.cargarSecretarios(); // Recargamos la lista
       },
