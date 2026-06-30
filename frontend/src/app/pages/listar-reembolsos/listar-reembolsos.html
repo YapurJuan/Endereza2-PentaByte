@@ -139,12 +139,34 @@
             </td>
             
             <!-- Estado Pago -->
-            <td class="px-6 py-4">
-              <span [ngClass]="reembolso.pagado ? 'bg-green-100 text-green-800 border-green-200' : 'bg-red-50 text-red-900 border-red-200'"
-                    class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold border">
+            <td class="px-6 py-4 relative">
+              <button type="button" 
+                      (click)="toggleDropdown(reembolso.id, $event)"
+                      class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold border cursor-pointer select-none transition-all hover:scale-105 active:scale-95"
+                      [ngClass]="reembolso.pagado ? 'bg-green-100 text-green-800 border-green-200' : 'bg-red-50 text-red-900 border-red-200'">
                 <span [ngClass]="reembolso.pagado ? 'bg-green-500' : 'bg-red-700'" class="w-1.5 h-1.5 rounded-full mr-1.5"></span>
                 {{ reembolso.pagado ? 'Pagado' : 'Pendiente' }}
-              </span>
+                <i class="fas fa-chevron-down text-[9px] ml-1.5 opacity-70"></i>
+              </button>
+
+              <!-- Menú Desplegable Flotante -->
+              <div *ngIf="dropdownAbiertoId === reembolso.id" 
+                   class="absolute right-6 mt-1 w-32 bg-white rounded-lg border border-gray-200 shadow-lg z-50 overflow-hidden py-1 animate-fade-in">
+                <button type="button"
+                        (click)="seleccionarNuevoEstado(reembolso, false)"
+                        class="w-full text-left px-3 py-2 text-xs font-semibold flex items-center gap-2 hover:bg-gray-50 transition-colors"
+                        [ngClass]="{'text-red-700 bg-red-50/40': !reembolso.pagado, 'text-gray-600': reembolso.pagado}">
+                  <span class="w-1.5 h-1.5 rounded-full bg-red-700"></span>
+                  Pendiente
+                </button>
+                <button type="button"
+                        (click)="seleccionarNuevoEstado(reembolso, true)"
+                        class="w-full text-left px-3 py-2 text-xs font-semibold flex items-center gap-2 hover:bg-gray-50 transition-colors"
+                        [ngClass]="{'text-green-800 bg-green-50/40': reembolso.pagado, 'text-gray-600': !reembolso.pagado}">
+                  <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
+                  Pagado
+                </button>
+              </div>
             </td>
 
           </tr>
@@ -153,4 +175,49 @@
     </div>
   </div>
 
+</div>
+
+<!-- MODAL DE CONFIRMACIÓN (Al final de todo el archivo) -->
+<div *ngIf="mostrarModalConfirmacion" 
+     class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fade-in">
+  <div class="bg-white rounded-xl border border-gray-200 shadow-xl max-w-md w-full overflow-hidden p-6 space-y-4">
+    
+    <div class="flex items-center gap-3 text-amber-600 bg-amber-50 p-3 rounded-lg border border-amber-200">
+      <i class="fas fa-exclamation-triangle text-xl"></i>
+      <h3 class="text-base font-bold text-amber-900">¿Confirmar cambio de estado de pago?</h3>
+    </div>
+
+    <div class="text-sm text-gray-600 space-y-1">
+      <p>Estás a punto de modificar el estado de pago para el afiliado:</p>
+      <p class="font-bold text-gray-800">{{ reembolsoSeleccionado?.nombreCompletoCliente }}</p>
+      <p class="text-xs text-gray-400">Concepto: {{ reembolsoSeleccionado?.reserva?.actividadNombre || reembolsoSeleccionado?.suscripcion?.actividadNombre }}</p>
+      <div class="pt-2 flex items-center gap-2">
+        <span>Estado actual:</span>
+        <span class="text-xs font-bold px-2 py-0.5 rounded border" 
+              [ngClass]="reembolsoSeleccionado?.pagado ? 'bg-green-100 border-green-200 text-green-800' : 'bg-red-100 border-red-200 text-red-800'">
+          {{ reembolsoSeleccionado?.pagado ? 'Pagado' : 'Pendiente' }}
+        </span>
+        <i class="fas fa-long-arrow-alt-right text-gray-400"></i>
+        <span>Nuevo estado:</span>
+        <span class="text-xs font-bold px-2 py-0.5 rounded border" 
+              [ngClass]="nuevoEstadoSeleccionado ? 'bg-green-100 border-green-200 text-green-800' : 'bg-red-100 border-red-200 text-red-800'">
+          {{ nuevoEstadoSeleccionado ? 'Pagado' : 'Pendiente' }}
+        </span>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-end gap-3 pt-2">
+      <button type="button" 
+              (click)="cancelarCambioEstado()"
+              class="px-4 py-2 border border-gray-300 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-50 transition-all active:scale-98">
+        Cancelar
+      </button>
+      <button type="button" 
+              (click)="confirmarCambioEstado()"
+              class="px-4 py-2 bg-gray-800 hover:bg-gray-900 text-white text-sm font-semibold rounded-lg transition-all active:scale-98 shadow-sm">
+        Confirmar Cambio
+      </button>
+    </div>
+
+  </div>
 </div>
