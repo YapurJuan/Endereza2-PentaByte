@@ -1,17 +1,45 @@
 <div class="max-w-5xl mx-auto">
   
-  <div class="flex items-center justify-between mb-8">
-    <div>
-      <h2 class="text-3xl font-bold text-gray-800">Panel de Reseñas</h2>
-      <p class="text-gray-500 mt-1">Supervisá la calidad y satisfacción de las clases.</p>
-    </div>
-    
-    <button *ngIf="detalleActual" (click)="volverAlListado()" 
-            class="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-gray-50 text-gray-700 font-medium transition-colors">
-      <i class="fas fa-arrow-left"></i> Volver 
-    </button>
+  <div class="mb-8 flex flex-col gap-5">
+  
+  <div>
+    <h1 class="text-3xl font-bold text-gray-900">Panel de Reseñas</h1>
+    <p class="text-gray-500 mt-1">Supervisá la calidad y satisfacción de las clases.</p>
   </div>
 
+  <button *ngIf="detalleActual" (click)="volverAlListado()" 
+            class="w-fit self-start flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-gray-50 text-gray-700 font-medium transition-colors">
+      <i class="fas fa-arrow-left"></i> Volver 
+  </button>
+
+  <div class="flex flex-wrap items-center gap-6 bg-white py-3 px-5 rounded-xl shadow-sm w-fit">
+    <span class="font-semibold text-gray-600 text-sm">Ordenar lista por:</span>
+
+    <div class="flex items-center gap-2">
+      <label class="text-xs font-bold text-gray-400 uppercase tracking-wider">Fecha</label>
+      <select #selectFecha 
+              (change)="onFechaChange(selectFecha.value, selectPromedio)" 
+              class="bg-gray-50 text-gray-700 text-sm rounded-lg py-2 px-3 outline-none cursor-pointer hover:bg-gray-100 transition-colors">
+        <option value="" disabled selected>Seleccionar...</option>
+        <option value="recientes">Más recientes</option>
+        <option value="antiguas">Más antiguas</option>
+      </select>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <label class="text-xs font-bold text-gray-400 uppercase tracking-wider">Valoración</label>
+      <select #selectPromedio 
+              (change)="onPromedioChange(selectPromedio.value, selectFecha)" 
+              class="bg-gray-50 text-gray-700 text-sm rounded-lg py-2 px-3 outline-none cursor-pointer hover:bg-gray-100 transition-colors">
+        <option value="" disabled selected>Seleccionar...</option>
+        <option value="mejores">Mejores promedios</option>
+        <option value="peores">Peores promedios</option>
+      </select>
+    </div>
+  </div>
+
+</div>
+  
   <div *ngIf="cargandoGeneral" class="flex justify-center py-20">
     <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-red-900"></div>
   </div>

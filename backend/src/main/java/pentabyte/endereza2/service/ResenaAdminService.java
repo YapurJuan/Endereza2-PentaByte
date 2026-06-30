@@ -31,7 +31,8 @@ public class ResenaAdminService {
         
         for (ResumenTurnoDTO r : resumen) {
             if (r.getPromedio() != null) {
-                BigDecimal bd = new BigDecimal(r.getPromedio()).setScale(1, RoundingMode.HALF_UP);
+            	double promedioAjustado = r.getPromedio() + 1.0;
+                BigDecimal bd = new BigDecimal(promedioAjustado).setScale(1, RoundingMode.HALF_UP);
                 r.setPromedio(bd.doubleValue());
             } else {
                 r.setPromedio(0.0);
