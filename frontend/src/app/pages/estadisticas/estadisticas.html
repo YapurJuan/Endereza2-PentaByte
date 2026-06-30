@@ -18,7 +18,7 @@
         <p>Cargando gráfico de demanda...</p>
       </div>
 
-      <div class="chart-container" style="height: 220px;" *ngIf="demandaCargada">
+      <div class="chart-container" style="height: 450px ;width: 100%; position: relative;" *ngIf="demandaCargada">
         <canvas baseChart
           [data]="demandaData"
           [options]="opcionesDemanda"
@@ -26,7 +26,22 @@
         </canvas>
       </div>
     </div>
-
+    <div class="card mb-4 p-3">
+  <div class="filtro-container">
+  <label for="filtroActividad" class="filtro-label">Filtrar finanzas por:</label>
+  
+  <select 
+    id="filtroActividad" 
+    class="form-select" 
+    [(ngModel)]="actividadSeleccionada" 
+    (change)="onFiltroCambio()">
+    
+    <option [ngValue]="null">Todas las actividades (Vista Global)</option>
+    <option *ngFor="let act of actividades" [ngValue]="act.id">
+      {{ act.nombre }}
+    </option>
+  </select>
+</div>
     <div class="financiera-column">
 
       <div class="card ingresos-card">

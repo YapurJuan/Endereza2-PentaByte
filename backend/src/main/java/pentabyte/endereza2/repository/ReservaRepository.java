@@ -84,4 +84,21 @@ public interface ReservaRepository extends JpaRepository<Reserva, Long> {
     List<Object[]> contarReservasPorActividad();
     boolean existsByCliente_IdAndAsistencia(Long  clienteId, String estado);
     boolean existsByClienteIdAndActivo(Long clienteId, boolean activo);
+
+    // 1. INGRESOS REALES: Suma los pagos de reservas individuales (sin suscripción) para una actividad
+    @Query("SELECT COALESCE(SUM(p.monto), 0) FROM Reserva r " +
+           "JOIN r.pagos p " +
+           "JOIN r.turno t " +
+           "WHERE t.actividad.id = :actividadId " +
+           "AND r.activo = true " +
+           "AND r.suscripcion IS NULL")
+    BigDecimal sumarIngresosIndividualesPorActividad(@Param("actividadId") Long actividadId);
+
+    // 2. COSTO TOTAL: Suma el costo base de las reservas individuales para una actividad
+    @Query("SELECT COALESCE(SUM(r.costo), 0) FROM Reserva r " +
+           "JOIN r.turno t " +
+           "WHERE t.actividad.id = :actividadId " +
+           "AND r.activo = true " +
+           "AND r.suscripcion IS NULL")
+    BigDecimal sumarCostoIndividualesPorActividad(@Param("actividadId") Long actividadId);
 }
