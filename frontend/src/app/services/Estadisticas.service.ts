@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient,HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 export interface EstadisticasFinancieras {
@@ -31,8 +31,15 @@ export class EstadisticasService {
   constructor(private http: HttpClient) { }
 
   // 4. El método que llama al endpoint @GetMapping("/financieras")
-  getEstadisticasFinancieras(): Observable<EstadisticasFinancieras> {
-    return this.http.get<EstadisticasFinancieras>(`${this.apiUrl}/financieras`);
+  getEstadisticasFinancieras(actividadId?: number): Observable<EstadisticasFinancieras> {
+    let params = new HttpParams();
+    
+    // Si el componente nos envía un ID, lo agregamos como parámetro de consulta
+    if (actividadId !== undefined && actividadId !== null) {
+      params = params.set('actividadId', actividadId.toString());
+    }
+
+    return this.http.get<EstadisticasFinancieras>(`${this.apiUrl}/financieras`, { params });
   }
   getEstadisticasDemanda(): Observable<EstadisticasDemanda> {
     return this.http.get<EstadisticasDemanda>(`${this.apiUrl}/demanda`);

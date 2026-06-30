@@ -5,9 +5,11 @@ import { CommonModule } from '@angular/common';
 // 2. Los tipos de datos estrictos de Chart.js para que no te tire error de tipado
 import { ChartConfiguration, ChartData, ChartType } from 'chart.js';
 import { EstadisticasService,EstadisticasFinancieras,EstadisticasDemanda } from '../../services/Estadisticas.service';
+import { FormsModule } from '@angular/forms';
+import { ActividadService } from '../../services/actividad.service';
 @Component({
   selector: 'app-estadisticas',
-  imports: [CommonModule, BaseChartDirective],  
+  imports: [CommonModule, BaseChartDirective,FormsModule],  
   templateUrl: './estadisticas.html',
   styleUrl: './estadisticas.css',
 })
@@ -15,6 +17,8 @@ export class Estadisticas implements OnInit{
   public ingresosType: ChartType = 'doughnut';
   public demandaType: ChartType = 'bar';
   public demandaCargada: boolean = false;
+  public actividades: any[] = []; 
+  public actividadSeleccionada: number | null = null;
   // El gráfico arranca vacío [0, 0]
   public ingresosData: ChartData<'doughnut'> = {
     labels: ['Abonos Mensuales', 'Reservas Individuales'],
@@ -47,6 +51,16 @@ export class Estadisticas implements OnInit{
       y: {
         beginAtZero: true,
         ticks: { stepSize: 1 } // Fuerza a que el eje Y muestre números enteros (no podés tener 1.5 reservas)
+        ,title: {
+          display: true,
+          text: 'Cantidad de Reservas', // El texto que querés mostrar
+          color: '#6b7280', // Un gris sutil para que combine con el resto de la tarjeta
+          font: {
+            size: 13,
+            weight: 'bold'
+          },
+          padding: { bottom: 10 } // Le da un poco de aire separándolo de los números
+        }
       }
     }
   };
@@ -60,21 +74,36 @@ export class Estadisticas implements OnInit{
   public datosFinancieros: EstadisticasFinancieras | null = null;
 
   // Inyectamos tu nuevo servicio
-  constructor(private estadisticasService: EstadisticasService) {}
+  constructor(private estadisticasService: EstadisticasService,private actividadService: ActividadService) {}
 
   // Apenas carga la página, llamamos al backend
   ngOnInit(): void {
+    this.cargarActividades();
     this.cargarFinanzas();
     this.cargarDemanda();
   }
 
+  cargarActividades(): void {
+    // Usamos el método que ya tenías en tu ActividadService
+    this.actividadService.listarActividades().subscribe({
+      next: (data) => {
+        // Asignamos la lista que viene del backend
+        this.actividades = data;
+      },
+      error: (err) => {
+        console.error("Error al cargar la lista de actividades para el filtro", err);
+      }
+    });
+  }
   cargarFinanzas(): void {
-    this.estadisticasService.getEstadisticasFinancieras().subscribe({
+    // Si actividadSeleccionada es null, pasamos undefined para el global
+    const id = this.actividadSeleccionada !== null ? this.actividadSeleccionada : undefined;
+
+    this.estadisticasService.getEstadisticasFinancieras(id).subscribe({
       next: (datos) => {
-        // 1. Guardamos los datos para usarlos en el HTML
         this.datosFinancieros = datos;
 
-        // 2. ACTUALIZAMOS EL GRÁFICO (Chart.js se actualiza solo al reasignar el objeto)
+        // Actualización del gráfico
         this.ingresosData = {
           labels: ['Abonos Mensuales', 'Reservas Individuales'],
           datasets: [{
@@ -85,10 +114,11 @@ export class Estadisticas implements OnInit{
           }]
         };
       },
-      error: (err) => {
-        console.error('Error al cargar las finanzas:', err);
-      }
+      error: (err) => console.error('Error al cargar las finanzas:', err)
     });
+  }
+  onFiltroCambio(): void {
+    this.cargarFinanzas();
   }
   cargarDemanda(): void {
     this.estadisticasService.getEstadisticasDemanda().subscribe({

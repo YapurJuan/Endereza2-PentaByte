@@ -20,19 +20,18 @@ public class EstadisticasController {
     @Autowired
     private EstadisticasServices estadisticasServices;
 
-    @GetMapping("/financieras") 
-    public ResponseEntity<?> estadisticasFinancieras() {
+    @GetMapping("/financieras")
+    public ResponseEntity<?> estadisticasFinancieras(@RequestParam(required = false) Long actividadId) {
         try {
-            // Llama al servicio que procesa la matemática pesada de reservas y suscripciones
-            EstadisticasFinancierasDto estadisticas = this.estadisticasServices.traerDtoFinancieros();
-            return ResponseEntity.status(HttpStatus.OK).body(estadisticas);
+            EstadisticasFinancierasDto dto = this.estadisticasServices.traerDtoFinancieros(actividadId);
+            return ResponseEntity.status(HttpStatus.OK).body(dto);
         }
         catch (Exception e) {
             Map<String, String> error = new HashMap<>();
-            error.put("mensaje", "No se pudo obtener los datos financieros");
+            error.put("mensaje", "No se pudo obtener las estadísticas financieras");
             error.put("detalles", e.getMessage());
             
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);    
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
         }
     }
 

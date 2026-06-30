@@ -93,3 +93,61 @@
   margin: 0;
   font-size: 1rem;
 }
+/* Contenedor principal del filtro */
+.filtro-container {
+    background-color: #ffffff;
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+/* Etiqueta del filtro */
+.filtro-label {
+    font-weight: 600;
+    color: #374151;
+    font-size: 0.95rem;
+    white-space: nowrap;
+}
+
+/* Estilo para el select (moderno y espaciado) */
+.form-select {
+    padding: 0.6rem 1rem;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    color: #1f2937;
+    background-color: #f9fafb;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    min-width: 280px;
+    outline: none;
+}
+
+/* Efecto al pasar el mouse */
+.form-select:hover {
+    border-color: #3b82f6;
+    background-color: #ffffff;
+}
+
+/* Efecto al hacer clic (focus) */
+.form-select:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+}
+
+/* Adaptación para pantallas pequeñas */
+@media (max-width: 640px) {
+    .filtro-container {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+    
+    .form-select {
+        width: 100%;
+    }
+}

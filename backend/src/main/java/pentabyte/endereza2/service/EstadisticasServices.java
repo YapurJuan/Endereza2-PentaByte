@@ -20,21 +20,34 @@ public class EstadisticasServices {
     @Autowired
     private SuscripcionRepository suscripcionRepository;
 
-    public EstadisticasFinancierasDto traerDtoFinancieros(){
+   public EstadisticasFinancierasDto traerDtoFinancieros(Long actividadId) {
         EstadisticasFinancierasDto dto = new EstadisticasFinancierasDto();
-        // 1. INGRESOS REALES (La plata que ya entró)
-        BigDecimal ingresosAbonos = suscripcionRepository.sumarIngresosPorAbonos();
-        BigDecimal ingresosIndividuales = reservaRepository.sumarIngresosPorReservasIndividuales();
+        
+        BigDecimal ingresosAbonos;
+        BigDecimal ingresosIndividuales;
+        BigDecimal costoTotalAbonos;
+        BigDecimal costoTotalIndividuales;
+
+        if (actividadId != null) {
+            // CON FILTRO: Usamos las consultas nuevas
+            ingresosAbonos = suscripcionRepository.sumarIngresosSuscripcionPorActividad(actividadId);
+            ingresosIndividuales = reservaRepository.sumarIngresosIndividualesPorActividad(actividadId);
+            costoTotalAbonos = suscripcionRepository.sumarCostoSuscripcionPorActividad(actividadId);
+            costoTotalIndividuales = reservaRepository.sumarCostoIndividualesPorActividad(actividadId);
+        } else {
+            // SIN FILTRO: Usá los métodos que ya tenías para el total global
+            ingresosAbonos = suscripcionRepository.sumarIngresosPorAbonos(); // Reemplazá con tus nombres reales
+            ingresosIndividuales = reservaRepository.sumarIngresosPorReservasIndividuales();
+            costoTotalAbonos = suscripcionRepository.sumarCostoTotalAbonos();
+            costoTotalIndividuales = reservaRepository.sumarCostoTotalReservasIndividuales();
+        }
+
+        // Matemáticas para los totales y deudas
         BigDecimal ingresosTotales = ingresosAbonos.add(ingresosIndividuales);
         dto.setTotalAbonos(ingresosAbonos);
         dto.setTotalReservasIndividuales(ingresosIndividuales);
         dto.setIngresosTotales(ingresosTotales);
         
-        // 2. EXPECTATIVA FINANCIERA (La plata que debería haber entrado)
-        BigDecimal costoTotalAbonos = suscripcionRepository.sumarCostoTotalAbonos();
-        BigDecimal costoTotalIndividuales = reservaRepository.sumarCostoTotalReservasIndividuales();
-
-        // 3. CÁLCULO DE DEUDA (Costo total - Ingresos reales = Lo que falta cobrar)
         BigDecimal deudaAbonos = costoTotalAbonos.subtract(ingresosAbonos);
         BigDecimal deudaIndividuales = costoTotalIndividuales.subtract(ingresosIndividuales);
         
@@ -42,12 +55,12 @@ public class EstadisticasServices {
         dto.setDeudaReservasIndividuales(deudaIndividuales);
         dto.setDineroACobrarTotal(deudaAbonos.add(deudaIndividuales));
 
-        // 4. PORCENTAJES PARA EL GRÁFICO DE TORTA
+        // Porcentajes
         if (ingresosTotales.compareTo(BigDecimal.ZERO) > 0) {
             double porcAbonos = ingresosAbonos.multiply(new BigDecimal("100"))
-                    .divide(ingresosTotales, 2, RoundingMode.HALF_UP).doubleValue();
+                    .divide(ingresosTotales, 2, java.math.RoundingMode.HALF_UP).doubleValue();
             double porcIndividuales = ingresosIndividuales.multiply(new BigDecimal("100"))
-                    .divide(ingresosTotales, 2, RoundingMode.HALF_UP).doubleValue();
+                    .divide(ingresosTotales, 2, java.math.RoundingMode.HALF_UP).doubleValue();
 
             dto.setPorcentajeAbonos(porcAbonos);
             dto.setPorcentajeReservasIndividuales(porcIndividuales);

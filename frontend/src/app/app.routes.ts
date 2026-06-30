@@ -4,6 +4,7 @@ import { RegistroClienteComponent } from './pages/registro-cliente/registro-clie
 import { LoginComponent } from './pages/login/login';
 import { PanelAdmin } from './pages/panel-admin/panel-admin';
 import { AdministrarActividad } from './components/administrar-actividad/administrar-actividad';
+import { AdministrarSecretarios } from './components/administrar-secretarios/administrar-secretarios';
 import { OpcionesReservas } from './pages/opciones-reservas/opciones-reservas';
 import { RealizarSuscripcion } from './pages/realizar-suscripcion/realizar-suscripcion';
 import { ReservarPack } from './components/reservar-pack/reserva-pack';
@@ -22,8 +23,7 @@ import { MiPerfil } from './pages/mi-perfil/mi-perfil';
 import { VerResenasComponent } from './pages/ver-resenas/ver-resenas';
 
 import { RecuperarPassword } from './pages/recuperar-password/recuperar-password';
-
-
+import {ListarReembolsos} from './pages/listar-reembolsos/listar-reembolsos'
 import { Resenas } from './pages/resenas/resenas';
 // Guards integrados de tu rama de pruebas
 import { loginGuard } from './guards/login-guard';
@@ -32,7 +32,6 @@ import { adminGuard } from './guards/admin-guard';
 import { authCrearActividadGuard } from './guards/auth-crear-actividad.guard';
 import { noAdminGuard } from './guards/no-admin-guard'; // Lo conservamos por si lo necesitas
 import { Estadisticas } from './pages/estadisticas/estadisticas';
-import { AdministrarSecretarios } from './components/administrar-secretarios/administrar-secretarios';
 import { BajaLogicaComponent } from './pages/baja-cliente/baja-cliente';
 
 export const routes: Routes = [
@@ -70,16 +69,12 @@ export const routes: Routes = [
       { path: 'administrar-actividad', component: AdministrarActividad }, 
       { path: 'administrar-secretarios', component: AdministrarSecretarios },  
       { path: 'registrar-encargado', component: HomeComponent },   
-
       { path: 'estadisticas', component: HomeComponent },
-
       { path: 'ver-resenas', component: VerResenasComponent},   
-
       { path: 'registrar-asistencia', component: HomeComponent},
-
-
       { path: 'estadisticas', component:Estadisticas },
-      { path: 'registrar-asistencia', component: HomeComponent}
+      { path: 'registrar-asistencia', component: HomeComponent},
+      { path: 'reembolsos', component: ListarReembolsos}
     ]
   },
   

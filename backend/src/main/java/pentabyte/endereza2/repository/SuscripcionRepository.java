@@ -6,6 +6,7 @@ import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
+import org.springframework.data.repository.query.Param;
 
 import pentabyte.endereza2.entity.Suscripcion;
 import java.util.List;
@@ -27,4 +28,19 @@ public interface SuscripcionRepository extends JpaRepository<Suscripcion,Long> {
 
     @Query("SELECT COALESCE(SUM(s.costo), 0) FROM Suscripcion s WHERE s.activo = true")
     BigDecimal sumarCostoTotalAbonos();
+
+    // 1. INGRESOS REALES: Suma los pagos de las suscripciones para una actividad
+    @Query("SELECT COALESCE(SUM(p.monto), 0) FROM Suscripcion s " +
+           "JOIN s.pagos p " +
+           "JOIN s.turno t " +
+           "WHERE t.actividad.id = :actividadId " +
+           "AND s.activo = true")
+    BigDecimal sumarIngresosSuscripcionPorActividad(@Param("actividadId") Long actividadId);
+
+    // 2. COSTO TOTAL: Suma el costo base de las suscripciones para una actividad
+    @Query("SELECT COALESCE(SUM(s.costo), 0) FROM Suscripcion s " +
+           "JOIN s.turno t " +
+           "WHERE t.actividad.id = :actividadId " +
+           "AND s.activo = true")
+    BigDecimal sumarCostoSuscripcionPorActividad(@Param("actividadId") Long actividadId);
 }
