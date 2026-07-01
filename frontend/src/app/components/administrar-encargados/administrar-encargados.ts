@@ -86,7 +86,7 @@ export class AdministrarEncargados implements OnInit {
         const yaEsEncargado = res.roles && res.roles.some((rol: any) => rol.nombre === 'ROL_ENCARGADO' || rol === 'ROL_ENCARGADO');
 
         if (yaEsEncargado) {
-          this.toastr.warning('El DNI ingresado ya pertenece a un encargado activo.', 'Usuario Duplicado');
+          this.toastr.warning('El DNI ingresado ya pertenece a un encargado activo.', 'Encargado Duplicado');
           this.resetearFormulario();
           return; 
         }
@@ -171,7 +171,7 @@ export class AdministrarEncargados implements OnInit {
     if (!this.dniParaBaja) return;
     this.http.put(`http://localhost:8080/api/personas/quitar-encargado/${this.dniParaBaja}`, {}).subscribe({
       next: () => {
-        this.toastr.success('El acceso de encargado ha sido revocado.', 'Baja completada');
+        this.toastr.success('El rol de encargado ha sido revocado.', 'Baja completada');
         this.gridModalBaja(false);
         this.cargarEncargados(); 
       },
