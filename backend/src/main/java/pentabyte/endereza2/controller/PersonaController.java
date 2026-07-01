@@ -180,4 +180,38 @@ public class PersonaController {
             return ResponseEntity.badRequest().body(Collections.singletonMap("error", e.getMessage()));
         }
     }
+
+
+    // --- ENDPOINTS PARA EL ENCARGADO ---
+    // Caso A: Asignar rol de encargado a cuenta existente
+    @PreAuthorize("hasAuthority('ROL_ADMIN')")
+    @PutMapping("/asignar-encargado/{dni}")
+    public ResponseEntity<?> asignarEncargadoExistente(@PathVariable String dni, @RequestBody Map<String, String> datos) {
+        Persona personaActualizada = personaService.asignarRolEncargado(dni, datos.get("telefono"));
+        return ResponseEntity.ok(PersonaDTO.fromEntity(personaActualizada));
+    }
+
+    // Caso B: Registrar datos completos de un encargado nuevo (Sin password)
+    @PreAuthorize("hasAuthority('ROL_ADMIN')")
+    @PostMapping("/crear-encargado")
+    public ResponseEntity<?> crearEncargadoCompleto(@RequestBody Persona persona) {
+        try {
+            Persona nuevoEncargado = personaService.crearEncargadoNuevo(persona);
+            return ResponseEntity.status(HttpStatus.CREATED).body(PersonaDTO.fromEntity(nuevoEncargado));
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(Collections.singletonMap("error", e.getMessage()));
+        }
+    }
+
+    // Dar de baja a un encargado
+    @PreAuthorize("hasAuthority('ROL_ADMIN')")
+    @PutMapping("/quitar-encargado/{dni}")
+    public ResponseEntity<?> darDeBajaEncargado(@PathVariable String dni) {
+        try {
+            personaService.quitarRolEncargado(dni);
+            return ResponseEntity.ok(Collections.singletonMap("mensaje", "Se ha quitado el rol de encargado exitosamente."));
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(Collections.singletonMap("error", e.getMessage()));
+        }
+    }
 }

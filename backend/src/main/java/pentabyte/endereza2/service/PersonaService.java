@@ -249,4 +249,70 @@ public class PersonaService {
 		// Guardamos los cambios. La persona seguirá existiendo con su ROL_CLIENTE.
 		return personaRepository.save(persona);
 	}
+
+
+	// ENCARGADOS:
+	// 1. Escenario A: El DNI ya existía, solo le agregamos el ROL_ENCARGADO
+	@Transactional
+	public Persona asignarRolEncargado(String dni, String telefonoOpcional) {
+		Persona persona = personaRepository.findByDni(dni)
+				.orElseThrow(() -> new RuntimeException("La persona no existe en el sistema"));
+
+		Rol rolEncargado = rolRepository.findByNombre("ROL_ENCARGADO")
+				.orElseThrow(() -> new RuntimeException("El rol ROL_ENCARGADO no está configurado"));
+
+		// Agregamos el rol de encargado a su lista sin pisar los que ya tiene
+		if (!persona.getRoles().contains(rolEncargado)) {
+			persona.getRoles().add(rolEncargado);
+		}
+
+		if (telefonoOpcional != null && !telefonoOpcional.isBlank()) {
+			persona.setTelefono(telefonoOpcional);
+		}
+
+		return personaRepository.save(persona);
+	}
+
+	// 2. Escenario B: El DNI es nuevo, se registra completo pero SIN contraseña (null)
+	@Transactional
+	public Persona crearEncargadoNuevo(Persona nuevaPersona) {
+		// Validamos el email solo si el administrador ingresó uno
+		if (nuevaPersona.getEmail() != null && !nuevaPersona.getEmail().isBlank()) {
+			if (personaRepository.findByEmail(nuevaPersona.getEmail()).isPresent()) {
+				throw new RuntimeException("El email ya está registrado");
+			}
+		}
+
+		// Regla de negocio: Al no necesitar cuenta de logueo, el password va NULL
+		nuevaPersona.setPassword(null);
+
+		Rol rolEncargado = rolRepository.findByNombre("ROL_ENCARGADO")
+				.orElseThrow(() -> new RuntimeException("El rol ROL_ENCARGADO no está configurado"));
+
+		if (nuevaPersona.getRoles() == null) {
+			nuevaPersona.setRoles(new HashSet<>());
+		}
+		nuevaPersona.getRoles().add(rolEncargado);
+
+		return personaRepository.save(nuevaPersona);
+	}
+
+	// 3. Dar de baja a un encargado (Quitar el rol de profesor y limpiar teléfono)
+	@Transactional
+	public Persona quitarRolEncargado(String dni) {
+		Persona persona = personaRepository.findByDni(dni)
+				.orElseThrow(() -> new RuntimeException("La persona no existe en el sistema"));
+
+		Rol rolEncargado = rolRepository.findByNombre("ROL_ENCARGADO")
+				.orElseThrow(() -> new RuntimeException("El rol ROL_ENCARGADO no está configurado"));
+
+		if (persona.getRoles().contains(rolEncargado)) {
+			persona.getRoles().remove(rolEncargado);
+			persona.setTelefono(null); // Borramos el teléfono corporativo por privacidad
+		} else {
+			throw new RuntimeException("El usuario ingresado no posee el rol de encargado.");
+		}
+
+		return personaRepository.save(persona);
+	}
 }

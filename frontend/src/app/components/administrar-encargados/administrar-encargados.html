@@ -1,0 +1,222 @@
+<div class="p-6 bg-white rounded-xl shadow-sm border border-gray-100">
+  
+  <div class="flex flex-col sm:flex-row justify-between items-center mb-6 gap-4">
+    <h2 class="text-2xl font-bold text-gray-800 flex items-center gap-2">
+      <i class="fa-solid fa-user-doctor text-red-800"></i> Administrar Encargados
+    </h2>
+    <button 
+      class="px-4 py-2 bg-red-800 text-white text-sm font-medium rounded-lg hover:bg-red-900 transition-colors flex items-center gap-2 shadow-sm"
+      (click)="toggleFormulario()">
+      <i class="fa-solid" [ngClass]="mostrarFormularioAlta ? 'fa-xmark' : 'fa-plus'"></i>
+      {{ mostrarFormularioAlta ? 'Cancelar Alta' : 'Nuevo Encargado' }}
+    </button>
+  </div>
+
+  <div *ngIf="mostrarFormularioAlta" class="mb-8 p-5 bg-gray-50 rounded-lg border border-gray-200 transition-all">
+    
+    <div *ngIf="estadoBusqueda === 'INICIAL'">
+      <label class="block text-sm font-medium text-gray-700 mb-1">Ingrese el DNI a registrar</label>
+      <div class="flex flex-col sm:flex-row gap-3 max-w-lg">
+        <input 
+          type="text" 
+          class="w-full p-2.5 border rounded-md focus:ring-2 focus:ring-red-800/50 outline-none" 
+          [(ngModel)]="dniBusqueda" 
+          placeholder="Ej: 35123456">
+        <button 
+          class="px-5 py-2.5 bg-red-800 hover:bg-red-900 text-white font-medium rounded-md transition-colors whitespace-nowrap" 
+          (click)="verificarDni()">
+          Buscar DNI
+        </button>
+      </div>
+    </div>
+
+    <div *ngIf="estadoBusqueda === 'ENCONTRADO'">
+      <div class="flex items-center gap-2 mb-4 text-gray-800">
+        <i class="fa-solid fa-circle-check text-red-800 text-xl"></i>
+        <span class="font-medium text-lg">Usuario encontrado: <span class="font-bold">{{ personaEncontrada.nombre }} {{ personaEncontrada.apellido }}</span></span>
+      </div>
+      
+      <div class="max-w-md">
+        <label class="block text-sm font-medium text-gray-700 mb-1">Teléfono (Opcional)</label>
+        <input 
+          type="text" 
+          class="w-full p-2.5 border rounded-md focus:ring-2 focus:ring-red-800/50 outline-none mb-4" 
+          [(ngModel)]="telefonoOpcional" 
+          placeholder="Actualizar teléfono...">
+        
+        <button 
+          class="px-5 py-2.5 bg-red-800 hover:bg-red-900 text-white font-medium rounded-md transition-colors flex items-center gap-2 w-full sm:w-auto justify-center"
+          (click)="asignarRol()">
+          <i class="fa-solid fa-user-check"></i> Asignar Encargado
+        </button>
+      </div>
+    </div>
+
+    <div *ngIf="estadoBusqueda === 'NO_ENCONTRADO'">
+      <h3 class="text-lg font-bold text-gray-800 mb-2 border-b pb-2">Registrar Datos del Encargado</h3>
+      <p class="text-xs text-gray-400 mb-4">* Este perfil de profesor no tendrá cuenta de acceso web activa por defecto. Se guardará sin contraseña.</p>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Nombre -->
+        <div>
+          <label for="nombreInput" class="block text-sm font-medium text-gray-700 mb-1">Nombre</label>
+          <input id="nombreInput" type="text" [(ngModel)]="nuevoEncargado.nombre" name="nombre" #nombreCtrl="ngModel"
+                 required placeholder="Ej: Juan"
+                 class="w-full p-2.5 border rounded-md focus:ring-2 focus:ring-red-800/50 outline-none">
+          <!-- Error de Nombre -->
+          <div *ngIf="nombreCtrl.invalid && (nombreCtrl.dirty || nombreCtrl.touched)" class="text-red-500 text-xs mt-1">
+            <span *ngIf="nombreCtrl.errors?.['required']">* El nombre es obligatorio.</span>
+          </div>
+        </div>
+
+        <!-- Apellido -->
+        <div>
+          <label for="apellidoInput" class="block text-sm font-medium text-gray-700 mb-1">Apellido</label>
+          <input id="apellidoInput" type="text" [(ngModel)]="nuevoEncargado.apellido" name="apellido" #apellidoCtrl="ngModel"
+                 required placeholder="Ej: Pérez"
+                 class="w-full p-2.5 border rounded-md focus:ring-2 focus:ring-red-800/50 outline-none">
+          <!-- Error de Apellido -->
+          <div *ngIf="apellidoCtrl.invalid && (apellidoCtrl.dirty || apellidoCtrl.touched)" class="text-red-500 text-xs mt-1">
+            <span *ngIf="apellidoCtrl.errors?.['required']">* El apellido es obligatorio.</span>
+          </div>      
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">DNI</label>
+          <input type="text" class="w-full p-2.5 border rounded-md bg-gray-200 text-gray-500 cursor-not-allowed outline-none" [(ngModel)]="nuevoEncargado.dni" disabled>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Teléfono (Opcional)</label>
+          <input type="text" class="w-full p-2.5 border rounded-md focus:ring-2 focus:ring-red-800/50 outline-none" [(ngModel)]="nuevoEncargado.telefono">
+        </div>
+
+        <!-- Edad -->
+        <div>
+          <label for="fechaNacimientoInput" class="block text-sm font-medium text-gray-700 mb-1">Fecha de Nacimiento</label>
+          <input id="fechaNacimientoInput" type="date" 
+                 [(ngModel)]="nuevoEncargado.fechaNacimiento" name="fechaNacimiento" #fechaCtrl="ngModel"
+                 required [max]="fechaMaxima"
+                 class="w-full p-3 border rounded-md bg-gray-50 text-gray-800 focus:outline-none focus:ring-2 border-gray-400 focus:border-[#e30613] focus:ring-[#e30613]/70 transition-all">
+          
+          <div *ngIf="fechaCtrl.invalid && (fechaCtrl.dirty || fechaCtrl.touched)" class="text-red-500 text-xs mt-1">
+            <span *ngIf="fechaCtrl.errors?.['required']">* La fecha de nacimiento es obligatoria.</span>
+            <span *ngIf="fechaCtrl.errors?.['max'] || fechaCtrl.errors?.['menorDeEdad']">* Debes tener al menos 15 años para registrarte.</span>
+          </div>
+        </div>
+
+        <!-- Email -->
+        <div>
+          <label for="emailInput" class="block text-sm font-medium text-gray-700 mb-1">Correo Electrónico</label>
+          <input id="emailInput" type="email" 
+                [ngClass]="{'border-red-500 bg-red-50': emailExistente}"
+                [(ngModel)]="nuevoEncargado.email" name="email" #emailCtrl="ngModel"
+                required email pattern="^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,4}$" 
+                placeholder="Ej: pepe@gmail.com"
+                (input)="emailExistente = false"
+                class="w-full p-2.5 border rounded-md focus:ring-2 focus:ring-red-800/50 outline-none">
+          <p *ngIf="emailExistente" class="text-red-600 text-xs mt-1.5 font-medium flex items-center">
+            <i class="fa-solid fa-circle-exclamation mr-1"></i> Este email ya pertenece a otra cuenta.
+          </p>
+          <div *ngIf="emailCtrl.invalid && (emailCtrl.dirty || emailCtrl.touched)" class="text-red-500 text-xs mt-1">
+            <span *ngIf="emailCtrl.errors?.['required']" class="block">* El email es obligatorio.</span>
+            <span *ngIf="emailCtrl.errors?.['pattern']" class="block">* El formato del email no es válido.</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="mt-6 flex justify-end">
+        <button class="px-5 py-2.5 bg-red-700 hover:bg-red-900 text-white font-medium rounded-md transition-colors flex items-center gap-2" (click)="crearNuevo()">
+          <i class="fa-solid fa-floppy-disk"></i> Guardar Encargado
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <ul class="space-y-3">
+    <li *ngFor="let enc of encargados" 
+        class="p-4 bg-gray-50 rounded-lg border border-gray-200 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all hover:shadow-md hover:bg-white">
+      
+      <div class="flex flex-col">
+        <span class="font-bold text-gray-800 text-lg flex items-center gap-2">
+          {{ enc.nombre }} {{ enc.apellido }}
+        </span>
+        <div class="flex flex-wrap items-center gap-3 mt-1 text-sm text-gray-500">
+          <span><i class="fa-regular fa-id-card mr-1"></i> {{ enc.dni }}</span>
+          
+          <span *ngIf="enc.email" class="hidden sm:inline text-gray-300">|</span>
+          <span *ngIf="enc.email"><i class="fa-regular fa-envelope mr-1"></i> {{ enc.email }}</span>
+          
+          <span *ngIf="enc.telefono" class="hidden sm:inline">|</span>
+          <span *ngIf="enc.telefono">
+            <i class="fa-solid fa-phone text-xs mr-1"></i> {{ enc.telefono }}
+          </span>
+
+          <span *ngIf="!enc.telefono" class="hidden sm:inline text-gray-300">|</span>
+          <button *ngIf="!enc.telefono" (click)="abrirModalTelefono(enc.dni)" 
+                  class="flex items-center text-red-700 hover:text-red-800 hover:bg-red-50 font-medium text-xs transition-colors cursor-pointer bg-white px-2.5 py-1 rounded-md shadow-sm border border-gray-200">
+            <i class="fa-solid fa-plus mr-1"></i> Agregar teléfono
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button (click)="abrirModalBaja(enc.dni)" 
+                class="px-4 py-2 text-sm font-medium text-red-700 bg-white border border-red-200 rounded-lg hover:bg-red-50 hover:text-red-800 transition-colors flex items-center gap-2"
+                title="Quitar rol de encargado">
+          <i class="fa-solid fa-user-minus"></i>
+          <span class="hidden sm:inline">Dar de baja</span>
+        </button>
+      </div>
+
+    </li>
+
+    <li *ngIf="encargados.length === 0" class="p-8 text-center text-gray-500 bg-gray-50 rounded-lg border border-dashed border-gray-300">
+      <i class="fa-solid fa-users-slash text-3xl mb-2 text-gray-400"></i>
+      <p>No hay encargados registrados en el sistema actualmente.</p>
+    </li>
+  </ul>
+
+</div>
+
+<div *ngIf="mostrarModalBaja" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center z-50 transition-all duration-300">
+  <div class="bg-white rounded-xl shadow-xl w-full max-w-md p-6 transform scale-100 transition-transform">
+    <h3 class="text-xl font-bold text-gray-900 mb-2">¿Dar de baja al Encargado?</h3>
+    <p class="text-gray-600 mb-6">Esta persona dejará de figurar como profesor disponible en el sistema. Se removerán sus permisos de encargado.</p>
+    
+    <div class="flex justify-end gap-3">
+      <button (click)="gridModalBaja(false)" class="px-5 py-2.5 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold rounded-lg transition-colors">
+        Cancelar
+      </button>
+      <button (click)="confirmarBaja()" class="px-5 py-2.5 bg-red-800 hover:bg-red-900 text-white font-semibold rounded-lg transition-colors shadow-md">
+        Sí, dar de baja
+      </button>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="mostrarModalTelefono" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center z-50 transition-all duration-300">
+  <div class="bg-white rounded-xl shadow-xl w-full max-w-md p-6 transform scale-100 transition-transform">
+    <h3 class="text-xl font-bold text-gray-900 mb-2">
+      <i class="fa-solid fa-mobile-screen text-red-800 mr-2"></i>Agregar Teléfono de Contacto
+    </h3>
+    <p class="text-gray-600 mb-5">Asigná un número de teléfono al perfil de este profesor para comunicación interna.</p>
+    
+    <div class="mb-6">
+      <label class="block text-sm font-medium text-gray-700 mb-1">Número de Teléfono</label>
+      <input type="text" class="w-full p-2.5 border rounded-md focus:ring-2 focus:ring-red-800/50 outline-none" 
+             [(ngModel)]="nuevoTelefonoParaAsignar" 
+             placeholder="Ej: 2215554433"
+             (keyup.enter)="guardarTelefonoRapido()">
+    </div>
+    
+    <div class="flex justify-end gap-3">
+      <button (click)="cerrarModalTelefono()" class="px-5 py-2.5 bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold rounded-lg transition-colors">
+        Cancelar
+      </button>
+      <button (click)="guardarTelefonoRapido()" class="px-5 py-2.5 bg-red-800 hover:bg-red-900 text-white font-semibold rounded-lg transition-colors shadow-md">
+        Guardar
+      </button>
+    </div>
+  </div>
+</div>
