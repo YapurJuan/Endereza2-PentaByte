@@ -105,6 +105,7 @@ export class AdministrarEncargados implements OnInit {
     });
   }
 
+  // probando
   asignarRol() {
     const payload = { telefono: this.telefonoOpcional };
     const token = localStorage.getItem('token'); 
