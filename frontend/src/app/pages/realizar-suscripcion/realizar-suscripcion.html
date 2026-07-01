@@ -84,11 +84,11 @@
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div class="flex-1 text-sm text-gray-600 space-y-1.5">
             <p *ngIf="turnosSeleccionadosAReservar.size > 0" class="text-xs text-gray-500 italic">
-              Cálculo: {{ turnosSeleccionadosAReservar.size }} clase(s) efectiva(s) reservada(s) x {{ costoSuscripcion | currency:'ARS':'symbol':'1.2-2':'es-AR' }} base.
+              Cálculo: 4 clase(s) efectiva(s) reservada(s) x precio reserva individual base % 30.
             </p>
             <div class="inline-flex items-center gap-2 text-xs font-medium text-red-800 bg-red-50 px-2.5 py-1.5 rounded-md border border-red-100">
               <i class="fa-solid fa-circle-info"></i>
-              <span>Las listas de espera se procesarán automáticamente a costo $0.</span>
+              <span>Las listas de espera se considera cubierta tras pagar la suscripción.</span>
             </div>
           </div>
 

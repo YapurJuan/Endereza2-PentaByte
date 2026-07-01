@@ -8,7 +8,6 @@ import { provideToastr } from 'ngx-toastr';
 import { authInterceptor } from './interceptors/auth.interceptor';
 import { provideCharts, withDefaultRegisterables } from 'ng2-charts';
 
-
 // 🇦🇷 IMPORTANTE: Importar y registrar los datos regionales de Argentina
 import localeEsAr from '@angular/common/locales/es-AR';
 import { registerLocaleData } from '@angular/common';

@@ -162,7 +162,7 @@
             <button class="btn btn-pagar" *ngIf="sub.estadoPago === 'NO_PAGO' || sub.estadoPago === 'SENIADO'" (click)="pagarSuscripcion(sub.id)">
               Pagar
             </button>
-            <button class="btn btn-cancelar" (click)="abrirModalCancelacionSub(sub)">Dar de baja</button>
+            <!--<button class="btn btn-cancelar" (click)="abrirModalCancelacionSub(sub)">Dar de baja</button>-->
           </ng-container>
         </div>
       </div>
@@ -308,7 +308,7 @@
     </div>
   </div>
 </div>
-
+<!--
 <div class="modal-overlay" *ngIf="subACancelar !== null">
   <div class="modal-content">
     <h3 class="modal-titulo">Cancelar Abono Mensual</h3>
@@ -324,7 +324,7 @@
     </div>
   </div> 
 </div>
-
+-->
 <div class="modal-overlay" *ngIf="modalFormularioResenaVisible">
   <div class="modal-content">
     <h3 class="modal-titulo">Dejar Reseña</h3>
