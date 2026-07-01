@@ -5,6 +5,7 @@ import { LoginComponent } from './pages/login/login';
 import { PanelAdmin } from './pages/panel-admin/panel-admin';
 import { AdministrarActividad } from './components/administrar-actividad/administrar-actividad';
 import { AdministrarSecretarios } from './components/administrar-secretarios/administrar-secretarios';
+import { AdministrarEncargados } from './components/administrar-encargados/administrar-encargados';
 import { OpcionesReservas } from './pages/opciones-reservas/opciones-reservas';
 import { RealizarSuscripcion } from './pages/realizar-suscripcion/realizar-suscripcion';
 import { ReservarPack } from './components/reservar-pack/reserva-pack';
@@ -65,7 +66,7 @@ export const routes: Routes = [
       { path: 'turnos/editar/:id', component: TurnoFormComponent },      
       { path: 'administrar-actividad', component: AdministrarActividad }, 
       { path: 'administrar-secretarios', component: AdministrarSecretarios },  
-      { path: 'registrar-encargado', component: HomeComponent },   
+      { path: 'administrar-encargados', component: AdministrarEncargados },   
       { path: 'estadisticas', component:Estadisticas },
       { path: 'registrar-asistencia', component: HomeComponent},
       { path: 'reembolsos', component: ListarReembolsos},
