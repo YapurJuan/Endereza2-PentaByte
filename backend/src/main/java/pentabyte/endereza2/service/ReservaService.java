@@ -351,7 +351,7 @@ public class ReservaService {
         } else { 
             long totalCancelaciones = cancelacionRepository.countByClienteId(cliente.getId());
 
-            if (totalCancelaciones % 3 == 2) {
+            if (totalCancelaciones % 3 == 0) {
                 Penalizacion penalizacion = new Penalizacion();
                 penalizacion.setCliente(cliente);
                 penalizacion.setFechaInicio(LocalDateTime.now());
