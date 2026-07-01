@@ -451,7 +451,7 @@ export class HistorialReservasComponent implements OnInit {
       this.mostrarToast('¡Tu reseña fue publicada con éxito! Gracias.', 'success');    },
     error: (err) => {
       console.error('Error:', err);
-      this.mostrarToast('Hubo un problema al guardar la reseña. Inténtalo de nuevo.', 'error');    }
+      this.mostrarToast('No puede dejar un reseña, ya dejo una para este turno.', 'error');    }
   });
 }
 

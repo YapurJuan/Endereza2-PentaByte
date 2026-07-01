@@ -66,9 +66,9 @@ public class ReseñaService {
             throw new Exception("No hay reseñas de la actividad");
         }
     }
-    @Transactional
+@Transactional
     public void publicarReseña(PublicarReseñaDto reseñaDto) throws Exception {
-        // 1. Buscamos la reserva asociada para validar (asumiendo que viene el id en la reseña)
+        // 1. Buscamos la reserva asociada para validar
         Reserva reserva = reservaRepository.findById(reseñaDto.getIdReserva())
                 .orElseThrow(() -> new Exception("No se encontró la reserva especificada."));
 
@@ -76,6 +76,12 @@ public class ReseñaService {
         if (reserva.getAsistencia()) {
             
             Cliente cliente = reserva.getCliente();
+
+            // 🟢 NUEVA VALIDACIÓN: Verificamos si este cliente ya opinó sobre este turno
+            if (reseñaRepository.existsByTurnoIdAndClienteId(reserva.getTurno().getId(), cliente.getId())) {
+                throw new Exception("Ya dejó una reseña para este turno.");
+            }
+
             // 3. Vinculamos el cliente a la instancia de la reseña
             Reseña reseña = new Reseña();
             reseña.setCliente(cliente);
@@ -87,6 +93,7 @@ public class ReseñaService {
             catch (IllegalArgumentException e) {
                 throw new Exception(e.getMessage());
             }
+            
             // 4. Guardamos la reseña a través de su repositorio correspondiente
             reseñaRepository.save(reseña);
         } else {

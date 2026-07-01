@@ -35,5 +35,6 @@ public interface ReseñaRepository extends JpaRepository<Reseña,Long> {
     List<Reseña> buscarComentariosValidosPorTurno(@Param("turnoId") Long turnoId);
 
     List<Reseña> findAllByCliente(Cliente cliente); // Debe llamarse exactamente así
-
+    
+       boolean existsByTurnoIdAndClienteId(Long turnoId, Long clienteId);
 }
