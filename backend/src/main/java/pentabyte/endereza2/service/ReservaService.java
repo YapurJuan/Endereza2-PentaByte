@@ -1,11 +1,7 @@
 package pentabyte.endereza2.service;
 
-import jakarta.persistence.EntityNotFoundException;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -15,26 +11,27 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import jakarta.persistence.EntityNotFoundException;
 import pentabyte.endereza2.dto.CancelacionRequestDTO;
 import pentabyte.endereza2.dto.GenericResponseDTO;
 import pentabyte.endereza2.dto.ReservaDetalleDTO;
 import pentabyte.endereza2.dto.ReservaPendiente;
-
 import pentabyte.endereza2.entity.Actividad;
-import pentabyte.endereza2.entity.Reserva;
-import pentabyte.endereza2.entity.Cliente; 
-import pentabyte.endereza2.entity.Persona;
-import pentabyte.endereza2.entity.Reembolso;
 import pentabyte.endereza2.entity.Cancelacion;
+import pentabyte.endereza2.entity.Cliente;
 import pentabyte.endereza2.entity.ListaEspera;
 import pentabyte.endereza2.entity.Penalizacion;
+import pentabyte.endereza2.entity.Persona;
+import pentabyte.endereza2.entity.Reembolso;
+import pentabyte.endereza2.entity.Reserva;
 import pentabyte.endereza2.entity.Turno;
-
 import pentabyte.endereza2.enums.EstadoListaEspera;
 import pentabyte.endereza2.enums.EstadoPago;
 import pentabyte.endereza2.enums.TipoReembolso;
-
-import pentabyte.endereza2.repository.ActividadRepository;
 import pentabyte.endereza2.repository.CancelacionRepository;
 import pentabyte.endereza2.repository.ClienteRepository;
 import pentabyte.endereza2.repository.ListaEsperaRepository;
@@ -42,11 +39,8 @@ import pentabyte.endereza2.repository.PenalizacionRepository;
 import pentabyte.endereza2.repository.PersonaRepository;
 import pentabyte.endereza2.repository.ReembolsoRepository;
 import pentabyte.endereza2.repository.ReservaRepository;
-import pentabyte.endereza2.repository.SalaRepository;
 import pentabyte.endereza2.repository.SuscripcionRepository;
 import pentabyte.endereza2.repository.TurnoRepository;
-
-import pentabyte.endereza2.service.EmailService;
 
 @Service
 public class ReservaService {
@@ -200,49 +194,53 @@ public class ReservaService {
             turnosAAsignar.add(t);
         }
 
-        // Lógica de descuentos (Idéntica a la tuya)
+        // ==========================================
+        // 1. LÓGICA DE DESCUENTOS (Optimizada para BigDecimal)
+        // ==========================================
         boolean tienePenalizacionActiva = penalizacionRepository.existsByClienteIdAndActivoTrue(cliente.getId());
-        double porcentajeDescuento = 0.0;
+        BigDecimal multiplicador = BigDecimal.ONE; // 1.0 (Sin descuento por defecto)
 
         if (tienePenalizacionActiva) {
             Penalizacion p = penalizacionRepository.findByClienteIdAndActivoTrue(cliente.getId());
             p.setActivo(false);
             p.setFechaFin(LocalDateTime.now());
             penalizacionRepository.save(p);
+            // El multiplicador queda en 1.0
         } else {
             if (turnosAAsignar.size() == 2) {
-                porcentajeDescuento = 0.10;
+                multiplicador = new BigDecimal("0.90"); // 10% de descuento
             } else if (turnosAAsignar.size() >= 3) {
-                porcentajeDescuento = 0.20;
+                multiplicador = new BigDecimal("0.80"); // 20% de descuento
             }
         }
 
         List<Long> idsReservasCreadas = new ArrayList<>();
-        BigDecimal multiplicador = BigDecimal.valueOf(1.0 - porcentajeDescuento);
 
-        // LA MAGIA DEL RECICLAJE TURNO POR TURNO
+        // ==========================================
+        // 2. RECICLAJE Y ASIGNACIÓN DE PRECIO FINAL
+        // ==========================================
         for (Turno turno : turnosAAsignar) {
             BigDecimal precioBaseActividad = turno.getActividad().getCosto();
-            BigDecimal precioConDescuento = precioBaseActividad.multiply(multiplicador);
+            
+            // BLINDAJE: Calculamos el precio y le forzamos 2 decimales. 
+            // Si no hacemos esto, a veces da números como 4500.000001 y JPA tira error.
+            BigDecimal precioFinal = precioBaseActividad.multiply(multiplicador).setScale(2, RoundingMode.HALF_UP);
 
-            // Buscamos si existe un carrito abandonado para ESTE turno
             Optional<Reserva> pendienteOpt = reservaRepository
                 .findByTurnoIdAndClienteIdAndPendienteTrue(turno.getId(), cliente.getId());
             
             Reserva reserva;
             if (pendienteOpt.isPresent()) {
-                // RECICLAMOS!
                 reserva = pendienteOpt.get();
                 System.out.println("Reciclando reserva pendiente ID: " + reserva.getId());
             } else {
-                // CREAMOS DE CERO!
                 reserva = new Reserva();
                 reserva.setTurno(turno);
                 reserva.setCliente(cliente);
             }
 
-            // En ambos casos, le pisamos los datos para actualizarlos a la decisión de HOY
-            reserva.setCosto(precioConDescuento); 
+            // Acá ocurre la magia de la independencia:
+            reserva.setCosto(precioFinal); // Ahora su "100%" es este precio rebajado
             reserva.setEstadoPago(EstadoPago.NO_PAGO); 
             reserva.setAsistencia(false);
             

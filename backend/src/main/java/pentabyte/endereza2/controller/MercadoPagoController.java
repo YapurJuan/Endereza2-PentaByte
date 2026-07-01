@@ -1,6 +1,7 @@
 package pentabyte.endereza2.controller;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -158,10 +159,6 @@ public class MercadoPagoController {
             return ResponseEntity.badRequest().body("Esta suscripción fue dada de baja.");
         }
 
-        // 👇 LA VALIDACIÓN QUE PEDISTE: Si existe pero ya NO está pendiente, bloqueamos el link
-        if (!suscripcion.isPendiente()) {
-            return ResponseEntity.badRequest().body("Esta suscripción ya fue confirmada y no se encuentra pendiente de pago.");
-        }
 
         // Freno en seco por estado de pago (por doble seguridad)
         if (suscripcion.getEstadoPago() == EstadoPago.PAGO) {
@@ -242,7 +239,7 @@ public class MercadoPagoController {
                     	List<Reserva> reservasPack = reservaRepository.findAllById(idsReservas);
 
                     	// Repartimos la plata (y asumimos que este método les setea el EstadoPago)
-                    	aplicarEfectoCascada(reservasPack, dineroIngresado); 
+                    	aplicarDistribucionEquitativa(reservasPack, dineroIngresado);
 
                     	// 👇 EL BLINDAJE: Las pasamos a activas, no pendientes, y sacamos la cancelación 👇
                     	for (Reserva reserva : reservasPack) {
@@ -260,7 +257,7 @@ public class MercadoPagoController {
                     	// 3. CASO SUSCRIPCIÓN (¡Refactorizado!)
                     	// ==========================================
                     	Long idSuscripcion = Long.valueOf(referencia.split("-")[1]);
-                    	Suscripcion suscripcion = suscripcionRepository.findById(idSuscripcion).orElseThrow();
+                    	Suscripcion suscripcion = suscripcionRepository.findById(idSuscripcion).orElseThrow(() -> new RuntimeException("No hay una suscripcion con ese id"));
 
                     	// 1. Creamos el pago asociado directamente al padre
                     	pentabyte.endereza2.entity.Pago nuevoPago = new pentabyte.endereza2.entity.Pago();
@@ -340,5 +337,46 @@ public class MercadoPagoController {
         }
         // Guardamos todo el lote de reservas actualizadas
         reservaRepository.saveAll(reservas);
+    }
+    private void aplicarDistribucionEquitativa(List<Reserva> reservas, BigDecimal dineroIngresado) {
+        if (reservas.isEmpty() || dineroIngresado.compareTo(BigDecimal.ZERO) <= 0) {
+            return; 
+        }
+
+        int cantidadClases = reservas.size();
+        
+        // 1. Calculamos cuánto le toca a cada clase (división exacta con 2 decimales hacia abajo)
+        BigDecimal montoPorClase = dineroIngresado.divide(new BigDecimal(cantidadClases), 2, RoundingMode.DOWN);
+        BigDecimal acumuladoRepartido = BigDecimal.ZERO;
+
+        for (int i = 0; i < cantidadClases; i++) {
+            Reserva reserva = reservas.get(i);
+            
+            // 2. A la última clase le asignamos el "resto" de la división para no perder ni un centavo
+            BigDecimal aPagar;
+            if (i == cantidadClases - 1) {
+                aPagar = dineroIngresado.subtract(acumuladoRepartido);
+            } else {
+                aPagar = montoPorClase;
+            }
+            
+            acumuladoRepartido = acumuladoRepartido.add(aPagar);
+
+            if (aPagar.compareTo(BigDecimal.ZERO) > 0) {
+                // 3. Creamos y guardamos el pago
+                pentabyte.endereza2.entity.Pago nuevoPago = new pentabyte.endereza2.entity.Pago();
+                nuevoPago.setMonto(aPagar);
+                pagoRepository.save(nuevoPago); 
+                
+                reserva.getPagos().add(nuevoPago);
+                
+                // 4. Evaluamos el estado: ¿La plata asignada alcanzó para cubrir el 100% de esta clase?
+                if (reserva.getMontoRestante().compareTo(BigDecimal.ZERO) <= 0) {
+                    reserva.setEstadoPago(EstadoPago.PAGO);
+                } else {
+                    reserva.setEstadoPago(EstadoPago.SENIADO);
+                }
+            }
+        }
     }
 }
