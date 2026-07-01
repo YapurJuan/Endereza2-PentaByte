@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import pentabyte.endereza2.dto.ReembolsoDTO;
 import pentabyte.endereza2.entity.Reembolso;
@@ -30,5 +31,14 @@ public class ReembolsoService {
         }
         return this.reembolsoRepository.findReembolsosDineroByDni(TipoReembolso.DINERO, dni)
         		.stream().map(r -> ReembolsoDTO.fromEntity(r)).collect(Collectors.toList());
+    }
+    
+    @Transactional
+    public ReembolsoDTO cambiarEstadoPago(Long id) {
+    	Reembolso reembolso = this.reembolsoRepository.findById(id)
+    			.orElseThrow(() -> new RuntimeException("No se encontro un reembolso con id: " + id));
+    	reembolso.setPagado(!reembolso.isPagado());
+    	this.reembolsoRepository.save(reembolso);
+    	return ReembolsoDTO.fromEntity(reembolso);
     }
 }

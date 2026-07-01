@@ -94,7 +94,10 @@ public class SecurityConfig {
                         .requestMatchers("/api/pagos/**").authenticated()
                         // Aseguramos que tanto /api/salas como /api/salas/ sub-rutas funcionen
                         .requestMatchers(HttpMethod.GET, "/api/salas", "/api/salas/**").authenticated()
-            
+
+                        .requestMatchers("/api/admin/resenas/**").hasAnyAuthority("ROL_ADMIN", "ROL_SECRETARIO")
+
+
                         // Todo lo demás requiere Token
                         .anyRequest().authenticated()
                 )
@@ -116,7 +119,7 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowedOrigins(Arrays.asList("http://localhost:4200")); // Origen de tu Angular
-        configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type"));
         configuration.setAllowCredentials(true);
 

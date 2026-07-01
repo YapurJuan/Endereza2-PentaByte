@@ -1,0 +1,150 @@
+<div class="max-w-5xl mx-auto">
+  
+  <div class="mb-8 flex flex-col gap-5">
+  
+  <div>
+    <h1 class="text-3xl font-bold text-gray-900">Panel de Reseñas</h1>
+    <p class="text-gray-500 mt-1">Supervisá la calidad y satisfacción de las clases.</p>
+  </div>
+
+  <button *ngIf="detalleActual" (click)="volverAlListado()" 
+            class="w-fit self-start flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-gray-50 text-gray-700 font-medium transition-colors">
+      <i class="fas fa-arrow-left"></i> Volver 
+  </button>
+
+  <div class="flex flex-wrap items-center gap-6 bg-white py-3 px-5 rounded-xl shadow-sm w-fit">
+    <span class="font-semibold text-gray-600 text-sm">Ordenar lista por:</span>
+
+    <div class="flex items-center gap-2">
+      <label class="text-xs font-bold text-gray-400 uppercase tracking-wider">Fecha</label>
+      <select #selectFecha 
+              (change)="onFechaChange(selectFecha.value, selectPromedio)" 
+              class="bg-gray-50 text-gray-700 text-sm rounded-lg py-2 px-3 outline-none cursor-pointer hover:bg-gray-100 transition-colors">
+        <option value="" disabled selected>Seleccionar...</option>
+        <option value="recientes">Más recientes</option>
+        <option value="antiguas">Más antiguas</option>
+      </select>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <label class="text-xs font-bold text-gray-400 uppercase tracking-wider">Valoración</label>
+      <select #selectPromedio 
+              (change)="onPromedioChange(selectPromedio.value, selectFecha)" 
+              class="bg-gray-50 text-gray-700 text-sm rounded-lg py-2 px-3 outline-none cursor-pointer hover:bg-gray-100 transition-colors">
+        <option value="" disabled selected>Seleccionar...</option>
+        <option value="mejores">Mejores promedios</option>
+        <option value="peores">Peores promedios</option>
+      </select>
+    </div>
+  </div>
+
+</div>
+  
+  <div *ngIf="cargandoGeneral" class="flex justify-center py-20">
+    <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-red-900"></div>
+  </div>
+
+  <div *ngIf="errorMensaje" class="bg-red-100 border-l-4 border-red-600 text-red-800 p-4 rounded-md mb-6">
+    <p><i class="fas fa-exclamation-circle mr-2"></i>{{ errorMensaje }}</p>
+  </div>
+
+  <div *ngIf="!cargandoGeneral && !detalleActual" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    
+    <div *ngIf="listaResumen.length === 0" class="col-span-full text-center py-10 text-gray-500">
+      Aún no hay reseñas registradas en el sistema.
+    </div>
+
+    <div *ngFor="let actividad of listaResumen" 
+         (click)="verDetalle(actividad)"
+         class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm hover:shadow-md hover:border-red-300 cursor-pointer transition-all flex flex-col group">
+      
+      <h3 class="text-xl font-bold text-gray-800 mb-1 group-hover:text-red-900 transition-colors">
+        {{ actividad.actividadNombre }}
+      </h3>
+      
+      <p class="text-sm text-gray-500 font-medium mb-4">
+        <i class="far fa-calendar-alt mr-1"></i> {{ actividad.fechaHora | date:'dd/MM/yyyy HH:mm' }}
+      </p>
+      
+      <div class="mt-auto flex items-end justify-between">
+        <div>
+          <div class="flex text-yellow-400 text-xl mb-1">
+            <i *ngFor="let i of estrellasArray" class="fa-star"
+               [ngClass]="i <= actividad.promedio ? 'fas' : (i - 0.5 <= actividad.promedio ? 'fas fa-star-half-alt' : 'far')">
+            </i>
+          </div>
+          <span class="text-sm text-gray-500 font-medium">{{ actividad.totalResenas }} opiniones</span>
+        </div>
+        <div class="text-3xl font-black text-gray-900">
+          {{ actividad.promedio | number:'1.1-1' }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="cargandoDetalle" class="flex justify-center py-20">
+    <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-red-900"></div>
+  </div>
+
+  <div *ngIf="detalleActual && !cargandoDetalle" class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+    
+    <div class="p-8 border-b border-gray-100 flex flex-col md:flex-row items-center gap-10">
+      
+      <div class="text-center">
+        <h3 class="text-gray-500 text-sm font-bold uppercase tracking-wider mb-2">{{ turnoSeleccionadoNombre }}</h3>
+        <div class="text-6xl font-black text-gray-900 mb-2">{{ detalleActual.promedioGeneral | number:'1.1-1' }}</div>
+        <div class="flex text-yellow-400 text-xl justify-center mb-1">
+          <i *ngFor="let i of estrellasArray" class="fa-star"
+             [ngClass]="i <= detalleActual.promedioGeneral ? 'fas' : (i - 0.5 <= detalleActual.promedioGeneral ? 'fas fa-star-half-alt' : 'far')">
+          </i>
+        </div>
+        <p class="text-gray-500 text-sm"><i class="fas fa-user mr-1"></i> {{ detalleActual.totalResenas }} en total</p>
+      </div>
+
+      <div class="flex-1 w-full max-w-md">
+        <div *ngFor="let star of getKeysInversas(detalleActual.distribucionEstrellas)" class="flex items-center gap-3 mb-2">
+          <span class="text-sm font-bold text-gray-600 w-3">{{ star }}</span>
+          <div class="flex-1 h-3 bg-gray-100 rounded-full overflow-hidden">
+            <div class="h-full bg-red-800 rounded-full transition-all duration-1000"
+                 [style.width.%]="getPorcentajeEstrellas(detalleActual.distribucionEstrellas[anyCast(star)], detalleActual.totalResenas)">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-8 bg-gray-50">
+      <h3 class="text-lg font-bold text-gray-800 mb-6 border-b border-gray-200 pb-2">Comentarios destacados</h3>
+      
+      <div *ngIf="detalleActual.comentarios.length === 0" class="text-center py-8 text-gray-500 italic">
+        Las valoraciones para este turno no incluyen comentarios escritos.
+      </div>
+
+      <div class="space-y-6">
+        <div *ngFor="let com of detalleActual.comentarios" class="bg-white p-5 rounded-lg border border-gray-100 shadow-sm">
+          
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-red-100 text-red-900 flex items-center justify-center font-bold text-lg">
+                {{ com.clienteNombre.charAt(0) | uppercase }}
+              </div>
+              <div>
+                <p class="font-bold text-gray-800">{{ com.clienteNombre }}</p>
+                <p class="text-xs text-gray-400">{{ com.fecha | date:'longDate' }}</p>
+              </div>
+            </div>
+            <div class="flex text-yellow-400 text-sm">
+              <i *ngFor="let i of estrellasArray" class="fa-star"
+                 [ngClass]="i <= com.valoracion ? 'fas' : 'far text-gray-300'">
+              </i>
+            </div>
+          </div>
+          
+          <p class="text-gray-700 text-sm leading-relaxed">{{ com.descripcion }}</p>
+        </div>
+      </div>
+      
+    </div>
+  </div>
+
+</div>
