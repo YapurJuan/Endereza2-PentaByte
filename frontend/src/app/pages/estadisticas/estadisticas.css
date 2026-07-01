@@ -151,3 +151,21 @@
         width: 100%;
     }
 }
+/* Cartel informativo para gráficos sin datos */
+.alerta-grafico-vacio {
+    background-color: #eff6ff; /* Azul muy clarito */
+    border-left: 4px solid #3b82f6; /* Borde haciendo juego con el gráfico */
+    color: #1e3a8a; /* Texto oscuro para buen contraste */
+    padding: 0.75rem 1rem;
+    border-radius: 6px;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.9rem;
+}
+
+.alerta-grafico-vacio i {
+    font-size: 1.2rem;
+    color: #3b82f6;
+}

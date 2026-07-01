@@ -143,5 +143,18 @@ export class Estadisticas implements OnInit{
       }
     });
   }
+  get finanzasVacias(): boolean {
+    if (!this.datosFinancieros) return true;
+    return this.datosFinancieros.ingresosTotales === 0;
+  }
+
+  // Verifica si el arreglo de reservas está vacío o si todas las actividades tienen 0
+  get demandaVacia(): boolean {
+    const datos = this.demandaData.datasets[0].data as number[];
+    if (!datos || datos.length === 0) return true;
+    
+    // El .every() se fija si TODOS los números adentro de la lista son cero
+    return datos.every(valor => valor === 0);
+  }
 
 }

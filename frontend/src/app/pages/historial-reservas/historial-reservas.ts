@@ -432,7 +432,7 @@ export class HistorialReservasComponent implements OnInit {
 
   enviarResena(): void {
   if (this.puntajeSeleccionado === 0) {
-    alert('Por favor, selecciona una calificación antes de publicar.');
+    this.toastr.error('Por favor, selecciona una calificación antes de publicar.');
     return;
   }
 
