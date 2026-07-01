@@ -20,6 +20,9 @@ import { TurnoFormComponent } from './components/turno-form/turno-form';
 import { AdministrarTurnos } from './components/administrar-turnos/administrar-turnos';
 import { ModificarDatos } from './components/modificar-datos/modificar-datos';
 import { MiPerfil } from './pages/mi-perfil/mi-perfil';
+
+import { VerResenasComponent } from './pages/ver-resenas/ver-resenas';
+
 import { RecuperarPassword } from './pages/recuperar-password/recuperar-password';
 import {ListarReembolsos} from './pages/listar-reembolsos/listar-reembolsos'
 import { Resenas } from './pages/resenas/resenas';
@@ -58,22 +61,25 @@ export const routes: Routes = [
     component: PanelAdmin,
     canActivate: [adminGuard],
     children: [
-      
+
       // Conservamos las rutas hijas avanzadas que venían de HEAD (main)
       { path: 'administrar-turnos', component: AdministrarTurnos },
-      { path: 'crear-actividad', component: CrearActividad }, 
-      { path: 'turnos/crear', component: TurnoFormComponent },          
-      { path: 'turnos/editar/:id', component: TurnoFormComponent },      
-      { path: 'administrar-actividad', component: AdministrarActividad }, 
-      { path: 'administrar-secretarios', component: AdministrarSecretarios },  
-      { path: 'administrar-encargados', component: AdministrarEncargados },   
+      { path: 'crear-actividad', component: CrearActividad },
+      { path: 'turnos/crear', component: TurnoFormComponent },
+      { path: 'turnos/editar/:id', component: TurnoFormComponent },
+      { path: 'administrar-actividad', component: AdministrarActividad },
+      { path: 'administrar-secretarios', component: AdministrarSecretarios },
+      { path: 'registrar-encargado', component: HomeComponent },
+      { path: 'estadisticas', component: HomeComponent },
+      { path: 'ver-resenas', component: VerResenasComponent},
+      { path: 'registrar-asistencia', component: HomeComponent},
       { path: 'estadisticas', component:Estadisticas },
       { path: 'registrar-asistencia', component: HomeComponent},
       { path: 'reembolsos', component: ListarReembolsos},
     ]
   },
-  
+
   // 4. Redirecciones y comodines (SIEMPRE AL FINAL)
   { path: '', redirectTo: '/home', pathMatch: 'full' },
-  { path: '**', redirectTo: '/home' } 
+  { path: '**', redirectTo: '/home' }
 ];

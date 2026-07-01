@@ -31,6 +31,11 @@ export class ListarReembolsos implements OnInit {
   dniBusqueda: string = '';
   mensajeInfo: string = '';
 
+  reembolsoSeleccionado: ReembolsoVista | null = null;
+  nuevoEstadoSeleccionado: boolean | null = null;
+  mostrarModalConfirmacion: boolean = false;
+  dropdownAbiertoId: number | null = null;
+
   constructor(
     private reembolsoService: ReembolsoService,
     private clienteService: ClienteService, // Inyectamos el servicio que pasaste
@@ -175,5 +180,65 @@ export class ListarReembolsos implements OnInit {
     this.reembolsosFiltrados = [];
     this.reembolsosTotales = [];
     this.mensajeInfo = '';
+  }
+
+  toggleDropdown(id: number, event: Event): void {
+    event.stopPropagation(); // Evita que se propague el click
+    this.dropdownAbiertoId = this.dropdownAbiertoId === id ? null : id;
+  }
+
+  // Se ejecuta al elegir una opción del menú flotante
+  seleccionarNuevoEstado(reembolso: ReembolsoVista, cambiarAPagado: boolean): void {
+    this.dropdownAbiertoId = null; // Cerramos el menú
+
+    // Si el estado seleccionado es igual al que ya tiene, no hacemos nada
+    if (reembolso.pagado === cambiarAPagado) {
+      return;
+    }
+
+    // Guardamos temporalmente el reembolso y el estado al que queremos cambiar
+    this.reembolsoSeleccionado = reembolso;
+    this.nuevoEstadoSeleccionado = cambiarAPagado;
+    this.mostrarModalConfirmacion = true;
+  }
+
+  cancelarCambioEstado(): void {
+    this.mostrarModalConfirmacion = false;
+    this.reembolsoSeleccionado = null;
+    this.nuevoEstadoSeleccionado = null;
+  }
+
+  confirmarCambioEstado(): void {
+    if (!this.reembolsoSeleccionado) return;
+
+    const idReembolso = this.reembolsoSeleccionado.id;
+
+    this.reembolsoService.cambiarEstadoPago(idReembolso).subscribe({
+      next: (response) => {
+        console.log('Éxito:', response);
+        let mensajeExito = response.mensaje || 'Estado actualizado correctamente.';
+        this.toastr.success(mensajeExito, 'Cambio registrado');
+        this.mostrarModalConfirmacion = false;
+        
+        // Actualizamos localmente el estado para no tener que recargar toda la lista desde la API
+        if (this.reembolsoSeleccionado) {
+          this.reembolsoSeleccionado.pagado = !this.reembolsoSeleccionado.pagado;
+        }
+
+        // Limpiamos referencias
+        this.reembolsoSeleccionado = null;
+        this.nuevoEstadoSeleccionado = null;
+
+        // Volvemos a aplicar filtros por si el estado actual ya no machea con el filtro activo
+        this.aplicarFiltrosYOrden();
+      },
+      error: (err) => {
+        console.error(err);
+        // Captura el Map.of("error", e.getMessage()) que configuramos en el catch del controlador de Java
+        const mensajeBackend = err.error?.error || 'No se pudo actualizar el estado de pago del reembolso.';
+        this.toastr.error(mensajeBackend, 'Error');
+        this.cancelarCambioEstado();
+      }
+    });
   }
 }
